@@ -369,3 +369,15 @@ The old A7 conclusions (2.5 degree threshold, 0.965, "6 times faster") are withd
 ## 2026-11-25 - Second review by the external AI prepared
 
 `REVIEW_BRIEF_2.md`: checks the corrections, with its own new errors injected. Not yet run.
+
+## 2026-11-25 - Second external review (reviews/REVIEW_3.md) and predictions for its corrections
+
+No serious problem. Of its 8 earlier findings: 5 fixed, 3 partly. New ones: the "Huber covariance" s^2 (J^T W J)^-1 is not the covariance of that
+estimator (R1); 15 of its 20 new injected errors survive our tests, mostly in the experiments (R2); some claim checks are weaker than their
+sentences (R3); the eigenvalue timing uses other matrices than the sweep (R4). The earlier 50 of 51 was on a list known to the author.
+
+Planned: sandwich covariance M^-1 B M^-1, with M the derivative of the Huber estimating equation and B = s_psi^2 J^T J; calibration per group;
+timing on matrices of the sweep; stronger claims; tests for each survivor. Predictions, committed before the code:
+1. Sandwich: rms(error)/rms(predicted) between 0.9 and 1.15 without outliers and with scattered ones.
+2. Clustered: above 1.3 anyway, because the displaced points bias the fit.
+3. The AUC of the sandwich stays within 0.03 of the old score in every outlier group.

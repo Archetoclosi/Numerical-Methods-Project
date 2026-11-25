@@ -1,0 +1,3 @@
+Synthetic input for the check, NOT experimental data: SVD=4us, inverse=400us
+Inverse power takes a median of 23 iterations per start, slightly over the predicted 20, and is only 0.0 times faster than our SVD; LAPACK is far faster than both. Worst relative error 1e-07.
+holds= True

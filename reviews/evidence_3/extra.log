@@ -1,0 +1,23 @@
+MC_CLUSTER converged_only= False n= 600 rmsE,P,ratio= [1.50405134 0.94556865] 1.5906315591873994
+MC_CLUSTER converged_only= True n= 596 rmsE,P,ratio= [1.48477407 0.93912866] 1.5810124217575467
+WRONG20 Huber n= 100 median_error,pred= 5.7966502384102565 0.6167661695264646 bad= 100 flagged_by_tuned2.7624= 0 converged= 100
+IP_ADVERSARIAL exact_min= 0.20000000000000012 code= 0.20999999999999994 ok= True it= 26 relative_error= 0.0499999999999996
+TUNE_TEST rows= 3600 3600 identical_errors= 0 max_abs_diff= 73.8679934801342
+WRONGFACE sigma_values= ['0.5', '1.0', '2.0']
+PAIREDFACE widen= 0.0 n= 1800 hu mederr,pred= 0.6737131661119883 0.7707436206918732
+PAIREDFACE widen= 0.1 n= 1800 hu mederr,pred= 2.6064802373482463 1.1173397683762505
+/Users/archetoclosi/.matplotlib is not a writable directory
+Matplotlib created a temporary cache directory at /var/folders/fq/705hjdbn3m7459166mq71ghh0000gn/T/matplotlib-fi5nkta6 because there was an issue with the default path (/Users/archetoclosi/.matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+
+Fontconfig error: No writable cache directories
+	/opt/homebrew/var/cache/fontconfig
+	/Users/archetoclosi/.cache/fontconfig
+	/Users/archetoclosi/.fontconfig
+
+Fontconfig error: No writable cache directories
+	/opt/homebrew/var/cache/fontconfig
+	/Users/archetoclosi/.cache/fontconfig
+	/Users/archetoclosi/.fontconfig
+Matplotlib is building the font cache; this may take a moment.
+A1 CSV columns= ['scheme', 'h', 'q05', 'median', 'q95']
+A1 independent projection finite-difference Jacobian maxrelative= 1.175679835568478e-11

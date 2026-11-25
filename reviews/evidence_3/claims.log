@@ -1,0 +1,256 @@
+A2 kappa 12712.92872799293 7.111086106991831
+A2 rotation30px1 4.484449643668841 4.480088334297302
+A2 translation30px4 0.24443182068135927 0.12501612680030688
+A2 rotation100px2 10.806008690584521 6.227371212309572 11.023944295302192
+A2 failures6px1 0.9533333333333334 0.0
+A2 NOISEFREE {'svd': 'Jacobi (ours)', 'subset': 'medium', 'variant': 'pixel', 'rot_median': '4.21e-13', 'rot_max': '2.28e-12'}
+A2 NOISEFREE {'svd': 'Jacobi (ours)', 'subset': 'medium', 'variant': 'pixel_hartley', 'rot_median': '1.42e-13', 'rot_max': '7.25e-13'}
+A2 NOISEFREE {'svd': 'LAPACK', 'subset': 'medium', 'variant': 'pixel', 'rot_median': '7.78e-11', 'rot_max': '4.43e-10'}
+A2 NOISEFREE {'svd': 'LAPACK', 'subset': 'medium', 'variant': 'pixel_hartley', 'rot_median': '2.12e-13', 'rot_max': '1.33e-12'}
+/Users/archetoclosi/.matplotlib is not a writable directory
+Matplotlib created a temporary cache directory at /var/folders/fq/705hjdbn3m7459166mq71ghh0000gn/T/matplotlib-5xryn2me because there was an issue with the default path (/Users/archetoclosi/.matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+
+Fontconfig error: No writable cache directories
+	/opt/homebrew/var/cache/fontconfig
+	/Users/archetoclosi/.cache/fontconfig
+	/Users/archetoclosi/.fontconfig
+
+Fontconfig error: No writable cache directories
+	/opt/homebrew/var/cache/fontconfig
+	/Users/archetoclosi/.cache/fontconfig
+	/Users/archetoclosi/.fontconfig
+Matplotlib is building the font cache; this may take a moment.
+A3 slope matrix_consistent cholesky 1.9764601573688256
+A3 slope matrix_consistent qr 0.9306960707645398
+A3 slope matrix_consistent svd 0.9202969290792151
+A3 slope matrix_residual cholesky 2.0074137342541927
+A3 slope matrix_residual qr 1.8627621790490674
+A3 slope matrix_residual svd 1.865259252483873
+A3 k1e6 advantage QR,SVD 33.82209670300902 33.814679005859816
+A3 breakdown,error 100000000.0 0.0 0.15497416217479912
+A3 breakdown,error 1000000000.0 0.48333333333333334 17.397283698237977
+A3 telephoto 182187639.93739468 3.679103864084773 3.7265438582931946e-16
+A3 line 1e-06 kappa scaled= 810589.3517845687 errors= {'cholesky': np.float64(2.9248191584845897e-05), 'qr': np.float64(1.7224160811764358e-10), 'svd': np.float64(1.7318471873741648e-10)}
+A3 line 1.0 kappa scaled= 1.2718964510614632 errors= {'cholesky': np.float64(2.4907573037888686e-16), 'qr': np.float64(3.106836036211092e-16), 'svd': np.float64(2.057414178163525e-15)}
+A3 maximum pose median 1.666703873451512e-15
+A3 RERUN residual 1e-06 advantage= 1706904.5661240807
+A3 RERUN residual 10.0 advantage= 1.2019453482721147
+A3 RERUN scaling ratios= {'cholesky': 0.9802298373934004, 'qr': 1.1753323383285486, 'svd': 3.8315695535746648}
+A4 cost15 gn success= 1.0 converged= 1.0 it,nf,nj= 5.0 6.0 6.0
+A4 order gn zero 2.033220986497961 0.005772764421681233
+A4 order gn noise 1 px 0.9995519358817361 0.008868882123666724
+A4 order gn noise 4 px 1.0010509149694393 0.01862772303131275
+A4 order gn 20% outliers 0.9972378539508333 0.08823397841808414
+A4 basin gn 120 0.48
+A4 basin gn 150 0.19
+A4 criteria gn {'gradient': np.float64(5.2981823167723784e-08), 'step': np.float64(1.417967000861444e-10), 'relative F': np.float64(4.992132684632533e-07)}
+A4 cost15 lm success= 1.0 converged= 1.0 it,nf,nj= 5.0 6.0 6.0
+A4 order lm zero 1.138984623249103 0.00427180589646312
+A4 order lm noise 1 px 0.9981850136973337 0.008937529999128207
+A4 order lm noise 4 px 1.0012612537216952 0.01845749919206369
+A4 order lm 20% outliers 0.9960428990496144 0.08813275540987495
+A4 basin lm 120 1.0
+A4 basin lm 150 0.99
+A4 criteria lm {'gradient': np.float64(5.4075217860076916e-08), 'step': np.float64(1.215676553361074e-10), 'relative F': np.float64(4.885510855844278e-07)}
+A4 cost15 gd success= 1.0 converged= 0.98 it,nf,nj= 199.0 460.0 457.0
+A4 order gd zero -0.013324543887038319 0.9291662964992085
+A4 order gd noise 1 px 0.13246343924195755 0.8741603904224062
+A4 order gd noise 4 px -0.017752051395163785 0.8781812028605278
+A4 order gd 20% outliers -0.055877919446287394 0.876037401893341
+A4 basin gd 120 0.95
+A4 basin gd 150 0.81
+A4 scaling gd True success= 1.0 iters= 238.5
+A4 scaling gd False success= 0.01 iters= 1000.0
+A4 criteria gd {'gradient': np.float64(6.319835649067716e-07), 'step': np.float64(6.681693814074004e-07), 'relative F': np.float64(0.00414144550386591)}
+A4 cost15 fr success= 1.0 converged= 1.0 it,nf,nj= 31.0 86.0 67.5
+A4 order fr zero 0.7760415047692851 0.306710540253894
+A4 order fr noise 1 px 0.9048935287172566 0.6348051518730096
+A4 order fr noise 4 px 0.5502105752085087 0.6469372593495712
+A4 order fr 20% outliers 0.7031206075237566 0.6536867774517721
+A4 basin fr 120 1.0
+A4 basin fr 150 1.0
+A4 scaling fr True success= 1.0 iters= 33.0
+A4 scaling fr False success= 0.99 iters= 429.0
+A4 criteria fr {'gradient': np.float64(8.352806501239487e-08), 'step': np.float64(3.799099161189636e-08), 'relative F': np.float64(0.0007834968008844501)}
+A4 cost15 pr success= 1.0 converged= 1.0 it,nf,nj= 31.0 86.0 65.5
+A4 order pr zero 0.7023191179148525 0.351396403675149
+A4 order pr noise 1 px 0.663905615056051 0.6600230998221384
+A4 order pr noise 4 px 0.7395352388962183 0.677594119049356
+A4 order pr 20% outliers 0.6602340390850688 0.6607150871614866
+A4 basin pr 120 1.0
+A4 basin pr 150 1.0
+A4 scaling pr True success= 1.0 iters= 32.0
+A4 scaling pr False success= 1.0 iters= 404.0
+A4 criteria pr {'gradient': np.float64(1.054156294464813e-07), 'step': np.float64(2.3744851859385838e-08), 'relative F': np.float64(0.0006784331567931583)}
+A4 cost15 adam success= 1.0 converged= 0.99 it,nf,nj= 432.5 433.5 433.5
+A4 order adam zero 1.527239676284485 0.8613524625160369
+A4 order adam noise 1 px 1.6108381950989155 0.8782733514655432
+A4 order adam noise 4 px 1.4953579949867195 0.9086300708172055
+A4 order adam 20% outliers 1.5209711239176353 0.8621784564262917
+A4 basin adam 120 0.98
+A4 basin adam 150 0.81
+A4 scaling adam True success= 1.0 iters= 430.0
+A4 scaling adam False success= 1.0 iters= 442.5
+A4 criteria adam {'gradient': np.float64(3.613392839153355e-07), 'step': np.float64(7.844260129149508e-07), 'relative F': np.float64(0.009867512664699356)}
+A4 GN divergence among failures 0.99375
+A4 RERUN damping None 1.1541770622990422
+A4 RERUN damping 0.01 2.0412959899281344
+A5 scattered 0.0 ls median,bad= 0.6029964109609562 0.0
+A5 scattered 0.0 huber median,bad= 0.6114028136465228 0.0
+A5 scattered 0.0 tukey median,bad= 0.6334272121003257 0.0
+A5 scattered 0.0 ransac median,bad= 0.6435513779132949 0.0
+A5 scattered 0.05 ls median,bad= 4.905396697099908 0.49333333333333335
+A5 scattered 0.05 huber median,bad= 0.6817922002617562 0.0
+A5 scattered 0.05 tukey median,bad= 0.6392572257644511 0.0
+A5 scattered 0.05 ransac median,bad= 0.6222254262879933 0.0
+A5 scattered 0.1 ls median,bad= 6.679520238167188 0.7066666666666667
+A5 scattered 0.1 huber median,bad= 0.7093930270234721 0.0
+A5 scattered 0.1 tukey median,bad= 0.6524436782628578 0.0
+A5 scattered 0.1 ransac median,bad= 0.6372457765340143 0.0
+A5 scattered 0.2 ls median,bad= 9.894732007091795 0.8466666666666667
+A5 scattered 0.2 huber median,bad= 0.8902028949018358 0.0
+A5 scattered 0.2 tukey median,bad= 0.6629808504727384 0.0
+A5 scattered 0.2 ransac median,bad= 0.6647984645393508 0.0
+A5 scattered 0.3 ls median,bad= 11.972073642005743 0.9
+A5 scattered 0.3 huber median,bad= 1.1365243959660676 0.0
+A5 scattered 0.3 tukey median,bad= 0.6998830055207143 0.0
+A5 scattered 0.3 ransac median,bad= 0.7190369980295743 0.0
+A5 scattered 0.4 ls median,bad= 15.545028269931922 0.9533333333333334
+A5 scattered 0.4 huber median,bad= 1.9572581803868059 0.13333333333333333
+A5 scattered 0.4 tukey median,bad= 0.8536189403698804 0.0
+A5 scattered 0.4 ransac median,bad= 0.8487790864425053 0.0
+A5 scattered 0.5 ls median,bad= 16.06456006628033 0.96
+A5 scattered 0.5 huber median,bad= 6.474358236286425 0.6133333333333333
+A5 scattered 0.5 tukey median,bad= 1.0580923308358416 0.14
+A5 scattered 0.5 ransac median,bad= 0.925801134943492 0.0
+A5 clustered 0.0 ls median,bad= 0.6029964109609562 0.0
+A5 clustered 0.0 huber median,bad= 0.6114028136465228 0.0
+A5 clustered 0.0 tukey median,bad= 0.6334272121003257 0.0
+A5 clustered 0.0 ransac median,bad= 0.6435513779132949 0.0
+A5 clustered 0.05 ls median,bad= 5.285352177359526 0.52
+A5 clustered 0.05 huber median,bad= 0.678189101897412 0.0
+A5 clustered 0.05 tukey median,bad= 0.6422832951616064 0.0
+A5 clustered 0.05 ransac median,bad= 0.5947859498670027 0.0
+A5 clustered 0.1 ls median,bad= 7.390235897958522 0.7333333333333333
+A5 clustered 0.1 huber median,bad= 0.7854463965775729 0.0
+A5 clustered 0.1 tukey median,bad= 0.6510524041070014 0.0
+A5 clustered 0.1 ransac median,bad= 0.639527125136629 0.0
+A5 clustered 0.2 ls median,bad= 11.99289637161615 0.9266666666666666
+A5 clustered 0.2 huber median,bad= 1.4504151636822338 0.06
+A5 clustered 0.2 tukey median,bad= 0.7162707566650501 0.0
+A5 clustered 0.2 ransac median,bad= 0.6820555779511537 0.0
+A5 clustered 0.3 ls median,bad= 15.360366073912745 0.9666666666666667
+A5 clustered 0.3 huber median,bad= 14.019797400351816 0.7533333333333333
+A5 clustered 0.3 tukey median,bad= 1.3912744588707704 0.42
+A5 clustered 0.3 ransac median,bad= 0.7984133713483683 0.0
+A5 clustered 0.4 ls median,bad= 17.83420734896546 0.96
+A5 clustered 0.4 huber median,bad= 20.339838178181708 0.96
+A5 clustered 0.4 tukey median,bad= 17.37883843178961 0.78
+A5 clustered 0.4 ransac median,bad= 0.984639050835137 0.0
+A5 clustered 0.5 ls median,bad= 17.537826543713848 0.98
+A5 clustered 0.5 huber median,bad= 19.81484375009894 0.98
+A5 clustered 0.5 tukey median,bad= 19.086502817045627 0.92
+A5 clustered 0.5 ransac median,bad= 1.1864628963589188 0.013333333333333334
+A5 clean Huber/LS ratio 1.013941049287789
+A5 cost ratio 3.1
+A5 clustered30 Tukey DLT 10.554325678693367
+A5 extra scattered 0.2 tukey start 10 degrees away median,bad,max= 0.7232361154470233 0.0 1.840054927911343
+A5 extra scattered 0.2 tukey start Huber median,bad,max= 0.7232360412081025 0.0 1.8400557585120014
+A5 extra scattered 0.2 tukey start the truth median,bad,max= 0.7232359458779081 0.0 1.840055194104871
+A5 extra scattered 0.2 huber 0.7 median,bad,max= 0.8766167655943291 0.0 2.9588073527180816
+A5 extra scattered 0.2 huber 1.0 median,bad,max= 0.921842203496009 0.0 2.8634730016627254
+A5 extra scattered 0.2 huber 1.5 median,bad,max= 1.0776698279257027 0.0 3.4032761875027893
+A5 extra scattered 0.2 huber 2.0 median,bad,max= 1.2785568697189889 0.006666666666666667 9.470197906135187
+A5 extra scattered 0.2 tukey 0.7 median,bad,max= 0.7171863323017222 0.0 2.084640599404779
+A5 extra scattered 0.2 tukey 1.0 median,bad,max= 0.7232361154470233 0.0 1.840054927911343
+A5 extra scattered 0.2 tukey 1.5 median,bad,max= 0.701471232013787 0.0 1.794237751412638
+A5 extra scattered 0.2 tukey 2.0 median,bad,max= 0.7038802136302864 0.0 1.7820882628653283
+A5 extra scattered 0.2 ls 1.0 median,bad,max= 10.567354461052362 0.8933333333333333 39.52180526840786
+A5 extra clustered 0.3 tukey start 10 degrees away median,bad,max= 1.4412178012262564 0.38666666666666666 57.25429365314876
+A5 extra clustered 0.3 tukey start Huber median,bad,max= 7.2948813651364635 0.5133333333333333 57.254293505317854
+A5 extra clustered 0.3 tukey start the truth median,bad,max= 0.7038408653096553 0.0 2.8935401925523756
+A5 extra clustered 0.3 huber 0.7 median,bad,max= 6.938985442391516 0.6266666666666667 60.07638937323406
+A5 extra clustered 0.3 huber 1.0 median,bad,max= 14.599203992451192 0.7733333333333333 59.72239029336596
+A5 extra clustered 0.3 huber 1.5 median,bad,max= 16.20948075248039 0.9533333333333334 59.588708779057825
+A5 extra clustered 0.3 huber 2.0 median,bad,max= 16.041321573255303 0.9666666666666667 60.51202420347
+A5 extra clustered 0.3 tukey 0.7 median,bad,max= 0.8141522496594829 0.09333333333333334 55.4195017835967
+A5 extra clustered 0.3 tukey 1.0 median,bad,max= 1.4412178012262564 0.38666666666666666 57.25429365314876
+A5 extra clustered 0.3 tukey 1.5 median,bad,max= 15.312284900559172 0.8266666666666667 61.75245254188376
+A5 extra clustered 0.3 tukey 2.0 median,bad,max= 15.533061973848328 0.9066666666666666 61.40425869780605
+A5 extra clustered 0.3 ls 1.0 median,bad,max= 15.564322641027786 0.9733333333333334 60.189285236416005
+A5 extra clustered 0.4 tukey start 10 degrees away median,bad,max= 16.880196188094736 0.8133333333333334 56.53250878936819
+A5 extra clustered 0.4 tukey start Huber median,bad,max= 21.383935479300817 0.9666666666666667 69.377569892521
+A5 extra clustered 0.4 tukey start the truth median,bad,max= 0.7980341763159713 0.0 3.5529859634518517
+A5 extra clustered 0.4 huber 0.7 median,bad,max= 21.113813386428713 0.98 71.66874192255558
+A5 extra clustered 0.4 huber 1.0 median,bad,max= 20.378416090778824 0.98 71.14182593881118
+A5 extra clustered 0.4 huber 1.5 median,bad,max= 17.701919778281336 0.9666666666666667 71.06522094443119
+A5 extra clustered 0.4 huber 2.0 median,bad,max= 17.024726531612952 0.9666666666666667 71.23209478916715
+A5 extra clustered 0.4 tukey 0.7 median,bad,max= 8.62891792751575 0.5266666666666666 64.80630572781028
+A5 extra clustered 0.4 tukey 1.0 median,bad,max= 16.880196188094736 0.8133333333333334 56.53250878936819
+A5 extra clustered 0.4 tukey 1.5 median,bad,max= 16.759010530515283 0.9 55.7846067176097
+A5 extra clustered 0.4 tukey 2.0 median,bad,max= 16.811128655200484 0.94 71.29736723549128
+A5 extra clustered 0.4 ls 1.0 median,bad,max= 16.764908011641005 0.9666666666666667 71.26927576300095
+A6 medium 20 dlt 0 0 n,meanit,fail= 2000 4.8455 0
+A6 medium 20 dlt 1 1 n,meanit,fail= 60 4.9 0
+A6 medium 20 warm 0 0 n,meanit,fail= 2000 4.4575 0
+A6 medium 20 warm 1 1 n,meanit,fail= 60 5.133333333333334 0
+A6 medium 20 fixed 0 0 n,meanit,fail= 2000 6.1245 0
+A6 medium 20 fixed 1 1 n,meanit,fail= 60 6.216666666666667 0
+A6 medium 60 dlt 0 0 n,meanit,fail= 2000 4.8495 0
+A6 medium 60 dlt 1 1 n,meanit,fail= 60 4.733333333333333 0
+A6 medium 60 warm 0 0 n,meanit,fail= 2000 4.6455 0
+A6 medium 60 warm 1 1 n,meanit,fail= 60 5.816666666666666 0
+A6 medium 60 fixed 0 0 n,meanit,fail= 2000 6.092 0
+A6 medium 60 fixed 1 1 n,meanit,fail= 60 6.05 0
+A6 medium 200 dlt 0 0 n,meanit,fail= 2000 4.8565 0
+A6 medium 200 dlt 1 1 n,meanit,fail= 60 4.9 0
+A6 medium 200 warm 0 0 n,meanit,fail= 2000 5.0435 0
+A6 medium 200 warm 1 1 n,meanit,fail= 60 6.95 0
+A6 medium 200 fixed 0 0 n,meanit,fail= 2000 6.1345 0
+A6 medium 200 fixed 1 1 n,meanit,fail= 60 6.233333333333333 0
+A6 medium 400 dlt 0 0 n,meanit,fail= 2000 4.839 0
+A6 medium 400 dlt 1 1 n,meanit,fail= 60 4.75 0
+A6 medium 400 warm 0 0 n,meanit,fail= 2000 5.521 0
+A6 medium 400 warm 1 1 n,meanit,fail= 60 5.683333333333334 0
+A6 medium 400 fixed 0 0 n,meanit,fail= 2000 6.12 0
+A6 medium 400 fixed 1 1 n,meanit,fail= 60 6.166666666666667 0
+A6 medium 600 dlt 0 0 n,meanit,fail= 2000 4.8545 0
+A6 medium 600 dlt 1 1 n,meanit,fail= 60 4.8 0
+A6 medium 600 warm 0 0 n,meanit,fail= 2000 5.91 0
+A6 medium 600 warm 1 1 n,meanit,fail= 60 6.733333333333333 0
+A6 medium 600 fixed 0 0 n,meanit,fail= 2000 6.12 0
+A6 medium 600 fixed 1 1 n,meanit,fail= 60 6.266666666666667 0
+A6 small 20 dlt 0 0 n,meanit,fail= 2000 11.3135 34
+A6 small 20 dlt 1 1 n,meanit,fail= 60 8.783333333333333 1
+A6 small 20 warm 0 0 n,meanit,fail= 2000 4.945 0
+A6 small 20 warm 1 1 n,meanit,fail= 60 5.266666666666667 0
+A6 small 20 fixed 0 0 n,meanit,fail= 2000 6.4155 0
+A6 small 20 fixed 1 1 n,meanit,fail= 60 6.3 0
+A6 small 60 dlt 0 0 n,meanit,fail= 2000 10.045 29
+A6 small 60 dlt 1 1 n,meanit,fail= 60 11.6 1
+A6 small 60 warm 0 0 n,meanit,fail= 2000 5.0025 0
+A6 small 60 warm 1 1 n,meanit,fail= 60 6.083333333333333 0
+A6 small 60 fixed 0 0 n,meanit,fail= 2000 6.4025 0
+A6 small 60 fixed 1 1 n,meanit,fail= 60 6.266666666666667 0
+A6 small 200 dlt 0 0 n,meanit,fail= 2000 10.8715 31
+A6 small 200 dlt 1 1 n,meanit,fail= 60 13.983333333333333 0
+A6 small 200 warm 0 0 n,meanit,fail= 2000 5.7895 0
+A6 small 200 warm 1 1 n,meanit,fail= 60 8.616666666666667 0
+A6 small 200 fixed 0 0 n,meanit,fail= 2000 6.4055 0
+A6 small 200 fixed 1 1 n,meanit,fail= 60 6.266666666666667 0
+A6 small 400 dlt 0 0 n,meanit,fail= 2000 11.813 32
+A6 small 400 dlt 1 1 n,meanit,fail= 60 9.083333333333334 0
+A6 small 400 warm 0 0 n,meanit,fail= 2000 7.44 0
+A6 small 400 warm 1 1 n,meanit,fail= 60 7.95 0
+A6 small 400 fixed 0 0 n,meanit,fail= 2000 6.4055 0
+A6 small 400 fixed 1 1 n,meanit,fail= 60 6.483333333333333 0
+A6 small 600 dlt 0 0 n,meanit,fail= 2000 12.1225 31
+A6 small 600 dlt 1 1 n,meanit,fail= 60 11.383333333333333 1
+A6 small 600 warm 0 0 n,meanit,fail= 2000 9.019 0
+A6 small 600 warm 1 1 n,meanit,fail= 60 12.533333333333333 0
+A6 small 600 fixed 0 0 n,meanit,fail= 2000 6.4205 0
+A6 small 600 fixed 1 1 n,meanit,fail= 60 6.533333333333333 0
+A6 RERUN trajectory ('medium', 200, True, 7) rows= 228 mismatch excluding timing= 0
+A6 RERUN trajectory ('small', 60, False, 2) rows= 300 mismatch excluding timing= 0
+A6 RERUN hard medium n= 2000 fail= 0 meanit= 7.203
+A6 RERUN hard small n= 2000 fail= 1 meanit= 7.9355

@@ -1,0 +1,16 @@
+OLD_GENERATOR recovered_lines= 166
+
+Fontconfig error: No writable cache directories
+	/opt/homebrew/var/cache/fontconfig
+	/Users/archetoclosi/.cache/fontconfig
+	/Users/archetoclosi/.fontconfig
+
+Fontconfig error: No writable cache directories
+	/opt/homebrew/var/cache/fontconfig
+	/Users/archetoclosi/.cache/fontconfig
+	/Users/archetoclosi/.fontconfig
+Matplotlib is building the font cache; this may take a moment.
+A1 CSV columns= ['scheme', 'h', 'q05', 'median', 'q95']
+A1 forward best,h,slope= 3.508249e-08 5.623413e-08 0.9999882502105724
+A1 central best,h,slope= 6.543275e-11 1e-05 2.000005362965318
+A1 independent projection finite-difference Jacobian maxrelative= 1.175679835568478e-11

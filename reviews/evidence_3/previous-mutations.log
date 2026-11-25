@@ -1,0 +1,2 @@
+('CG-FR -> GD', 'caught', 'FAILED tests/test_review.py::test_directions_follow_the_recurrence[fr-<lambda>]')
+('cov uses full trace', 'caught', 'FAILED tests/test_review.py::test_predicted_angle_matches_simulation[0] - Ass...')
