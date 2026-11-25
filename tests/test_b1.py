@@ -1,0 +1,113 @@
+import json
+
+import numpy as np
+import pytest
+
+from nmproj.problems import sigillum, signal
+
+
+def rec(t, yaw=0.0, head=True, label="safe", pitch=1.0):
+    return {"timestamp": round(1000 * t), "scenario_label": label, "feature": {"head_present": head, "yaw": yaw, "pitch": pitch, "gaze_score": 0.1}}
+
+
+def test_split_at_resume_negative_and_long_steps():
+    R = [rec(0), rec(.1), {"event": "resume", "timestamp": 200}, rec(.2), rec(.3), rec(.25), rec(.35), rec(1.35), rec(2.36), rec(2.4)]
+    assert [len(s.t) for s in sigillum.split(R)] == [2, 2, 3, 2]
+    s = sigillum.split(R)[2]
+    assert np.allclose(s.t, [0, .1, 1.1])  # exactly 1 s is still inside
+
+
+def test_placeholders_are_not_measurements():
+    s, = sigillum.split([rec(0, 5), rec(.1, 0, head=False), rec(.2, 7)])
+    assert np.isnan(s.yaw[1]) and np.isnan(s.pitch[1]) and np.isnan(s.gaze[1]) and list(s.valid) == [True, False, True]
+
+
+def test_gap_runs_from_last_to_next_valid_sample():
+    s, = sigillum.split([rec(0, head=False), rec(.1), rec(.2, head=False), rec(.3, head=False), rec(.4), rec(.5), rec(.6, head=False)])
+    assert np.allclose(sigillum.gaps(s), [[.1, .3]])
+
+
+def test_undo_ema_inverts_and_restarts_after_a_hole():
+    rng = np.random.default_rng(0)
+    x, head = rng.normal(0, 5, 60), np.ones(60, bool)
+    head[[0, 20, 21, 40]] = False
+    y, prev = np.zeros(60), None
+    for k in range(60):
+        if not head[k]:
+            prev = None
+            continue
+        prev = x[k] if prev is None else .5 * x[k] + .5 * prev
+        y[k] = prev
+    s, = sigillum.split([rec(.05 * k, y[k], bool(head[k])) for k in range(60)])
+    u = sigillum.undo_ema(s)
+    assert np.allclose(u[head], x[head]) and np.isnan(u[~head]).all()
+
+
+def test_noise_estimate():
+    rng = np.random.default_rng(1)
+    t = np.linspace(0, 60, 20000)
+    x = 20 * np.sin(t) + .4 * rng.standard_normal(20000)
+    assert abs(sigillum.noise(x) - .4) < .02
+    x[::10] = np.nan
+    assert abs(sigillum.noise(x) - .4) < .02 and np.isnan(sigillum.noise(x[:5]))
+
+
+def test_truth_derivative_and_levels():
+    tr = signal.make_truth(np.random.default_rng(2), 20)
+    t = np.linspace(0, 20, 400)
+    assert np.allclose(tr.derivative(t), (tr(t + 1e-6) - tr(t - 1e-6)) / 2e-6, atol=1e-5)
+    flat = signal.Truth(np.array([5.0]), np.array([.1]), np.array([0., 20.]), (0., 1., 0.))
+    assert np.allclose(flat([0, 5, 10]), [0, 10, 20])
+
+
+def test_draw_matches_quantiles_and_correlation():
+    rng = np.random.default_rng(3)
+    d = signal.draw(signal.DT_QUANTILES, rng, 40000, .45)
+    assert np.allclose(np.quantile(d, signal.LEVELS[2:7]), signal.DT_QUANTILES[2:7], rtol=.02)
+    assert d.min() >= signal.DT_QUANTILES[0] and d.max() <= signal.DT_QUANTILES[-1]
+    z = np.argsort(np.argsort(d))
+    assert .38 < np.corrcoef(z[:-1], z[1:])[0, 1] < .48
+    i = signal.draw(signal.DT_QUANTILES, rng, 40000)
+    assert abs(np.corrcoef(i[:-1], i[1:])[0, 1]) < .03
+
+
+def test_record():
+    rng = np.random.default_rng(4)
+    tr = signal.make_truth(rng, 60)
+    r = signal.record(rng, tr, 60, sigma=.5, gap_rate=0)
+    assert r.valid.all() and abs((r.x - tr(r.t)).std() - .5) < .05 and (np.diff(r.t) > 0).all() and 59 < r.t[-1] <= 60
+    g = signal.record(np.random.default_rng(5), tr, 60, 0, .5, max_gap=.3)
+    assert (np.isnan(g.x) == ~g.valid).all() and np.allclose(g.x[g.valid], tr(g.t[g.valid])) and not g.valid.all()
+    k = np.flatnonzero(~g.valid)
+    assert g.valid[0] and g.valid[-1] and len(k) > 5
+    u = signal.record(rng, tr, 10, jitter=False)
+    assert np.allclose(np.diff(u.t), .064)
+    for kw in ({"sigma": -1}, {"gap_rate": -1}):
+        with pytest.raises(ValueError):
+            signal.record(rng, tr, 10, **kw)
+
+
+def test_constants_match_the_experiment():
+    from pathlib import Path
+    d = json.loads((Path(__file__).parents[1] / "results/B1/distributions.json").read_text()) if (Path(__file__).parents[1] / "results/B1/distributions.json").exists() else None
+    if d is None:
+        pytest.skip("results not here")
+    assert np.allclose(d["levels"], signal.LEVELS) and np.allclose(d["dt"], signal.DT_QUANTILES, atol=5e-4) and np.allclose(d["gap"], signal.GAP_QUANTILES, atol=5e-4)
+
+
+@pytest.mark.parametrize("q", ["", "?source=sigillum&session=3", "?source=sigillum&start=100000"])
+def test_api(q):
+    from fastapi.testclient import TestClient
+    from app.server import app
+    assert TestClient(app).get("/api/b1" + q).status_code == 200
+
+
+def test_sessions_do_not_leak_names(monkeypatch, tmp_path):
+    d = tmp_path / "Subject"
+    d.mkdir()
+    (d / "SESS_X.jsonl").write_text("\n".join(json.dumps(rec(.06 * k, k)) for k in range(30)))
+    monkeypatch.setenv("SIGILLUM_RESULTS", str(tmp_path))
+    from fastapi.testclient import TestClient
+    from app.server import app
+    text = TestClient(app).get("/api/b1?source=sigillum").text
+    assert "Subject" not in text and "SESS_X" not in text and len(json.loads(text)["t"]) == 30

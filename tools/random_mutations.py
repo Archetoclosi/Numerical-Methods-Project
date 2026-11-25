@@ -1,6 +1,6 @@
 """Random errors in methods and problems: an estimate of what the tests miss that nobody chose by hand.
 
-Usage: python tools/random_mutations.py [count] [seed]. Some survivors change nothing that matters.
+Usage: python tools/random_mutations.py [count] [seed] [file names]. Some survivors change nothing that matters.
 """
 import ast
 import random
@@ -62,7 +62,8 @@ def check(job):
 
 
 if __name__ == "__main__":
-    count, seed = (int(a) for a in (sys.argv[1:] + ["100", "1"][len(sys.argv) - 1:]))
+    count, seed = (int(a) for a in (sys.argv[1:3] + ["100", "1"][len(sys.argv[1:3]):]))
+    FILES = [p for p in FILES if not sys.argv[3:] or p.name in sys.argv[3:]]
     every = [(p, i) for p in FILES for i in range(len(sites(ast.parse(p.read_text()))))]
     jobs = random.Random(seed).sample(every, count)
     with ThreadPoolExecutor(6) as ex:

@@ -412,3 +412,15 @@ Synthetic signal: fixations joined by smooth transitions plus a small sway, know
    (for EMA with alpha 0.5 and white input, the second-difference MAD of the output is sqrt(1/9) of that of the input). Expected ratio recovered/stored between 2 and 4.
 
 Correction before the code: the ideal recovered/stored ratio for second differences is 2.68 (simulated on white noise), not 3. The predicted range 2 to 4 stands.
+
+## 2026-11-25 - B1 done: the recorded signal
+
+97 sessions, 110 segments, 2069 gaps. Against the committed predictions:
+1. Confirmed: 63% of the gaps last up to 0.25 s; 76% of the missing time is in gaps over 1 s.
+2. Confirmed: recovered yaw noise 0.39 degrees in `safe`, stored 0.15.
+3. Refuted: consecutive intervals are correlated (0.45 in the median session, 5% to 95% from -0.24 to 0.77). The generator now draws correlated intervals.
+4. Confirmed: ratio 2.58, close to the 2.68 of ideal white noise. This is compatible with white noise and few dropped frames; it does not prove it.
+
+**Choices.** Synthetic gaps use the measured durations, capped, because long gaps will be left unknown. Default noise 0.4 degrees.
+**Limits.** Intervals are pooled over sessions (medians 47 to 97 ms), so one synthetic recording mixes paces that a real session does not. Synthetic gaps are
+random in time, while real ones depend on behavior. The noise includes small head movements.

@@ -1,6 +1,6 @@
 # Plan
 
-Status: A1 to A7 done, A8 needs the recordings, B not started. Rules and data notes are in `CLAUDE.md`, history in `DIARY.md`,
+Status: A1 to A7 done and reviewed, A8 needs the recordings. B1 done, B2 next. Rules and data notes are in `CLAUDE.md`, history in `DIARY.md`,
 the user's manual tasks in `TODO.md`. Expected outcomes are predictions to test, not results.
 
 ## Project A

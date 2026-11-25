@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from nmproj.experiments import a6 as a6exp, a7 as a7exp
 from nmproj.methods import dlt, lsq, reliability, robust, solvers
-from nmproj.problems import camera, face_model, motion, synthetic
+from nmproj.problems import camera, face_model, motion, sigillum, signal, synthetic
 from nmproj.problems.metrics import rotation_error_deg, translation_error
 
 ROOT = Path(__file__).parents[1]
@@ -194,6 +194,30 @@ def a7(yaw: float = Query(0, ge=-90, le=90), distance: float = Query(60, ge=40, 
             "errors": [x[4] for x in reps], "predicted": [x[3]["covariance"] for x in reps],
             "gershgorin": reliability.gershgorin(S)[0], "lambda_min": lam, "iterations": k,
             "yaws": list(range(-90, 91, 6)), "sweep": sweep}
+
+
+def _series(a):
+    return [None if not np.isfinite(v) else float(v) for v in a]
+
+
+@app.get("/api/b1")
+def b1(source: Literal["synthetic", "sigillum"] = "synthetic", duration: float = Query(30, ge=5, le=60),
+       sigma: float = Query(0.4, ge=0, le=4), gap_rate: float = Query(0.1, ge=0, le=1), max_gap: float = Query(1, ge=0.1, le=10),
+       session: int = Query(0, ge=0, le=200), start: float = Query(0, ge=0), seed: int = Query(0, ge=0)):
+    if source == "synthetic":
+        rng = np.random.default_rng(seed)
+        r = signal.record(rng, signal.make_truth(rng, duration), duration, sigma, gap_rate, max_gap)
+        return {"t": r.t.tolist(), "x": _series(r.x), "truth": r.truth(r.t).tolist(), "stored": None, "missing": float(1 - r.valid.mean())}
+    files = sigillum.session_files()
+    if not files:
+        return {"missing_data": True}
+    segs = sigillum.load(session % len(files))
+    seg = max(segs, key=lambda g: len(g.t))
+    m = (seg.t >= start) & (seg.t <= start + duration)
+    if m.sum() < 2:
+        return {"empty": True, "length": float(seg.t[-1]), "sessions": len(files)}
+    return {"t": seg.t[m].tolist(), "x": _series(sigillum.undo_ema(seg)[m]), "truth": None, "stored": _series(seg.yaw[m]),
+            "missing": float(1 - seg.valid[m].mean()), "labels": seg.label[m].tolist(), "length": float(seg.t[-1]), "sessions": len(files)}
 
 
 app.mount("/results", StaticFiles(directory=ROOT / "results"), name="results")

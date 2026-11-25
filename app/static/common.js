@@ -2,7 +2,7 @@
 export const $ = id => document.getElementById(id);
 const A = ['Projection', 'Linear start', 'Inner step', 'Solvers', 'Outliers', 'Warm start', 'Reliability', 'Recordings'];
 const B = ['Signal', 'Spline system', 'Gaps', 'Filters', 'Distraction index', 'Monte Carlo', 'Sessions'];
-const PAGES = { A1: './', A2: 'a2.html', A3: 'a3.html', A4: 'a4.html', A5: 'a5.html', A6: 'a6.html', A7: 'a7.html' };
+const PAGES = { A1: './', A2: 'a2.html', A3: 'a3.html', A4: 'a4.html', A5: 'a5.html', A6: 'a6.html', A7: 'a7.html', B1: 'b1.html' };
 export function nav(current) {
   for (const [id, p, t] of [['na', 'A', A], ['nb', 'B', B]])
     $(id).innerHTML = t.map((x, i) => {
