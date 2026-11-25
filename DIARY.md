@@ -424,3 +424,5 @@ Correction before the code: the ideal recovered/stored ratio for second differen
 **Choices.** Synthetic gaps use the measured durations, capped, because long gaps will be left unknown. Default noise 0.4 degrees.
 **Limits.** Intervals are pooled over sessions (medians 47 to 97 ms), so one synthetic recording mixes paces that a real session does not. Synthetic gaps are
 random in time, while real ones depend on behavior. The noise includes small head movements.
+
+**Random errors** in the two new files: 41 of 60 caught at first, then tests added and the tool fixed (it skipped the check of the constants). With a new seed: 51 of 60; the survivors are scenario values and harmless margins.

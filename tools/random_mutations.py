@@ -53,6 +53,8 @@ def check(job):
         for x in ("nmproj", "app", "tests", "pytest.ini"):
             s = ROOT / x
             shutil.copytree(s, Path(d) / x, ignore=shutil.ignore_patterns("__pycache__")) if s.is_dir() else shutil.copy(s, d)
+        (Path(d) / "results/B1").mkdir(parents=True)
+        shutil.copy(ROOT / "results/B1/distributions.json", Path(d) / "results/B1")
         (Path(d) / path.relative_to(ROOT)).write_text(code)
         try:
             r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider"], cwd=d, capture_output=True, timeout=200)

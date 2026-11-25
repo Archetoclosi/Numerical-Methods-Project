@@ -111,3 +111,18 @@ def test_sessions_do_not_leak_names(monkeypatch, tmp_path):
     from app.server import app
     text = TestClient(app).get("/api/b1?source=sigillum").text
     assert "Subject" not in text and "SESS_X" not in text and len(json.loads(text)["t"]) == 30
+
+
+def test_gap_lengths_and_fixations():
+    rng = np.random.default_rng(6)
+    lengths = []
+    for _ in range(60):
+        r = signal.record(rng, signal.make_truth(rng, 30), 30, 0, 1 / 30, max_gap=2.0)
+        k = np.flatnonzero(r.valid)
+        j = np.flatnonzero(np.diff(k) > 1)
+        lengths += list(r.t[k[j + 1]] - r.t[k[j]])
+    assert 20 < len(lengths) < 80 and max(lengths) < 2.0 + 2 * 0.267 and np.median(lengths) < 0.6
+    L = np.concatenate([signal.make_truth(rng, 60).levels for _ in range(40)])
+    assert L.min() < -20 and L.max() > 20 and np.abs(L).max() <= 25
+    tr = signal.make_truth(rng)
+    assert tr.levels[0] == 0 and tr.centers[-1] > 24 and 0.2 <= tr.sway[1] <= 0.5 and signal.DT_CORRELATION == 0.45
