@@ -315,3 +315,35 @@ Conclusions withdrawn until redone: A7 threshold and recommendation, A7 "inverse
 Not reproduced to the same extent: LM with translation off by up to 50%. Review 1 reports 90% for LM and 99% for PR at 150 degrees (100 cases);
 the author finds 98% for both (150 cases, other seed), and 100% at 15 and 90 degrees. To be settled with more cases.
 Not rechecked yet: the remaining points of both reviews.
+
+## 2026-11-25 - Corrections after the reviews: plan and predictions (committed before the code)
+
+The user agreed to local commits; predictions are now committed before the code they concern. Reviewers' results already seen are marked (seen).
+
+**Code.** Wolfe search reports when it falls back to an Armijo step and evaluates gradients only when needed; CG restarts every 6 steps
+(no restart kept as ablation); IRLS rejects failed inner solves; covariance uses the right Jacobian; inverse power stops on the residual,
+uses several starts and reports whether it converged. Claims without a check become separate "recommendations".
+
+**A2.** The quantity is renamed "sigma_1 / sigma_11". Translation errors added (seen: Hartley halves them at 30 points, 4 px).
+
+**A3.** Residual ratio varied from 1e-6 to 10 (seen: the advantage of QR goes from 5e6 to 2). LAPACK timings added.
+
+**A4.** (a) FR with restart succeeds from 150 degrees (seen). Prediction: FR and PR then need similar iterations at 15 degrees.
+(b) Translation off by up to 50%, 300 cases: LM between 90 and 100% at 150 degrees, PR at least as good.
+(c) With lazy gradients GN and LM still need at least 10 times fewer evaluations than the best first-order method.
+
+**A5.** Added: Tukey from Huber (seen: worse), Tukey from the truth, constants varied by factors 0.7 to 2.
+Prediction: the ranking LS < robust methods survives every constant at 20% scattered; clustered 30% depends strongly on it.
+
+**A6.** DLT timed with LAPACK (seen: 0.09 ms). Harder independent frames: yaw up to 85, 40 to 100 cm, off axis.
+Prediction: the fixed start fails in under 1% of frames with 30 points and in up to 5% with 6.
+
+**A7, redone.** Off-axis heads; LS and Huber with weighted covariance; groups reported separately; threshold chosen on separate seeds;
+faces 0, 5 and 10% wider than the model; bootstrap intervals over trials.
+1. With Huber the covariance reaches AUC at least 0.85 inside the outlier group (seen: 0.95 for review 1).
+2. One fixed threshold does not transfer: chosen on a mix, it rejects over 50% of good poses in at least one group.
+3. The score barely changes with a wrong face while the error grows: with a 10% wider face AUC drops below 0.8.
+4. Off axis the inverse power has a median under 20 iterations to a residual of 1e-6 (seen: 12 to 15 to the old rule).
+5. Its speed advantage over our SVD, averaged over the same matrices with the cost of forming S, is under 5.
+
+**Tests.** The 45 mutations of review 1 and the 4 of review 2 become a script. Target: every non-equivalent one caught.
