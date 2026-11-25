@@ -1,6 +1,7 @@
 """How much can a pose be trusted? Scores from the Jacobian and the residuals at the solution."""
 import numpy as np
 
+from ..problems import camera
 from . import linalg, lsq
 
 
@@ -11,36 +12,56 @@ def gershgorin(S):
     return float((d - radius).min()), float((d + radius).max())
 
 
-def inverse_power(S, tol=1e-8, max_iter=500, seed=0):
+def inverse_power(S, tol=1e-6, max_iter=500, starts=2, seed=0):
     """Smallest eigenvalue of a symmetric positive definite matrix, by inverse iteration with Cholesky.
 
-    Returns (eigenvalue, iterations). Stops on the relative change of the Rayleigh quotient of S^-1.
+    Returns (eigenvalue, iterations of all starts, converged). A start stops when ||S x - lam x|| <= tol lam,
+    so some eigenvalue is within tol lam of the result. That alone cannot tell the first from a close second
+    one, hence several random starts and their minimum.
     """
     L = lsq.cholesky(S)
-    x = np.random.default_rng(seed).standard_normal(len(S))
-    x /= np.linalg.norm(x)
-    mu = 0.0
-    for k in range(1, max_iter + 1):
-        y = lsq.backward(L.T, lsq.forward(L, x))
-        new = float(x @ y)
-        x = y / np.linalg.norm(y)
-        if abs(new - mu) <= tol * abs(new):
-            return 1 / new, k
-        mu = new
-    return 1 / mu, max_iter
+    rng = np.random.default_rng(seed)
+    best, total, ok = np.inf, 0, True
+    for _ in range(starts):
+        x = rng.standard_normal(len(S))
+        x /= np.linalg.norm(x)
+        for k in range(1, max_iter + 1):
+            x = lsq.backward(L.T, lsq.forward(L, x))
+            x /= np.linalg.norm(x)
+            Sx = S @ x
+            lam = float(x @ Sx)
+            done = np.linalg.norm(Sx - lam * x) <= tol * lam
+            if done:
+                break
+        total += k
+        ok = ok and done
+        best = min(best, lam)
+    return best, total, ok
 
 
-def scores(J, r):
-    """Larger means less reliable, except sigma_min."""
+def scores(theta, J, r, weights=None):
+    """Larger means less reliable, except sigma_min.
+
+    J and r are unweighted. With landmark weights (robust fit) the noise is the MAD scale and the
+    covariance uses the weighted normal matrix.
+    """
     D = np.linalg.norm(J, axis=0)
     s = linalg.svd(J / D)[1]
-    dof = max(len(r) - 6, 1)
-    noise = float(np.sqrt(r @ r / dof))
-    L = lsq.cholesky(J.T @ J)
+    if weights is None:
+        noise = float(np.sqrt(r @ r / max(len(r) - 6, 1)))
+        W = np.ones(len(r))
+    else:
+        noise = 1.4826 * float(np.median(np.abs(r)))
+        W = np.repeat(weights, 2)
+    L = lsq.cholesky((J * W[:, None]).T @ J)
     Linv = np.column_stack([lsq.forward(L, e) for e in np.eye(6)])
     cov = Linv.T @ Linv
+    # omega is a Rodrigues vector: the right Jacobian turns its change into a rotation angle.
+    _, b, c = camera._coefficients(theta[:3])
+    K = camera.skew(theta[:3])
+    Jr = np.eye(3) - b * K + c * (K @ K)
     return {"kappa_raw": lsq.kappa(J), "kappa_scaled": s[0] / s[-1], "sigma_min": s[-1], "noise": noise,
-            "covariance": float(np.degrees(noise * np.sqrt(np.trace(cov[:3, :3]))))}
+            "covariance": float(np.degrees(noise * np.sqrt(np.trace(Jr @ cov[:3, :3] @ Jr.T))))}
 
 
 def auc(score, bad):

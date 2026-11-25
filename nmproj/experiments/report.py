@@ -2,17 +2,19 @@
 
 A verdict is a list of claims. Each claim has a hand-written sentence with
 placeholders, the measured values that fill them, and whether the data support it.
+The recommendation is an opinion and has no check.
 """
 import datetime
 import json
 
 
-def save(out, seed, trials, prediction, claims, predicted_in_advance=True, figures=(), tables=()):
+def save(out, seed, trials, prediction, claims, predicted_in_advance=True, figures=(), tables=(), recommendation=""):
     """claims: list of (template, values, holds)."""
     failed = [t.format(**v) for t, v, ok in claims if not ok]
     data = {"date": datetime.date.today().isoformat(), "seed": seed, "trials": trials,
             "prediction": prediction, "predicted_in_advance": predicted_in_advance,
             "figures": list(figures), "tables": list(tables),
+            "recommendation": recommendation,
             "valid": not failed, "failed": failed,
             "claims": [t.format(**v) for t, v, _ in claims],
             "verdict": " ".join(t.format(**v) for t, v, _ in claims)}

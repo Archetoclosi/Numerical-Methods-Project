@@ -52,6 +52,7 @@ export async function report(step) {
     const ul = document.createElement('ul');
     for (const c of d.claims) { const li = document.createElement('li'); li.textContent = c; ul.append(li); }
     v.replaceWith(ul);
+    if (d.recommendation) { const h = document.createElement('h2'), q = document.createElement('p'); h.className = 'gap'; h.textContent = 'Recommendation, an opinion'; q.textContent = d.recommendation; ul.after(h, q); }
   }
   else { v.className = 'err'; v.textContent = 'The saved verdict no longer matches the data and must be rewritten: ' + d.failed.join(' '); }
 }

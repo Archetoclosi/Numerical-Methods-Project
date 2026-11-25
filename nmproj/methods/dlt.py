@@ -19,8 +19,10 @@ class Estimate:
 
     @property
     def kappa(self):
-        """sigma_1 / sigma_11. The last singular value is zero by construction
-        (it belongs to the solution), so sigma_1 / sigma_12 would be meaningless."""
+        """sigma_1 / sigma_11, not the ordinary condition number sigma_1 / sigma_12.
+
+        sigma_12 belongs to the solution: zero for exact data, small with noise. The sensitivity of
+        the solution vector also depends on the gap between sigma_11 and sigma_12."""
         return self.singular_values[0] / self.singular_values[10]
 
 

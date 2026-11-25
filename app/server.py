@@ -170,7 +170,7 @@ def a7(yaw: float = Query(0, ge=-90, le=90), distance: float = Query(60, ge=40, 
         r = solvers.solve("lm", p.X, p.u, K, th)
         J, res = camera.jacobian(r.theta, p.X, K), camera.residuals(r.theta, p.X, p.u, K)
         try:
-            s = reliability.scores(J, res)
+            s = reliability.scores(r.theta, J, res)
         except np.linalg.LinAlgError:
             return None
         return r, p, J, s, rotation_error_deg(r.theta[:3], th[:3]), a7exp.eye_width(th, sigma, rng)
@@ -183,7 +183,7 @@ def a7(yaw: float = Query(0, ge=-90, le=90), distance: float = Query(60, ge=40, 
     reps = [x for x in (fit(yaw, rng) for _ in range(60)) if x is not None]
     Js = J / np.linalg.norm(J, axis=0)
     S = Js.T @ Js
-    lam, k = reliability.inverse_power(S)
+    lam, k, _ = reliability.inverse_power(S)
     sweep = []
     for a in range(-90, 91, 6):
         g = fit(a, np.random.default_rng([seed, a + 90]))

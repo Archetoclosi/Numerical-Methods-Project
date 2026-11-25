@@ -49,6 +49,7 @@ class Result:
     n_f: int
     n_j: int
     history: dict = field(repr=False, default_factory=dict)
+    wolfe_missed: int = 0            # steps that only satisfy the decrease condition
 
 
 class _Log:
@@ -64,8 +65,8 @@ class _Log:
         return gn
 
 
-def _finish(obj, theta, status, k, log):
-    return Result(theta, status, k, obj.n_f, obj.n_j, log.h)
+def _finish(obj, theta, status, k, log, missed=0):
+    return Result(theta, status, k, obj.n_f, obj.n_j, log.h, missed)
 
 
 def _prepare(obj, theta0):
@@ -142,34 +143,41 @@ def levenberg_marquardt(obj, theta0, tol=TOL, max_iter=MAX_ITER, shrink=None):
 
 
 class _Scaled:
-    """F and its gradient along scaled variables phi = D theta."""
+    """F along scaled variables phi = D theta; the gradient is computed only when asked for."""
 
     def __init__(self, obj, D):
         self.obj, self.D = obj, D
 
-    def fg(self, phi):
+    def f(self, phi):
         theta = phi / self.D
         r = self.obj.r(theta)
-        if r is None:
-            return np.inf, None
-        return 0.5 * float(r @ r), (self.obj.jac(theta).T @ r) / self.D
+        return (np.inf, None) if r is None else (0.5 * float(r @ r), r)
+
+    def grad(self, phi, r):
+        return (self.obj.jac(phi / self.D).T @ r) / self.D
 
 
-def _wolfe(s, phi, F, g, p, a0, c1=1e-4, c2=0.1, max_eval=25):
-    """Strong Wolfe line search by bracketing and safeguarded interpolation."""
+def wolfe(s, phi, F, g, p, a0, c1=1e-4, c2=0.1, max_eval=25):
+    """Strong Wolfe line search by bracketing and safeguarded interpolation.
+
+    Returns (step, F, gradient, satisfied) or None. satisfied is False for a fallback step that
+    lowers F enough but misses the curvature condition. Near the minimum F carries no information
+    below the slack, and the slope decides.
+    """
     d0 = float(g @ p)
     lo, Flo, dlo, hi, Fhi = 0.0, F, d0, None, None
     a, best = a0, None
-    slack = 1000 * np.finfo(float).eps * abs(F)  # F carries no information below this; the slope does
+    slack = 1000 * np.finfo(float).eps * abs(F)
     for _ in range(max_eval):
-        Fa, ga = s.fg(phi + a * p)
+        Fa, r = s.f(phi + a * p)
         if not np.isfinite(Fa) or Fa > F + c1 * a * d0 + slack or (hi is not None and Fa > Flo + slack):
             hi, Fhi = a, Fa
         else:
+            ga = s.grad(phi + a * p, r)
             da = float(ga @ p)
-            best = (a, Fa, ga)
             if abs(da) <= -c2 * d0:
-                return best
+                return a, Fa, ga, True
+            best = (a, Fa, ga, False)
             if da >= 0:
                 hi, Fhi = a, Fa
             else:
@@ -188,8 +196,17 @@ def _wolfe(s, phi, F, g, p, a0, c1=1e-4, c2=0.1, max_eval=25):
     return best
 
 
-def _first_order(direction):
-    def run(obj, theta0, tol=TOL, max_iter=MAX_ITER, scaled=True):
+def beta_fr(g, g_old):
+    return float(g @ g) / float(g_old @ g_old)
+
+
+def beta_pr(g, g_old):
+    return max(0.0, float(g @ (g - g_old)) / float(g_old @ g_old))
+
+
+def _first_order(beta, restart=None):
+    """beta None is gradient descent; restart: steps between forced restarts."""
+    def run(obj, theta0, tol=TOL, max_iter=MAX_ITER, scaled=True, restart=restart, c2=0.1):
         theta, r, J, D, log = _prepare(obj, theta0)
         if r is None:
             return Result(theta, "diverged", 0, obj.n_f, obj.n_j, {})
@@ -197,39 +214,42 @@ def _first_order(direction):
         s = _Scaled(obj, S)
         phi, F, g = S * theta, 0.5 * float(r @ r), (J.T @ r) / S
         p_old = g_old = None
-        step, a = np.zeros(6), None
+        step, a, missed = np.zeros(6), None, 0
         for k in range(max_iter + 1):
             if log.add(phi / S, F, g * S, step) <= tol:
-                return _finish(obj, phi / S, "converged", k, log)
+                return _finish(obj, phi / S, "converged", k, log, missed)
             if k == max_iter:
                 break
             p = -g
-            if g_old is not None:
-                p = p + direction(g, g_old) * p_old
-                if g @ p >= -1e-3 * np.linalg.norm(g) * np.linalg.norm(p):  # restart
+            if beta is not None and g_old is not None and not (restart and k % restart == 0):
+                p = p + beta(g, g_old) * p_old
+                if g @ p >= -1e-3 * np.linalg.norm(g) * np.linalg.norm(p):  # not a descent direction
                     p = -g
             if a is None:
                 a0 = min(1.0, 2 * F / max(float(g @ g), 1e-300))
             else:  # same first-order decrease as the last step
                 a0 = min(a * slope / float(g @ p), 10 * a)
-            res = _wolfe(s, phi, F, g, p, a0)
-            if res is None and not np.array_equal(p, -g):
-                p = -g
-                res = _wolfe(s, phi, F, g, p, a0)
+            res = wolfe(s, phi, F, g, p, a0, c2=c2)
+            if (res is None or not res[3]) and not np.array_equal(p, -g):
+                again = wolfe(s, phi, F, g, -g, a0, c2=c2)
+                if again is not None:
+                    p, res = -g, again
             if res is None:
-                return _finish(obj, phi / S, "stalled", k, log)
-            a, Fn, gn = res
+                return _finish(obj, phi / S, "stalled", k, log, missed)
+            a, Fn, gn, satisfied = res
+            missed += not satisfied
             slope = float(g @ p)
             step = a * p / S
             p_old, g_old = p, g
             phi, F, g = phi + a * p, Fn, gn
-        return _finish(obj, phi / S, "max_iter", max_iter, log)
+        return _finish(obj, phi / S, "max_iter", max_iter, log, missed)
     return run
 
 
-gradient_descent = _first_order(lambda g, go: 0.0)
-cg_fr = _first_order(lambda g, go: float(g @ g) / float(go @ go))
-cg_pr = _first_order(lambda g, go: max(0.0, float(g @ (g - go)) / float(go @ go)))
+RESTART = 6  # the number of unknowns
+gradient_descent = _first_order(None)
+cg_fr = _first_order(beta_fr, RESTART)
+cg_pr = _first_order(beta_pr, RESTART)
 
 
 def adam(obj, theta0, tol=TOL, max_iter=MAX_ITER, rate=None, scaled=True, b1=0.9, b2=0.999, eps=1e-8):

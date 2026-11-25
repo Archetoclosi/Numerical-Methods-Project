@@ -14,7 +14,7 @@ def spd(seed, n=6):
 def test_inverse_power_matches_lapack():
     for seed in range(20):
         S = spd(seed)
-        lam, k = rel.inverse_power(S, tol=1e-12)
+        lam, k, ok = rel.inverse_power(S, tol=1e-8, max_iter=5000)
         assert np.isclose(lam, np.linalg.eigvalsh(S)[0], rtol=1e-8)
 
 
@@ -50,7 +50,7 @@ def test_covariance_predicts_the_spread_of_the_error():
         p = synthetic.generate(M, K, rng, th, sigma=1.0)
         r = solvers.solve("lm", p.X, p.u, K, th)
         err.append(rotation_error_deg(r.theta[:3], th[:3]))
-        pred.append(rel.scores(camera.jacobian(r.theta, p.X, K), camera.residuals(r.theta, p.X, p.u, K))["covariance"])
+        pred.append(rel.scores(r.theta, camera.jacobian(r.theta, p.X, K), camera.residuals(r.theta, p.X, p.u, K))["covariance"])
     assert 0.8 < np.sqrt(np.mean(np.square(err))) / np.median(pred) < 1.2
 
 
