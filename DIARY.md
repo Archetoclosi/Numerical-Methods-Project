@@ -410,3 +410,5 @@ Synthetic signal: fixations joined by smooth transitions plus a small sway, know
 3. Consecutive dt are almost uncorrelated (|correlation| under 0.3, median over sessions).
 4. Second differences assume independent noise: if dropped frames or tracking smoothing break it, stored and recovered noise will differ from the ideal ratio
    (for EMA with alpha 0.5 and white input, the second-difference MAD of the output is sqrt(1/9) of that of the input). Expected ratio recovered/stored between 2 and 4.
+
+Correction before the code: the ideal recovered/stored ratio for second differences is 2.68 (simulated on white noise), not 3. The predicted range 2 to 4 stands.
