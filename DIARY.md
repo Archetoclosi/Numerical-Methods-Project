@@ -365,3 +365,7 @@ The bound was not tested with outliers.
 The old A7 conclusions (2.5 degree threshold, 0.965, "6 times faster") are withdrawn.
 
 **Open.** Landmark rigidity, wrong intrinsics, real data (A8). Predictions of A1 to A6 cannot be proven to precede their results; A7's are in the commit before its code.
+
+## 2026-11-25 - Second review by the external AI prepared
+
+`REVIEW_BRIEF_2.md`: checks the corrections, with its own new errors injected. Not yet run.
