@@ -308,13 +308,13 @@
    "rows": [
     [
      "DLT",
-     "2.48 ms",
-     "2.97 ms"
+     "2.43 ms",
+     "2.92 ms"
     ],
     [
      "Previous pose",
      "0.00 ms",
-     "0.47 ms"
+     "0.46 ms"
     ],
     [
      "Fixed frontal pose",
@@ -355,10 +355,10 @@
  "failed": [],
  "claims": [
   "With 30 points the warm start needs fewer iterations than the DLT only for slow motion (4.46 against 4.85 at 20 deg/s), and more at high speed (5.91 against 4.85 at 600 deg/s), where equality was predicted.",
-  "Most of its time advantage comes from our slow SVD: 0.47 ms per frame against 2.97 with our DLT, but 0.59 if the DLT uses LAPACK.",
+  "Most of its time advantage comes from our slow SVD: 0.46 ms per frame against 2.92 with our DLT, but 0.59 if the DLT uses LAPACK.",
   "The fixed frontal start had no failures on these smooth motions near 60 cm (about 6.1 iterations). On hard frames it fails in 0.00% (30 points) and 0.05% (6 points).",
   "With 6 points the DLT start fails in 1.5% of frames, less than predicted: LM recovers from most of its bad starts, at the price of 10 iterations.",
   "After a 0.5 s gap the warm start takes more iterations (7.0 against 5.0 at 200 deg/s), without failures in the 60 gaps of each case."
  ],
- "verdict": "With 30 points the warm start needs fewer iterations than the DLT only for slow motion (4.46 against 4.85 at 20 deg/s), and more at high speed (5.91 against 4.85 at 600 deg/s), where equality was predicted. Most of its time advantage comes from our slow SVD: 0.47 ms per frame against 2.97 with our DLT, but 0.59 if the DLT uses LAPACK. The fixed frontal start had no failures on these smooth motions near 60 cm (about 6.1 iterations). On hard frames it fails in 0.00% (30 points) and 0.05% (6 points). With 6 points the DLT start fails in 1.5% of frames, less than predicted: LM recovers from most of its bad starts, at the price of 10 iterations. After a 0.5 s gap the warm start takes more iterations (7.0 against 5.0 at 200 deg/s), without failures in the 60 gaps of each case."
+ "verdict": "With 30 points the warm start needs fewer iterations than the DLT only for slow motion (4.46 against 4.85 at 20 deg/s), and more at high speed (5.91 against 4.85 at 600 deg/s), where equality was predicted. Most of its time advantage comes from our slow SVD: 0.46 ms per frame against 2.92 with our DLT, but 0.59 if the DLT uses LAPACK. The fixed frontal start had no failures on these smooth motions near 60 cm (about 6.1 iterations). On hard frames it fails in 0.00% (30 points) and 0.05% (6 points). With 6 points the DLT start fails in 1.5% of frames, less than predicted: LM recovers from most of its bad starts, at the price of 10 iterations. After a 0.5 s gap the warm start takes more iterations (7.0 against 5.0 at 200 deg/s), without failures in the 60 gaps of each case."
 }

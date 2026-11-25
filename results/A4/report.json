@@ -19,7 +19,7 @@
  "tables": [
   {
    "title": "Cost at a starting error of 15\u00b0, noise 1 px",
-   "note": "Medians over successful runs. Time is for our Python code. OpenCV ITERATIVE in C++: 0.12 ms; median difference from LM 7.1e-07 degrees.",
+   "note": "Medians over successful runs. Time is for our Python code. OpenCV ITERATIVE in C++: 0.11 ms; median difference from LM 7.1e-07 degrees.",
    "columns": [
     "Solver",
     "Success",
@@ -37,7 +37,7 @@
      "5",
      "6",
      "6",
-     "0.50 ms"
+     "0.49 ms"
     ],
     [
      "Levenberg-Marquardt",
@@ -55,7 +55,7 @@
      "199",
      "460",
      "457",
-     "28.27 ms"
+     "28.11 ms"
     ],
     [
      "CG Fletcher-Reeves",
@@ -64,7 +64,7 @@
      "31",
      "86",
      "68",
-     "3.99 ms"
+     "4.04 ms"
     ],
     [
      "CG Polak-Ribiere",
@@ -73,7 +73,7 @@
      "31",
      "86",
      "66",
-     "4.60 ms"
+     "4.66 ms"
     ],
     [
      "ADAM",
@@ -82,7 +82,7 @@
      "432",
      "434",
      "434",
-     "24.15 ms"
+     "25.03 ms"
     ]
    ]
   },

@@ -173,7 +173,7 @@ def run(out=Path("results/A3")):
          abs(S[mc, C] - 2) < 0.15 and abs(S[mc, Q] - 1) < 0.15 and abs(S[mc, V] - 1) < 0.15),
         ("With a large residual QR and SVD also rise to {b:.2f} and {c:.2f}, but they stay {k:.0f} times more accurate than Cholesky at kappa 1e6 when the residual equals ||J d||.",
          {"b": S[mr, Q], "c": S[mr, V], "k": E(mr, 1e6, C) / E(mr, 1e6, Q)},
-         S[mr, Q] > 1.75 and S[mr, V] > 1.75 and E(mr, 1e6, C) > 10 * E(mr, 1e6, Q)),
+         S[mr, Q] > 1.75 and S[mr, V] > 1.75 and E(mr, 1e6, C) > 10 * max(E(mr, 1e6, Q), E(mr, 1e6, V))),
         ("That factor is set by the residual: at kappa 1e6 it goes from {a:.0e} (ratio 1e-6) to {b:.1f} (ratio 10).",
          {"a": adv[0], "b": adv[-1]}, adv[0] > 1e4 and adv[-1] < 10),
         ("Cholesky breaks down later than predicted: never at kappa 1e8, where its error is already {e:.0%}, and in {b:.0%} of cases at 1e9.",

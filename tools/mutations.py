@@ -1,6 +1,6 @@
 """Put known errors into a copy of the code and check that the tests notice.
 
-Usage: python tools/mutations.py. Errors from review 1 and review 2, adapted to the current code.
+Usage: python tools/mutations.py. Errors from reviews 1, 2 and 3 (R3), adapted to the current code.
 """
 import shutil
 import subprocess
@@ -47,7 +47,7 @@ MUTATIONS = [
     ('gersh useless upper', 'methods/reliability.py', '(d + radius).max()', '(d + radius).max()+0*d[0]'),
     ('cov uses full trace', 'methods/reliability.py', 'np.trace(Jr @ cov[:3, :3] @ Jr.T)', 'np.trace(Jr @ cov[:3, :3] @ Jr.T) * 1.21'),
     ('cov translation block', 'methods/reliability.py', 'cov[:3, :3]', 'cov[3:, 3:]'),
-    ('noise dof 0', 'methods/reliability.py', 'max(len(r) - 6, 1)', 'len(r)'),
+    ('noise dof 0', 'methods/reliability.py', 'noise = float(np.sqrt(r @ r / max(len(r) - 6, 1)))', 'noise = float(np.sqrt(r @ r / len(r)))'),
     ('kappa_scaled = raw', 'methods/reliability.py', 's = linalg.svd(J / D)[1]', 's = linalg.svd(J)[1]'),
     ('sigma_min wrong', 'methods/reliability.py', '"sigma_min": s[-1]', '"sigma_min": s[0]'),
     ('inverse power maxit', 'methods/reliability.py', 'max_iter=500', 'max_iter=3'),
@@ -63,6 +63,29 @@ MUTATIONS = [
     ('IRLS ignores failures', 'methods/robust.py', 'if r.status in ("diverged", "stalled"):', 'if False:'),
     ('no CG restart', 'methods/solvers.py', 'RESTART = 6', 'RESTART = None'),
     ('inverse power one start', 'methods/reliability.py', 'starts=2', 'starts=1'),
+    ('R3 H01 squared weights', 'methods/reliability.py', '(J * np.repeat(w, 2)[:, None]).T @ J', '(J * np.repeat(w * w, 2)[:, None]).T @ J'),
+    ('R3 H01b sandwich psi squared', 'methods/reliability.py', '((w[:, None] * R) ** 2).sum()', '((w[:, None] ** 2 * R) ** 2).sum()'),
+    ("R3 H02 sandwich ignores psi'", 'methods/reliability.py', 'np.where(out, w, 0.0)[:, None, None]', '0.0 * w[:, None, None]'),
+    ('R3 H02b sandwich ignores weights', 'methods/reliability.py', 'w = np.where(out, c / d, 1.0)', 'w = np.ones(len(d))'),
+    ('R3 H03 scale', 'methods/reliability.py', 's = 1.4826 * float', 's = 1.2 * 1.4826 * float'),
+    ('R3 H03b sandwich scale', 'methods/reliability.py', 'return Mi @ (s2 *', 'return Mi @ (1.44 * s2 *'),
+    ('R3 H04 no correlations', 'methods/reliability.py', 'return Linv.T @ Linv', 'return np.diag(np.diag(Linv.T @ Linv))'),
+    ('R3 E01', 'methods/reliability.py', 'return best, total, ok', 'return best, total, True'),
+    ('R3 E02', 'methods/reliability.py', 'np.linalg.norm(Sx - lam * x) <= tol * lam', 'np.linalg.norm(Sx - lam * x) <= 100 * tol * lam'),
+    ('R3 X01', 'experiments/a7.py', '[SEED, int(tune), yaw, trial]', '[SEED, 0, yaw, trial]'),
+    ('R3 X02', 'experiments/a7.py', 'np.asarray(score)[np.asarray(bad)]', 'np.asarray(score)[~np.asarray(bad)]'),
+    ('R3 X03', 'experiments/a7.py', 'rng.choice(ids, len(ids))', 'rng.choice(ids, len(ids), replace=False)'),
+    ('R3 X04', 'experiments/a7.py', '[1 + widen, 1, 1]', '[1 - widen, 1, 1]'),
+    ('R3 X05', 'experiments/a7.py', 't = c["tune"] == 1', 't = c["tune"] == 0'),
+    ('R3 X06', 'experiments/a7.py', '30, 15, 5.0, 0.95', '30, 15, 10.0, 0.95'),
+    ('R3 X07', 'experiments/a7.py', 'rotation_error_deg(h.theta[:3], th[:3]), s["covariance"]', 'rotation_error_deg(r.theta[:3], th[:3]), s["covariance"]'),
+    ('R3 X08', 'experiments/a7.py', '"20% clustered": test & exact & (o == 2)', '"20% clustered": test & exact & (o == 1)'),
+    ('R3 T01', 'experiments/a6.py', 'prev = r.theta if r.status', 'prev = FIXED if r.status'),
+    ('R3 T02', 'experiments/a6.py', '1e3 * (c - a)', '1e3 * (c - b)'),
+    ('R3 C01', 'experiments/a4.py', 'OK_DEG = 1e-3', 'OK_DEG = 1.0'),
+    ('R3 C02', 'experiments/a4.py', 'np.abs(np.diff(F)) / F[:-1]', 'np.abs(np.diff(F)) / F[0]'),
+    ('R3 R01', 'methods/robust.py', 'd / (factor * TUKEY_C * s)', 'd / (TUKEY_C * s)'),
+    ('R3 D01', 'methods/dlt.py', 'P = np.linalg.solve(T, Vt[-1].reshape(3, 4) @ S)', 'P = T @ Vt[-1].reshape(3, 4) @ S'),
 ]
 
 

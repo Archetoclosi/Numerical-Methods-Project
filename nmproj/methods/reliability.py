@@ -39,29 +39,54 @@ def inverse_power(S, tol=1e-6, max_iter=500, starts=2, seed=0):
     return best, total, ok
 
 
-def scores(theta, J, r, weights=None):
-    """Larger means less reliable, except sigma_min.
+def _inverse(S):
+    Linv = np.column_stack([lsq.forward(lsq.cholesky(S), e) for e in np.eye(len(S))])
+    return Linv.T @ Linv
 
-    J and r are unweighted. With landmark weights (robust fit) the noise is the MAD scale and the
-    covariance uses the weighted normal matrix.
+
+def huber_covariance(J, r, c):
+    """Covariance of the Huber estimate with threshold c (px) on landmark residual norms.
+
+    Sandwich M^-1 B M^-1. The estimate solves sum J_i^T psi_i = 0 with psi_i = min(1, c/d_i) r_i, so M is the derivative
+    of that equation, and B = s^2 J^T J with s^2 the mean square of the components of psi (6 unknowns
+    removed). The threshold is treated as fixed although it is estimated. For c = infinity this is the least squares covariance.
     """
-    D = np.linalg.norm(J, axis=0)
-    s = linalg.svd(J / D)[1]
-    if weights is None:
-        noise = float(np.sqrt(r @ r / max(len(r) - 6, 1)))
-        W = np.ones(len(r))
-    else:
-        noise = 1.4826 * float(np.median(np.abs(r)))
-        W = np.repeat(weights, 2)
-    L = lsq.cholesky((J * W[:, None]).T @ J)
-    Linv = np.column_stack([lsq.forward(L, e) for e in np.eye(6)])
-    cov = Linv.T @ Linv
-    # omega is a Rodrigues vector: the right Jacobian turns its change into a rotation angle.
+    R, Ji = r.reshape(-1, 2), J.reshape(-1, 2, 6)
+    d = np.maximum(np.linalg.norm(R, axis=1), 1e-300)
+    out = d > c
+    w = np.where(out, c / d, 1.0)
+    blocks = w[:, None, None] * np.eye(2) - np.where(out, w, 0.0)[:, None, None] * (R[:, :, None] * R[:, None, :]) / (d**2)[:, None, None]
+    M = np.einsum("nki,nkl,nlj->ij", Ji, blocks, Ji)
+    s2 = float(((w[:, None] * R) ** 2).sum()) / max(len(r) - 6, 1)
+    Mi = _inverse((M + M.T) / 2)
+    return Mi @ (s2 * J.T @ J) @ Mi
+
+
+def irls_covariance(J, r, c):
+    """The former score, s^2 (J^T W J)^-1 with the MAD scale: kept for comparison, not a covariance of the estimate."""
+    w = np.minimum(1.0, c / np.maximum(np.linalg.norm(r.reshape(-1, 2), axis=1), 1e-300))
+    s = 1.4826 * float(np.median(np.abs(r)))
+    return s * s * _inverse((J * np.repeat(w, 2)[:, None]).T @ J)
+
+
+def rotation_angle(theta, cov):
+    """Root mean square rotation angle, in degrees, of a covariance of (omega, t).
+
+    omega is a Rodrigues vector: the right Jacobian turns its change into a rotation angle.
+    """
     _, b, c = camera._coefficients(theta[:3])
     K = camera.skew(theta[:3])
     Jr = np.eye(3) - b * K + c * (K @ K)
+    return float(np.degrees(np.sqrt(np.trace(Jr @ cov[:3, :3] @ Jr.T))))
+
+
+def scores(theta, J, r):
+    """Scores of a least squares fit. Larger means less reliable, except sigma_min."""
+    D = np.linalg.norm(J, axis=0)
+    s = linalg.svd(J / D)[1]
+    noise = float(np.sqrt(r @ r / max(len(r) - 6, 1)))
     return {"kappa_raw": lsq.kappa(J), "kappa_scaled": s[0] / s[-1], "sigma_min": s[-1], "noise": noise,
-            "covariance": float(np.degrees(noise * np.sqrt(np.trace(Jr @ cov[:3, :3] @ Jr.T))))}
+            "covariance": rotation_angle(theta, noise**2 * _inverse(J.T @ J))}
 
 
 def auc(score, bad):

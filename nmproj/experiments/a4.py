@@ -31,6 +31,19 @@ def _minimizer(p):
     return solvers.solve("lm", p.X, p.u, K, p.theta, tol=1e-9)
 
 
+def reached(theta, ref):
+    """The run ended at the minimizer."""
+    return rotation_error_deg(theta[:3], ref[:3]) < OK_DEG
+
+
+def relative_changes(F, step):
+    """|F_k - F_(k-1)| / F_(k-1); infinite at the start and where the step was rejected."""
+    F, step = np.asarray(F, float), np.asarray(step, float)
+    rel = np.r_[np.inf, np.abs(np.diff(F)) / F[:-1]]
+    rel[step == 0] = np.inf
+    return rel
+
+
 def basin_job(job):
     sigma, angle, trial = job
     rng = np.random.default_rng([SEED, trial])  # same pose and axis at every angle and noise
@@ -40,7 +53,7 @@ def basin_job(job):
     out = []
     for name in STYLE:
         r = solvers.solve(name, p.X, p.u, K, t0)
-        ok = rotation_error_deg(r.theta[:3], ref.theta[:3]) < OK_DEG
+        ok = reached(r.theta, ref.theta)
         out.append((sigma, angle, trial, name, r.status, int(ok), r.iterations, r.n_f, r.n_j))
     return out
 
@@ -93,7 +106,7 @@ def translation_job(job):
     out = []
     for name in ("gn", "lm", "pr"):
         r = solvers.solve(name, p.X, p.u, K, t0)
-        out.append((angle, trans, trial, name, int(rotation_error_deg(r.theta[:3], ref.theta[:3]) < OK_DEG), r.iterations))
+        out.append((angle, trans, trial, name, int(reached(r.theta, ref.theta)), r.iterations))
     return out
 
 
@@ -106,11 +119,11 @@ def restart_job(job):
     for name in ("fr", "pr"):
         for restart in (None, solvers.RESTART):
             r = solvers.solve(name, p.X, p.u, K, t0, restart=restart)
-            out.append((angle, name, restart, int(rotation_error_deg(r.theta[:3], ref.theta[:3]) < OK_DEG), r.iterations))
+            out.append((angle, name, restart, int(reached(r.theta, ref.theta)), r.iterations))
     for c2 in (0.1, 0.4, 0.9):
         for name in ("gd", "fr", "pr"):
             r = solvers.solve(name, p.X, p.u, K, t0, c2=c2)
-            out.append((angle, name, f"c2={c2}", int(rotation_error_deg(r.theta[:3], ref.theta[:3]) < OK_DEG), r.n_f + r.n_j))
+            out.append((angle, name, f"c2={c2}", int(reached(r.theta, ref.theta)), r.n_f + r.n_j))
     return out
 
 
@@ -122,8 +135,7 @@ def criteria_job(trial):
     for name in STYLE:
         h = solvers.solve(name, p.X, p.u, K, t0, tol=0.0, max_iter=1000 if name != "gn" and name != "lm" else 30).history
         F = np.array(h["F"])
-        rel = np.r_[np.inf, np.abs(np.diff(F)) / F[:-1]]
-        rel[np.array(h["step"]) == 0] = np.inf  # a rejected LM trial is not a small change of F
+        rel = relative_changes(F, h["step"])
         step = np.array(h["step"])
         step[0] = np.inf
         step[step == 0] = np.inf  # rejected LM trials are not small steps
@@ -143,7 +155,7 @@ def ablation_job(trial):
         for scaled in (True, False):
             kw = {"rate": 0.3} if name == "adam" and not scaled else {}
             r = solvers.solve(name, p.X, p.u, K, t0, scaled=scaled, **kw)
-            ok = rotation_error_deg(r.theta[:3], ref.theta[:3]) < OK_DEG
+            ok = reached(r.theta, ref.theta)
             out.append((trial, name, scaled, r.status, int(ok), r.iterations))
     return out
 
@@ -282,9 +294,9 @@ def claims(d):
          abs(od("zero", "gn", 3) - 2) < 0.15 and d["sh"](None) < 1.4 and abs(d["sh"](0.01) - 2) < 0.15),
         ("With noise GN becomes linear, with ratio {a:.3f} at 1 px, {b:.3f} at 4 px and {c:.3f} with outliers.",
          {"a": od("noise 1 px", "gn", 4), "b": od("noise 4 px", "gn", 4), "c": od("20% outliers", "gn", 4)},
-         od("noise 1 px", "gn", 4) < od("noise 4 px", "gn", 4) < od("20% outliers", "gn", 4)),
+         od("noise 1 px", "gn", 4) < od("noise 4 px", "gn", 4) < od("20% outliers", "gn", 4) and all(abs(od(k, "gn", 3) - 1) < 0.1 for k in ("noise 1 px", "noise 4 px", "20% outliers"))),
         ("From 15 degrees, GN and LM need {g:.0f} evaluations, the best first-order method {w:.0f} ({r:.0f} times more); with the best line search setting tried it is {l:.0f}. F and J evaluations do not cost the same, so this is a count, not a time.",
-         {"g": ev("gn"), "w": worst_fo, "r": worst_fo / ev("gn"), "l": loose}, loose > 5 * ev("gn")),
+         {"g": ev("gn"), "w": worst_fo, "r": worst_fo / ev("gn"), "l": loose}, loose > 5 * ev("gn") and ev("lm") == ev("gn")),
         ("The prediction of at least 10 times holds for the default line search.", {}, worst_fo > 10 * ev("gn")),
         ("Gradient descent takes {a:.0f} iterations, FR {b:.0f}, PR {c:.0f}, ADAM {e:.0f}; ADAM stops by the rule in {f:.0%} of runs, against the prediction.",
          {"a": med(1.0, 15, "gd", 6), "b": med(1.0, 15, "fr", 6), "c": med(1.0, 15, "pr", 6), "e": med(1.0, 15, "adam", 6), "f": conv(1.0, 15, "adam")},
@@ -293,14 +305,14 @@ def claims(d):
          {"a": rs(150, "fr", None, 3), "b": rs(150, "fr", R, 3), "c": rs(150, "pr", None, 3), "e": rs(150, "pr", R, 3)},
          rs(150, "fr", None, 3) < 0.6 < 0.9 < rs(150, "fr", R, 3)),
         ("Without scaling the variables, gradient descent succeeds in {a:.0%} of runs and the CG methods need {b:.1f} (FR) and {c:.1f} (PR) times more iterations.",
-         {"a": d["ab"]("gd", False, 4), "b": d["abit"]("fr", False) / d["abit"]("fr", True), "c": d["abit"]("pr", False) / d["abit"]("pr", True)}, d["ab"]("gd", False, 4) < 0.1 and d["abit"]("pr", False) > 3 * d["abit"]("pr", True)),
+         {"a": d["ab"]("gd", False, 4), "b": d["abit"]("fr", False) / d["abit"]("fr", True), "c": d["abit"]("pr", False) / d["abit"]("pr", True)}, d["ab"]("gd", False, 4) < 0.1 and all(d["abit"](x, False) > 3 * d["abit"](x, True) for x in ("fr", "pr"))),
         ("The basin prediction was wrong: from 150 degrees LM still succeeds in {a:.0%}, PR in {b:.0%} and FR with restart in {e:.0%}, while GN falls to {c:.0%}; {g:.0%} of its failures are divergence.",
          {"a": succ(1.0, 150, "lm"), "b": succ(1.0, 150, "pr"), "c": succ(1.0, 150, "gn"), "e": succ(1.0, 150, "fr"), "g": d["status"]("gn", 150, "diverged")},
          min(succ(1.0, 150, x) for x in ("lm", "pr", "fr")) > 0.95 and succ(1.0, 150, "gn") < 0.4 and d["status"]("gn", 150, "diverged") > 0.9),
         ("With the translation also off by up to 50%, LM succeeds in {a:.1%} from 150 degrees and PR in {b:.1%} (300 cases); from 15 and 90 degrees LM succeeds in {c:.1%} and {e:.1%}.",
          {"a": ts(150, 0.5, "lm"), "b": ts(150, 0.5, "pr"), "c": ts(15, 0.5, "lm"), "e": ts(90, 0.5, "lm")},
-         ts(150, 0.5, "lm") > 0.85 and ts(150, 0.5, "pr") >= ts(150, 0.5, "lm") - 0.02),
+         ts(150, 0.5, "lm") > 0.85 and min(ts(15, 0.5, "lm"), ts(90, 0.5, "lm")) > 0.99 and ts(150, 0.5, "pr") >= ts(150, 0.5, "lm") - 0.02),
         ("Stopping on the relative change of F is the worst choice for the first-order methods: gradient descent stops {a:.0e} degrees away, against {b:.0e} with the gradient rule.",
-         {"a": cr("gd", "relative F", 5), "b": cr("gd", "gradient", 5)}, cr("gd", "relative F", 5) > 100 * cr("gd", "gradient", 5)),
+         {"a": cr("gd", "relative F", 5), "b": cr("gd", "gradient", 5)}, all(cr(m, "relative F", 5) > 10 * max(cr(m, "gradient", 5), cr(m, "step", 5)) for m in ("gd", "fr", "pr", "adam"))),
         ("From 15 degrees LM takes {a:.0f} iterations and GN {b:.0f}; from 120 degrees LM succeeds in {c:.0%}.",
          {"a": med(1.0, 15, "lm", 6), "b": med(1.0, 15, "gn", 6), "c": succ(1.0, 120, "lm")}, med(1.0, 15, "lm", 6) <= med(1.0, 15, "gn", 6) + 1 and succ(1.0, 120, "lm") > 0.95)]

@@ -24,7 +24,7 @@ SIGN = {"sigma_min": -1, "eye": -1}
 PREDICTION = ("With Huber the covariance reaches AUC at least 0.85 with outliers. One threshold does not transfer: in at least one group it rejects over "
               "half of the good poses. With a face 10% wider than the model the AUC drops below 0.8. Off axis the inverse power has a median under "
               "20 iterations, and it is less than 5 times faster than our SVD.")
-NAMES = ["tune", "yaw", "visible_only", "sigma", "outliers", "widen", "trial", "points", "eye", "ls_err", "hu_err", "ls_cov", "hu_cov",
+NAMES = ["tune", "yaw", "visible_only", "sigma", "outliers", "widen", "trial", "points", "eye", "ls_err", "hu_err", "ls_cov", "hu_cov", "hu_old",
          "noise", "kappa_scaled", "kappa_raw", "sigma_min", "gershgorin_low", "ip", "ip_iterations", "ip_ok"]
 
 
@@ -44,28 +44,73 @@ def eye_width(p, theta, sigma, rng):
     return max(abs(u[0, 0] - u[1, 0]), abs(u[2, 0] - u[3, 0])) / 2 / 640
 
 
-def job(j):
+def subject(widen):
+    """The face that generates the data; the fit always uses the canonical one."""
+    return replace(MODEL, vertices=MODEL.vertices * [1 + widen, 1, 1])
+
+
+def problem(j):
     tune, yaw, vis, sigma, out, widen, trial = j
     rng = np.random.default_rng([SEED, int(tune), yaw, trial])
     z = rng.uniform(40, 100)
     th = np.r_[synthetic.euler_to_rotvec(yaw * rng.choice([-1, 1]), rng.uniform(-30, 30), rng.uniform(-20, 20)),
                z * rng.uniform(-0.15, 0.15), z * rng.uniform(-0.1, 0.1), z]
     frac, mode = OUTLIERS[out]
-    subject = replace(MODEL, vertices=MODEL.vertices * [1 + widen, 1, 1])
-    p = synthetic.generate(subject, K, rng, th, "medium", vis, sigma, frac, mode)
-    X = MODEL.vertices[p.ids]  # the fit always uses the canonical face
-    t0 = solvers.perturb(th, rng, 10)
+    p = synthetic.generate(subject(widen), K, rng, th, "medium", vis, sigma, frac, mode)
+    return p, MODEL.vertices[p.ids], solvers.perturb(th, rng, 10), rng
+
+
+def scaled_jacobian(j):
+    """Scaled Jacobian at the least squares solution of a case of the sweep."""
+    p, X, t0, _ = problem(j)
+    J = camera.jacobian(solvers.solve("lm", X, p.u, K, t0).theta, X, K)
+    return J / np.linalg.norm(J, axis=0)
+
+
+def job(j):
+    tune, yaw, vis, sigma, out, widen, trial = j
+    p, X, t0, rng = problem(j)
+    th = p.theta
     r = solvers.solve("lm", X, p.u, K, t0)
     J, res = camera.jacobian(r.theta, X, K), camera.residuals(r.theta, X, p.u, K)
     s = rel.scores(r.theta, J, res)
     h = robust.solve("huber", X, p.u, K, t0)
-    hs = rel.scores(h.theta, camera.jacobian(h.theta, X, K), camera.residuals(h.theta, X, p.u, K), h.weights)
+    Jh, rh, c = camera.jacobian(h.theta, X, K), camera.residuals(h.theta, X, p.u, K), robust.HUBER_C * h.scale
+    try:
+        sand, old = (rel.rotation_angle(h.theta, f(Jh, rh, c)) for f in (rel.huber_covariance, rel.irls_covariance))
+    except np.linalg.LinAlgError:
+        sand = old = 180.0  # no usable covariance: call it unreliable
     Js = J / np.linalg.norm(J, axis=0)
     S = Js.T @ Js
     lam, k, ok = rel.inverse_power(S)
     return (int(tune), yaw, int(vis), sigma, list(OUTLIERS).index(out), widen, trial, len(X), eye_width(p, th, sigma, rng),
-            rotation_error_deg(r.theta[:3], th[:3]), rotation_error_deg(h.theta[:3], th[:3]), s["covariance"], hs["covariance"],
+            rotation_error_deg(r.theta[:3], th[:3]), rotation_error_deg(h.theta[:3], th[:3]), s["covariance"], sand, old,
             s["noise"], s["kappa_scaled"], s["kappa_raw"], s["sigma_min"], rel.gershgorin(S)[0], lam, k, int(ok))
+
+
+def groups(c):
+    """Masks of the evaluation groups; tuning rows belong to none."""
+    test, exact, o = c["tune"] == 0, c["widen"] == 0, c["outliers"]
+    G = {"no outliers": test & exact & (o == 0), "20% scattered": test & exact & (o == 1), "20% clustered": test & exact & (o == 2),
+         "face 5% wider": test & (c["widen"] == 0.05), "face 10% wider": test & (c["widen"] == 0.10)}
+    for s in SIGMAS:
+        G[f"no outliers, {s:g} px"] = G["no outliers"] & (c["sigma"] == s)
+    return G
+
+
+def is_bad(error):
+    return np.asarray(error) > BAD
+
+
+def tuned_threshold(c, fit):
+    """Threshold of the covariance angle, from the tuning rows only."""
+    t = c["tune"] == 1
+    return threshold(c[fit + "_cov"][t], is_bad(c[fit + "_err"][t]))
+
+
+def calibration(error, predicted):
+    """Root mean square error over root mean square prediction: 1 is calibrated."""
+    return float(np.sqrt(np.mean(np.square(error)) / np.mean(np.square(predicted))))
 
 
 def threshold(score, bad, catch=CATCH):
@@ -94,16 +139,10 @@ def run(out=Path("results/A7")):
     _csv(out / "trials.csv", NAMES, rows)
     R = np.array(rows, float)
     c = {n: R[:, i] for i, n in enumerate(NAMES)}
-    test, exact = c["tune"] == 0, c["widen"] == 0
-    o = c["outliers"]
-    G = {"no outliers": test & exact & (o == 0), "20% scattered": test & exact & (o == 1), "20% clustered": test & exact & (o == 2),
-         "face 5% wider": test & (c["widen"] == 0.05), "face 10% wider": test & (c["widen"] == 0.10)}
-    for s in SIGMAS:
-        G[f"no outliers, {s:g} px"] = G["no outliers"] & (c["sigma"] == s)
-    bad = {"ls": c["ls_err"] > BAD, "hu": c["hu_err"] > BAD}
+    G = groups(c)
+    bad = {f: is_bad(c[f + "_err"]) for f in ("ls", "hu")}
     cov = {"ls": c["ls_cov"], "hu": c["hu_cov"]}
-    tune = c["tune"] == 1
-    thr = {f: threshold(cov[f][tune], bad[f][tune]) for f in ("ls", "hu")}
+    thr = {f: tuned_threshold(c, f) for f in ("ls", "hu")}
     FN = {"ls": "Least squares", "hu": "Huber"}
 
     def stats(f, g):
@@ -140,10 +179,8 @@ def run(out=Path("results/A7")):
     err = np.abs(c["ip"] / c["sigma_min"] ** 2 - 1)
     rng = np.random.default_rng(SEED)
     T = {k: [] for k in ("Gershgorin", "Inverse power, 2 starts", "Our Jacobi SVD", "LAPACK eigvalsh (reference)")}
-    for _ in range(100):
-        p = synthetic.generate(MODEL, K, rng, only_visible=bool(rng.integers(2)), sigma=1.0)
-        J = camera.jacobian(p.theta, p.X, K)
-        Js = J / np.linalg.norm(J, axis=0)
+    for i in rng.choice(len(jobs), 100, replace=False):
+        Js = scaled_jacobian(jobs[i])
         for k, f in (("Gershgorin", lambda: rel.gershgorin(Js.T @ Js)), ("Inverse power, 2 starts", lambda: rel.inverse_power(Js.T @ Js)),
                      ("Our Jacobi SVD", lambda: linalg.svd(Js)), ("LAPACK eigvalsh (reference)", lambda: np.linalg.eigvalsh(Js.T @ Js))):
             a = perf_counter()
@@ -154,15 +191,19 @@ def run(out=Path("results/A7")):
     it = float(np.median(c["ip_iterations"]) / 2)
     t3 = [["Gershgorin", f"positive bound in {np.mean(c['gershgorin_low'] > 0):.1%} of cases", "–", f"{T['Gershgorin']:.0f} µs"],
           ["Inverse power, 2 starts", f"relative error: median {np.median(err):.0e}, worst {err.max():.0e}; not converged {np.mean(c['ip_ok'] == 0):.2%}",
-           f"median {it:.0f} per start", f"{T['Inverse power, 2 starts']:.0f} µs"],
+           f"half of the median total of two starts: {it:.0f}", f"{T['Inverse power, 2 starts']:.0f} µs"],
           ["Our Jacobi SVD", "reference for the error", "–", f"{T['Our Jacobi SVD']:.0f} µs"],
           ["LAPACK eigvalsh (reference)", "–", "–", f"{T['LAPACK eigvalsh (reference)']:.0f} µs"]]
 
     med = lambda n, y, v, s=None: float(np.median(c[n][G["no outliers"] & (c["yaw"] == y) & (c["visible_only"] == v) & ((c["sigma"] == s) if s else True)]))
     t4 = [[y, *(f"{med('kappa_scaled', y, v):.1f}" for v in (0, 1)), *(f"{med('ls_err', y, v, 2.0):.2f}°" for v in (0, 1)), f"{med('points', y, 1):.0f}"] for y in YAWS]
 
-    clean = G["no outliers"]
-    cal = {f: float(np.sqrt(np.mean((c[f + "_err"][clean] / cov[f][clean]) ** 2))) for f in FN}
+    CAL = {}
+    for g in G:
+        m = G[g]
+        CAL[g] = {"ls": calibration(c["ls_err"][m], c["ls_cov"][m]), "hu": calibration(c["hu_err"][m], c["hu_cov"][m]), "old": calibration(c["hu_err"][m], c["hu_old"][m]),
+                  "auc_old": rel.auc(c["hu_old"][m], bad["hu"][m])}
+    t5 = [[g, *(num(CAL[g][k]) for k in ("ls", "hu", "old")), num(ST["hu", g]["auc"], 3), num(CAL[g]["auc_old"], 3)] for g in G]
 
     def draw_roc(plt):
         fig, axs = plt.subplots(1, 3, figsize=(12, 4.4), sharey=True, constrained_layout=True)
@@ -189,24 +230,28 @@ def run(out=Path("results/A7")):
         axs[0].legend(frameon=False)
         return fig
 
-    tabs = [report.table("Covariance angle, group by group", ["Group", "Fit", "Bad poses", "Median error", "Median predicted", "AUC", "95% interval", "Bad caught", "Good rejected"], t1,
+    tabs = [report.table("Calibration of the predicted angle", ["Group", "Least squares", "Huber, sandwich", "Huber, former score", "AUC, sandwich", "AUC, former"], t5,
+                         "Root mean square error over root mean square prediction: 1 is calibrated, above 1 the prediction is too small."),
+            report.table("Covariance angle, group by group", ["Group", "Fit", "Bad poses", "Median error", "Median predicted", "AUC", "95% interval", "Bad caught", "Good rejected"], t1,
                          f"Bad: error over {BAD:g}°. The threshold catches {CATCH:.0%} of the bad poses of a separate tuning set with equal shares of no, scattered and clustered outliers and no wrong face: "
                          f"{thr['ls']:.2f}° for least squares, {thr['hu']:.2f}° for Huber. Intervals resample whole trials and are left out with fewer than 10 bad or good poses."),
             report.table("Single scores, least squares, area under the ROC curve", ["Score", *main, "No outliers, 2 px", "No outliers, 4 px"], t2, "0.5 is chance. Outlier groups have few good poses for least squares."),
-            report.table("Smallest eigenvalue of the scaled JᵀJ", ["Method", "Accuracy", "Iterations", "Time"], t3, "Times over 100 matrices like those of the experiment, with the cost of forming JᵀJ."),
+            report.table("Smallest eigenvalue of the scaled JᵀJ", ["Method", "Accuracy", "Iterations", "Time"], t3, "Times over 100 matrices of the experiment, drawn at random, with the cost of forming JᵀJ. A small residual shows that some eigenvalue is close, not that it is the first."),
             report.table("Yaw and hidden points", ["Yaw", "Scaled kappa, all", "Scaled kappa, visible", "Error at 2 px, all", "Error at 2 px, visible", "Visible points"], t4, "Medians without outliers.")]
     for t in tabs:
         print("\n##", t["title"], t["note"])
         for r in t["rows"]:
             print("  ".join(r))
-    print("calibration", cal, "kappa raw - scaled", kd, "thr", thr)
-    d = dict(ST=ST, single=single, thr=thr, T=T, it=it, err=err, gpos=float(np.mean(c["gershgorin_low"] > 0)), cal=cal, kd=kd, med=med, G=G)
+    print("kappa raw - scaled", kd, "thr", thr)
+    pair = {w: {k: float(np.median(c[k][G["no outliers" if w == 0 else "face 10% wider"] & (c["sigma"] <= 2)])) for k in ("hu_err", "hu_cov")} for w in (0, 1)}
+    d = dict(pair=pair, ST=ST, single=single, thr=thr, T=T, it=it, err=err, gpos=float(np.mean(c["gershgorin_low"] > 0)), CAL=CAL, kd=kd, med=med, G=G)
     report.save(out, SEED, TRIALS, PREDICTION, claims(d), tables=tabs, recommendation=RECOMMENDATION,
                 figures=[report.figure(out, "roc", "Catching bad poses with the covariance angle", "Each fit is judged on its own errors.", draw_roc),
                          report.figure(out, "yaw", "What turning the head does", "No outliers.", draw_yaw)])
 
 
-RECOMMENDATION = ("Huber with the covariance angle is the better pair, to be read as a local uncertainty that assumes the right face, camera and noise. "
+RECOMMENDATION = ("Huber with the sandwich covariance angle is the better pair when outliers are expected, to be read as a local uncertainty that assumes the right face, camera and noise. "
+                  "It is calibrated without outliers and with scattered ones, and about two times too small with clustered ones. "
                   "Its ranking of poses is good, but no fixed threshold is safe: it must be tuned on the conditions of use.")
 
 
@@ -223,21 +268,28 @@ def claims(d):
          {"a": ST["hu", s]["bad"], "b": ST["ls", s]["bad"], "t": ST["hu", s]["n"], "c": ST["hu", k]["bad"], "e": ST["ls", k]["bad"], "f": ST["hu", n]["bad"], "g": ST["ls", n]["bad"]},
          ST["hu", s]["bad"] < ST["ls", s]["bad"] / 3 and ST["hu", k]["bad"] < ST["ls", k]["bad"] and ST["hu", n]["bad"] >= ST["ls", n]["bad"]),
         ("One threshold does not transfer, as predicted: tuned to catch 95% of bad poses, it rejects {a:.0%} of good least squares poses with scattered outliers, and {b:.0%} of good Huber poses at 4 px against {c:.0%} over all clean poses.",
-         {"a": ST["ls", s]["rejected"], "b": ST["hu", n4]["rejected"], "c": ST["hu", n]["rejected"]}, ST["ls", s]["rejected"] > 0.5 and ST["hu", n4]["rejected"] > 0.5),
+         {"a": ST["ls", s]["rejected"], "b": ST["hu", n4]["rejected"], "c": ST["hu", n]["rejected"]}, ST["ls", s]["rejected"] > 0.5 and ST["hu", n4]["rejected"] > 3 * ST["hu", n]["rejected"]),
         ("A wrong face breaks the threshold rather than the ranking, against the prediction: with a face 10% wider the AUC stays {a:.3f} (least squares) and {b:.3f} (Huber), but the threshold catches {c:.0%} and {e:.0%} of only {f} and {g} bad poses.",
          {"a": ST["ls", w]["auc"], "b": ST["hu", w]["auc"], "c": ST["ls", w]["caught"], "e": ST["hu", w]["caught"], "f": ST["ls", w]["bad"], "g": ST["hu", w]["bad"]},
          min(ST["ls", w]["auc"], ST["hu", w]["auc"]) > 0.8 and ST["hu", w]["caught"] < 0.7 and ST["ls", w]["caught"] < 0.3),
-        ("The median predicted angle barely reflects the wrong face: {a:.2f} degrees predicted against {b:.2f} actual (Huber, 10% wider).",
-         {"a": ST["hu", w]["predicted"], "b": ST["hu", w]["median"]}, ST["hu", w]["median"] > 1.8 * ST["hu", w]["predicted"]),
+        ("The prediction grows much less than the error with a wrong face: at up to 2 px, from {a:.2f} to {b:.2f} degrees while the error goes from {c:.2f} to {e:.2f} (Huber medians, 10% wider).",
+         {"a": d["pair"][0]["hu_cov"], "b": d["pair"][1]["hu_cov"], "c": d["pair"][0]["hu_err"], "e": d["pair"][1]["hu_err"]},
+         d["pair"][1]["hu_err"] / d["pair"][0]["hu_err"] > 1.5 * d["pair"][1]["hu_cov"] / d["pair"][0]["hu_cov"]),
+        ("Calibration, rms error over rms prediction: Huber with the sandwich formula {a:.2f} without outliers, {b:.2f} scattered, {c:.2f} clustered; the former score {e:.2f}, {f:.2f}, {g:.2f}; least squares {h:.2f}, {i:.2f}, {j:.2f}.",
+         dict(zip("abc", (d["CAL"][g]["hu"] for g in (n, s, k)))) | dict(zip("efg", (d["CAL"][g]["old"] for g in (n, s, k)))) | dict(zip("hij", (d["CAL"][g]["ls"] for g in (n, s, k)))),
+         0.9 < d["CAL"][n]["hu"] < 1.15 and 0.9 < d["CAL"][s]["hu"] < 1.15 and d["CAL"][k]["hu"] > 1.3),
+        ("The sandwich and the former score rank poses alike (AUC {a:.3f} and {b:.3f} scattered, {c:.3f} and {e:.3f} clustered).",
+         {"a": ST["hu", s]["auc"], "b": d["CAL"][s]["auc_old"], "c": ST["hu", k]["auc"], "e": d["CAL"][k]["auc_old"]},
+         all(abs(ST["hu", x]["auc"] - d["CAL"][x]["auc_old"]) < 0.03 for x in (s, k))),
         ("Without outliers the covariance angle (AUC {a:.3f}) is ahead of residual scale ({b:.3f}), scaled kappa ({c:.3f}), raw kappa ({e:.3f}) and eye width ({f:.3f}).",
          {"a": sg[n, "covariance"], "b": sg[n, "noise"], "c": sg[n, "kappa_scaled"], "e": sg[n, "kappa_raw"], "f": sg[n, "eye"]},
          all(sg[n, "covariance"] > sg[n, x] for x in SCORES if x != "covariance")),
-        ("At 4 px raw and scaled kappa cannot be told apart (AUC difference {a:.3f}, 95% interval {b:.3f} to {c:.3f}); at 2 px only {e} poses are bad, too few to compare.",
+        ("At 4 px raw and scaled kappa show no detected difference (AUC difference {a:.3f}, 95% interval {b:.3f} to {c:.3f}); at 2 px only {e} poses are bad, too few to compare.",
          {"a": d["kd"][n4][0], "b": d["kd"][n4][1][0], "c": d["kd"][n4][1][1], "e": ST["ls", "no outliers, 2 px"]["bad"]},
          d["kd"][n4][1][0] < 0 < d["kd"][n4][1][1] and ST["ls", "no outliers, 2 px"]["bad"] < 10),
         ("With all points the median scaled kappa stays near {a:.1f} (yaw 0) and {b:.1f} (yaw 90); with visible points only it reaches {c:.1f}.",
          {"a": d["med"]("kappa_scaled", 0, 0), "b": d["med"]("kappa_scaled", 90, 0), "c": d["med"]("kappa_scaled", 90, 1)},
          d["med"]("kappa_scaled", 90, 1) > 1.3 * d["med"]("kappa_scaled", 90, 0)),
-        ("Inverse power takes a median of {a:.0f} iterations per start, slightly over the predicted 20, and is only {b:.1f} times faster than our SVD; LAPACK is far faster than both. Worst relative error {c:.0e}.",
-         {"a": d["it"], "b": d["T"]["Our Jacobi SVD"] / d["T"]["Inverse power, 2 starts"], "c": d["err"].max()}, 15 < d["it"] < 30 and d["T"]["LAPACK eigvalsh (reference)"] < 0.2 * d["T"]["Inverse power, 2 starts"] and d["err"].max() < 1e-4),
+        ("Inverse power takes about {a:.0f} iterations per start, slightly over the predicted 20, and is only {b:.1f} times faster than our SVD; LAPACK is far faster than both. Worst relative error {c:.0e}.",
+         {"a": d["it"], "b": d["T"]["Our Jacobi SVD"] / d["T"]["Inverse power, 2 starts"], "c": d["err"].max()}, 15 < d["it"] < 30 and 0.8 < d["T"]["Our Jacobi SVD"] / d["T"]["Inverse power, 2 starts"] < 5 and d["T"]["LAPACK eigvalsh (reference)"] < 0.2 * d["T"]["Inverse power, 2 starts"] and d["err"].max() < 1e-4),
         ("Gershgorin's lower bound is positive in {a:.0%} of cases.", {"a": d["gpos"]}, d["gpos"] < 0.05)]

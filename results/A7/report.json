@@ -18,8 +18,94 @@
  ],
  "tables": [
   {
+   "title": "Calibration of the predicted angle",
+   "note": "Root mean square error over root mean square prediction: 1 is calibrated, above 1 the prediction is too small.",
+   "columns": [
+    "Group",
+    "Least squares",
+    "Huber, sandwich",
+    "Huber, former score",
+    "AUC, sandwich",
+    "AUC, former"
+   ],
+   "rows": [
+    [
+     "no outliers",
+     "0.95",
+     "0.94",
+     "1.03",
+     "0.948",
+     "0.945"
+    ],
+    [
+     "20% scattered",
+     "1.10",
+     "1.08",
+     "1.18",
+     "0.955",
+     "0.947"
+    ],
+    [
+     "20% clustered",
+     "2.08",
+     "2.00",
+     "3.06",
+     "0.963",
+     "0.938"
+    ],
+    [
+     "face 5% wider",
+     "1.32",
+     "1.26",
+     "1.39",
+     "0.984",
+     "0.979"
+    ],
+    [
+     "face 10% wider",
+     "1.89",
+     "1.80",
+     "1.98",
+     "0.885",
+     "0.897"
+    ],
+    [
+     "no outliers, 0.5 px",
+     "0.96",
+     "0.94",
+     "1.03",
+     "\u2013",
+     "\u2013"
+    ],
+    [
+     "no outliers, 1 px",
+     "0.96",
+     "0.94",
+     "1.03",
+     "\u2013",
+     "\u2013"
+    ],
+    [
+     "no outliers, 2 px",
+     "0.95",
+     "0.94",
+     "1.03",
+     "0.938",
+     "0.948"
+    ],
+    [
+     "no outliers, 4 px",
+     "0.95",
+     "0.95",
+     "1.03",
+     "0.801",
+     "0.786"
+    ]
+   ]
+  },
+  {
    "title": "Covariance angle, group by group",
-   "note": "Bad: error over 5\u00b0. The threshold catches 95% of the bad poses of a separate tuning set with equal shares of no, scattered and clustered outliers and no wrong face: 4.83\u00b0 for least squares, 2.76\u00b0 for Huber. Intervals resample whole trials and are left out with fewer than 10 bad or good poses.",
+   "note": "Bad: error over 5\u00b0. The threshold catches 95% of the bad poses of a separate tuning set with equal shares of no, scattered and clustered outliers and no wrong face: 4.83\u00b0 for least squares, 3.40\u00b0 for Huber. Intervals resample whole trials and are left out with fewer than 10 bad or good poses.",
    "columns": [
     "Group",
     "Fit",
@@ -48,11 +134,11 @@
      "Huber",
      "99 of 2400",
      "0.91\u00b0",
-     "1.11\u00b0",
-     "0.945",
-     "0.93 to 0.96",
-     "91.9%",
-     "13.6%"
+     "1.17\u00b0",
+     "0.948",
+     "0.94 to 0.96",
+     "81.8%",
+     "9.6%"
     ],
     [
      "20% scattered",
@@ -70,11 +156,11 @@
      "Huber",
      "228 of 2400",
      "1.32\u00b0",
-     "1.64\u00b0",
-     "0.947",
-     "0.94 to 0.96",
-     "99.1%",
-     "23.8%"
+     "1.70\u00b0",
+     "0.955",
+     "0.95 to 0.96",
+     "97.8%",
+     "16.7%"
     ],
     [
      "20% clustered",
@@ -92,11 +178,11 @@
      "Huber",
      "745 of 2400",
      "2.59\u00b0",
-     "2.22\u00b0",
-     "0.938",
-     "0.93 to 0.95",
-     "93.0%",
-     "18.1%"
+     "2.58\u00b0",
+     "0.963",
+     "0.96 to 0.97",
+     "95.8%",
+     "16.1%"
     ],
     [
      "face 5% wider",
@@ -114,11 +200,11 @@
      "Huber",
      "9 of 1800",
      "1.46\u00b0",
-     "0.87\u00b0",
-     "0.979",
+     "0.93\u00b0",
+     "0.984",
      "\u2013 to \u2013",
-     "55.6%",
-     "2.3%"
+     "44.4%",
+     "1.5%"
     ],
     [
      "face 10% wider",
@@ -136,11 +222,11 @@
      "Huber",
      "31 of 1800",
      "2.61\u00b0",
-     "1.12\u00b0",
-     "0.897",
-     "0.85 to 0.93",
-     "41.9%",
-     "2.7%"
+     "1.27\u00b0",
+     "0.885",
+     "0.84 to 0.93",
+     "25.8%",
+     "1.5%"
     ],
     [
      "no outliers, 0.5 px",
@@ -158,7 +244,7 @@
      "Huber",
      "0 of 600",
      "0.33\u00b0",
-     "0.38\u00b0",
+     "0.40\u00b0",
      "\u2013",
      "\u2013 to \u2013",
      "\u2013",
@@ -180,11 +266,11 @@
      "Huber",
      "0 of 600",
      "0.67\u00b0",
-     "0.77\u00b0",
+     "0.81\u00b0",
      "\u2013",
      "\u2013 to \u2013",
      "\u2013",
-     "0.0%"
+     "0.2%"
     ],
     [
      "no outliers, 2 px",
@@ -202,11 +288,11 @@
      "Huber",
      "5 of 600",
      "1.34\u00b0",
-     "1.53\u00b0",
-     "0.948",
+     "1.61\u00b0",
+     "0.938",
      "\u2013 to \u2013",
-     "60.0%",
-     "7.1%"
+     "40.0%",
+     "4.0%"
     ],
     [
      "no outliers, 4 px",
@@ -224,11 +310,11 @@
      "Huber",
      "94 of 600",
      "2.71\u00b0",
-     "3.05\u00b0",
-     "0.786",
-     "0.74 to 0.83",
-     "93.6%",
-     "53.4%"
+     "3.21\u00b0",
+     "0.801",
+     "0.76 to 0.84",
+     "84.0%",
+     "38.9%"
     ]
    ]
   },
@@ -296,7 +382,7 @@
   },
   {
    "title": "Smallest eigenvalue of the scaled J\u1d40J",
-   "note": "Times over 100 matrices like those of the experiment, with the cost of forming J\u1d40J.",
+   "note": "Times over 100 matrices of the experiment, drawn at random, with the cost of forming J\u1d40J. A small residual shows that some eigenvalue is close, not that it is the first.",
    "columns": [
     "Method",
     "Accuracy",
@@ -313,20 +399,20 @@
     [
      "Inverse power, 2 starts",
      "relative error: median 6e-13, worst 2e-07; not converged 0.05%",
-     "median 23 per start",
-     "437 \u00b5s"
+     "half of the median total of two starts: 23",
+     "421 \u00b5s"
     ],
     [
      "Our Jacobi SVD",
      "reference for the error",
      "\u2013",
-     "513 \u00b5s"
+     "472 \u00b5s"
     ],
     [
      "LAPACK eigvalsh (reference)",
      "\u2013",
      "\u2013",
-     "7 \u00b5s"
+     "6 \u00b5s"
     ]
    ]
   },
@@ -425,20 +511,22 @@
    ]
   }
  ],
- "recommendation": "Huber with the covariance angle is the better pair, to be read as a local uncertainty that assumes the right face, camera and noise. Its ranking of poses is good, but no fixed threshold is safe: it must be tuned on the conditions of use.",
+ "recommendation": "Huber with the sandwich covariance angle is the better pair when outliers are expected, to be read as a local uncertainty that assumes the right face, camera and noise. It is calibrated without outliers and with scattered ones, and about two times too small with clustered ones. Its ranking of poses is good, but no fixed threshold is safe: it must be tuned on the conditions of use.",
  "valid": true,
  "failed": [],
  "claims": [
-  "With outliers the covariance of a Huber fit ranks poses well (AUC 0.947 scattered, 0.938 clustered), that of least squares poorly (0.730, 0.722), as predicted.",
+  "With outliers the covariance of a Huber fit ranks poses well (AUC 0.955 scattered, 0.963 clustered), that of least squares poorly (0.730, 0.722), as predicted.",
   "Huber also leaves fewer bad poses: 228 against 2130 of 2400 (scattered), 745 against 2243 (clustered); without outliers it has slightly more, 99 against 90.",
-  "One threshold does not transfer, as predicted: tuned to catch 95% of bad poses, it rejects 99% of good least squares poses with scattered outliers, and 53% of good Huber poses at 4 px against 14% over all clean poses.",
-  "A wrong face breaks the threshold rather than the ranking, against the prediction: with a face 10% wider the AUC stays 0.928 (least squares) and 0.897 (Huber), but the threshold catches 0% and 42% of only 25 and 31 bad poses.",
-  "The median predicted angle barely reflects the wrong face: 1.12 degrees predicted against 2.61 actual (Huber, 10% wider).",
+  "One threshold does not transfer, as predicted: tuned to catch 95% of bad poses, it rejects 99% of good least squares poses with scattered outliers, and 39% of good Huber poses at 4 px against 10% over all clean poses.",
+  "A wrong face breaks the threshold rather than the ranking, against the prediction: with a face 10% wider the AUC stays 0.928 (least squares) and 0.885 (Huber), but the threshold catches 0% and 26% of only 25 and 31 bad poses.",
+  "The prediction grows much less than the error with a wrong face: at up to 2 px, from 0.82 to 1.27 degrees while the error goes from 0.67 to 2.61 (Huber medians, 10% wider).",
+  "Calibration, rms error over rms prediction: Huber with the sandwich formula 0.94 without outliers, 1.08 scattered, 2.00 clustered; the former score 1.03, 1.18, 3.06; least squares 0.95, 1.10, 2.08.",
+  "The sandwich and the former score rank poses alike (AUC 0.955 and 0.947 scattered, 0.963 and 0.938 clustered).",
   "Without outliers the covariance angle (AUC 0.954) is ahead of residual scale (0.882), scaled kappa (0.725), raw kappa (0.737) and eye width (0.623).",
-  "At 4 px raw and scaled kappa cannot be told apart (AUC difference 0.006, 95% interval -0.058 to 0.067); at 2 px only 2 poses are bad, too few to compare.",
+  "At 4 px raw and scaled kappa show no detected difference (AUC difference 0.006, 95% interval -0.058 to 0.067); at 2 px only 2 poses are bad, too few to compare.",
   "With all points the median scaled kappa stays near 4.8 (yaw 0) and 4.5 (yaw 90); with visible points only it reaches 8.4.",
-  "Inverse power takes a median of 23 iterations per start, slightly over the predicted 20, and is only 1.2 times faster than our SVD; LAPACK is far faster than both. Worst relative error 2e-07.",
+  "Inverse power takes about 23 iterations per start, slightly over the predicted 20, and is only 1.1 times faster than our SVD; LAPACK is far faster than both. Worst relative error 2e-07.",
   "Gershgorin's lower bound is positive in 0% of cases."
  ],
- "verdict": "With outliers the covariance of a Huber fit ranks poses well (AUC 0.947 scattered, 0.938 clustered), that of least squares poorly (0.730, 0.722), as predicted. Huber also leaves fewer bad poses: 228 against 2130 of 2400 (scattered), 745 against 2243 (clustered); without outliers it has slightly more, 99 against 90. One threshold does not transfer, as predicted: tuned to catch 95% of bad poses, it rejects 99% of good least squares poses with scattered outliers, and 53% of good Huber poses at 4 px against 14% over all clean poses. A wrong face breaks the threshold rather than the ranking, against the prediction: with a face 10% wider the AUC stays 0.928 (least squares) and 0.897 (Huber), but the threshold catches 0% and 42% of only 25 and 31 bad poses. The median predicted angle barely reflects the wrong face: 1.12 degrees predicted against 2.61 actual (Huber, 10% wider). Without outliers the covariance angle (AUC 0.954) is ahead of residual scale (0.882), scaled kappa (0.725), raw kappa (0.737) and eye width (0.623). At 4 px raw and scaled kappa cannot be told apart (AUC difference 0.006, 95% interval -0.058 to 0.067); at 2 px only 2 poses are bad, too few to compare. With all points the median scaled kappa stays near 4.8 (yaw 0) and 4.5 (yaw 90); with visible points only it reaches 8.4. Inverse power takes a median of 23 iterations per start, slightly over the predicted 20, and is only 1.2 times faster than our SVD; LAPACK is far faster than both. Worst relative error 2e-07. Gershgorin's lower bound is positive in 0% of cases."
+ "verdict": "With outliers the covariance of a Huber fit ranks poses well (AUC 0.955 scattered, 0.963 clustered), that of least squares poorly (0.730, 0.722), as predicted. Huber also leaves fewer bad poses: 228 against 2130 of 2400 (scattered), 745 against 2243 (clustered); without outliers it has slightly more, 99 against 90. One threshold does not transfer, as predicted: tuned to catch 95% of bad poses, it rejects 99% of good least squares poses with scattered outliers, and 39% of good Huber poses at 4 px against 10% over all clean poses. A wrong face breaks the threshold rather than the ranking, against the prediction: with a face 10% wider the AUC stays 0.928 (least squares) and 0.885 (Huber), but the threshold catches 0% and 26% of only 25 and 31 bad poses. The prediction grows much less than the error with a wrong face: at up to 2 px, from 0.82 to 1.27 degrees while the error goes from 0.67 to 2.61 (Huber medians, 10% wider). Calibration, rms error over rms prediction: Huber with the sandwich formula 0.94 without outliers, 1.08 scattered, 2.00 clustered; the former score 1.03, 1.18, 3.06; least squares 0.95, 1.10, 2.08. The sandwich and the former score rank poses alike (AUC 0.955 and 0.947 scattered, 0.963 and 0.938 clustered). Without outliers the covariance angle (AUC 0.954) is ahead of residual scale (0.882), scaled kappa (0.725), raw kappa (0.737) and eye width (0.623). At 4 px raw and scaled kappa show no detected difference (AUC difference 0.006, 95% interval -0.058 to 0.067); at 2 px only 2 poses are bad, too few to compare. With all points the median scaled kappa stays near 4.8 (yaw 0) and 4.5 (yaw 90); with visible points only it reaches 8.4. Inverse power takes about 23 iterations per start, slightly over the predicted 20, and is only 1.1 times faster than our SVD; LAPACK is far faster than both. Worst relative error 2e-07. Gershgorin's lower bound is positive in 0% of cases."
 }

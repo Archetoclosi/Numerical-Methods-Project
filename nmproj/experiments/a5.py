@@ -120,7 +120,7 @@ def run(out=Path("results/A5")):
     d = dict(ex=ex, med=med, bad=bad, eff=eff, cost=cost, its=its)
     print({k: v for k, v in d.items() if isinstance(v, float)})
     report.save(out, SEED, TRIALS, PREDICTION, claims(d), tables=[tab, t2, t3],
-                recommendation="Tukey from a good start, such as the previous frame, when outliers are expected; Huber when the start is uncertain. Neither for large clustered occlusions.",
+                recommendation="Tukey from a good start when outliers are expected (a previous frame with outliers was not tested); Huber when the start is uncertain. Neither for large clustered occlusions.",
                 figures=[report.figure(out, "outliers", "Error against the share of outliers", "Start 10 degrees from the truth.", draw)])
 
 
@@ -136,16 +136,16 @@ def claims(d):
          {"a": bad(C, .3, N, "huber"), "b": bad(S, .3, N, "huber")}, bad(C, .3, N, "huber") > bad(S, .3, N, "huber") + 0.3),
         ("Tukey is better at high fractions but depends on the start: clustered 30%, {a:.1f} degrees near the truth and {b:.1f} from the DLT.",
          {"a": med(C, .3, N, "tukey"), "b": med(C, .3, "dlt", "tukey")}, med(C, .3, "dlt", "tukey") > 3 * med(C, .3, N, "tukey")),
-        ("Huber costs {a:.1f} times the LM iterations of least squares (20% scattered).", {"a": d["cost"]}, 2 < d["cost"] < 8),
+        ("Huber costs {a:.1f} times the LM iterations of least squares (20% scattered), with different inner tolerances.", {"a": d["cost"]}, 2 < d["cost"] < 8),
         ("From 5% scattered outliers Tukey is at or below Huber in the median (20%: {a:.2f} against {b:.2f} degrees; 40%: {c:.2f} against {e:.2f}).",
          {"a": med(S, .2, N, "tukey"), "b": med(S, .2, N, "huber"), "c": med(S, .4, N, "tukey"), "e": med(S, .4, N, "huber")},
          all(med(S, f, N, "tukey") <= med(S, f, N, "huber") for f in (.05, .1, .2, .3, .4, .5))),
-        ("Starting Tukey from Huber makes the clustered 30% case worse ({a:.1f} against {b:.1f} degrees), and from the truth Tukey solves even 40% ({c:.1f}): the limit there is the start, not the loss.",
+        ("Starting Tukey from Huber makes the clustered 30% case worse ({a:.1f} against {b:.1f} degrees), and from the truth Tukey gets 40% right in the median ({c:.1f}): good solutions exist there, and the start decides whether they are found.",
          {"a": d["ex"](C, .3, "tukey start", "Huber"), "b": d["ex"](C, .3, "tukey start", "10 degrees away"), "c": d["ex"](C, .4, "tukey start", "the truth")},
          d["ex"](C, .3, "tukey start", "Huber") > 2 * d["ex"](C, .3, "tukey start", "10 degrees away") and d["ex"](C, .4, "tukey start", "the truth") < 2),
         ("At 20% scattered outliers every constant tried beats least squares ({a:.1f} degrees); the worst robust median is {b:.2f}. At 30% clustered the result depends on the constant: Tukey goes from {c:.1f} to {e:.1f} degrees.",
          {"a": d["ex"](S, .2, "ls", 1.0), "b": max(d["ex"](S, .2, l, f) for l in ("huber", "tukey") for f in (.7, 1., 1.5, 2.)),
           "c": min(d["ex"](C, .3, "tukey", f) for f in (.7, 1., 1.5, 2.)), "e": max(d["ex"](C, .3, "tukey", f) for f in (.7, 1., 1.5, 2.))},
-         max(d["ex"](S, .2, l, f) for l in ("huber", "tukey") for f in (.7, 1., 1.5, 2.)) < 0.5 * d["ex"](S, .2, "ls", 1.0)),
-        ("None of our IRLS fits handles 40% clustered outliers from a start 10 degrees away: OpenCV RANSAC stays at {a:.1f} degrees, against {b:.1f} for Tukey.",
-         {"a": med(C, .4, "none", "ransac"), "b": med(C, .4, N, "tukey")}, med(C, .4, "none", "ransac") < 2 < med(C, .4, N, "tukey"))]
+         max(d["ex"](S, .2, l, f) for l in ("huber", "tukey") for f in (.7, 1., 1.5, 2.)) < 0.5 * d["ex"](S, .2, "ls", 1.0) and max(d["ex"](C, .3, "tukey", f) for f in (.7, 1., 1.5, 2.)) > 5 * min(d["ex"](C, .3, "tukey", f) for f in (.7, 1., 1.5, 2.))),
+        ("None of our IRLS fits handles 40% clustered outliers from a start 10 degrees away: OpenCV RANSAC stays at {a:.1f} degrees, against {b:.1f} for Tukey and {c:.1f} for Huber (medians).",
+         {"a": med(C, .4, "none", "ransac"), "b": med(C, .4, N, "tukey"), "c": med(C, .4, N, "huber")}, med(C, .4, "none", "ransac") < 2 < min(med(C, .4, N, "tukey"), med(C, .4, N, "huber")))]

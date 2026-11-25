@@ -4,7 +4,7 @@
 - [ ] A4: "Starting error" a 150: GN deve spesso fallire, gli altri per lo più no (CG-FR ora riparte ogni 6 passi)
 - [ ] A7, scheda Results: leggere la tabella per gruppi e il verdetto
 - [ ] Leggere le raccomandazioni: ora sono separate e dichiarate come opinioni
-- [ ] Decidere se far rivedere le correzioni ai due revisori
+- [x] Seconda revisione esterna fatta e corretta
 - [ ] Decidere se aggiornare la proposta: criterio di affidabilità (covarianza con Huber, nessuna soglia fissa) e Gershgorin (inutile qui)
 - [ ] Decidere se e quando fare push (prove di ordine più solide)
 

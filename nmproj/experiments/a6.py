@@ -159,7 +159,7 @@ def claims(it, fail, tm, hf, lap):
          {"a": it(m, 20, "warm"), "b": it(m, 20, "dlt"), "c": it(m, 600, "warm"), "e": it(m, 600, "dlt")},
          it(m, 20, "warm") < it(m, 20, "dlt") and it(m, 600, "warm") > it(m, 600, "dlt") + 0.5),
         ("Most of its time advantage comes from our slow SVD: {a:.2f} ms per frame against {b:.2f} with our DLT, but {c:.2f} if the DLT uses LAPACK.",
-         {"a": tm["warm"], "b": tm["dlt"], "c": float(lap[1])}, tm["warm"] < 0.5 * tm["dlt"] and lap[1] < 2 * tm["warm"]),
+         {"a": tm["warm"], "b": tm["dlt"], "c": float(lap[1])}, tm["warm"] < 0.5 * tm["dlt"] and tm["warm"] < lap[1] < 2 * tm["warm"] and lap[1] < 0.5 * tm["dlt"]),
         ("The fixed frontal start had no failures on these smooth motions near 60 cm (about {a:.1f} iterations). On hard frames it fails in {b:.2%} (30 points) and {c:.2%} (6 points).",
          {"a": it(m, 200, "fixed"), "b": hf(m), "c": hf(s)}, all(fail(x, v, "fixed") == 0 for x in (m, s) for v in SPEEDS) and hf(m) < 0.05),
         ("With 6 points the DLT start fails in {a:.1%} of frames, less than predicted: LM recovers from most of its bad starts, at the price of {b:.0f} iterations.",

@@ -347,6 +347,7 @@ def test_irls_does_not_call_a_failed_solve_converged():
 def test_constant_factor():
     d = np.array([1.0, 2.0])
     assert np.allclose(robust.weights("huber", d, 1.0, factor=0.5), [0.6725, 0.33625])
+    assert np.allclose(robust.weights("tukey", d, 1.0, factor=0.5), (1 - (d / 2.3425) ** 2) ** 2)
 
 
 # --- reliability
@@ -374,15 +375,64 @@ def test_predicted_angle_matches_simulation(yaw):
     assert np.isclose(np.sqrt(np.mean(np.square(err))), rel.scores(th, J, res)["covariance"], rtol=0.05)
 
 
-def test_weighted_covariance_ignores_removed_points():
-    p, _ = make(13, sigma=1.0)
-    w = np.ones(30)
-    w[:8] = 0
+def reference_huber_covariance(J, r, c):
+    """Sandwich by finite differences of the estimating equation, point by point."""
+    n = len(r) // 2
+    psi = lambda v: v * min(1.0, c / max(np.linalg.norm(v), 1e-300))
+    M, s2 = np.zeros((6, 6)), 0.0
+    for k in range(n):
+        A, v = J[2 * k:2 * k + 2], r[2 * k:2 * k + 2]
+        P = np.column_stack([(psi(v + 1e-6 * e) - psi(v - 1e-6 * e)) / 2e-6 for e in np.eye(2)])
+        M += A.T @ P @ A
+        s2 += psi(v) @ psi(v)
+    return np.linalg.inv(M) @ (s2 / (2 * n - 6) * J.T @ J) @ np.linalg.inv(M)
+
+
+@pytest.mark.parametrize("c", [0.5, 1.0, 2.0])
+def test_huber_covariance_against_finite_differences(c):
+    p, _ = make(13, sigma=1.0, outlier_fraction=0.1)
     J, r = camera.jacobian(p.theta, p.X, K), camera.residuals(p.theta, p.X, p.u, K)
-    a = rel.scores(p.theta, J, r, w)["covariance"]
-    b = rel.scores(p.theta, J[16:], r[16:], np.ones(22))["covariance"]
-    na, nb = (1.4826 * np.median(np.abs(x)) for x in (r, r[16:]))
-    assert np.isclose(a / na, b / nb)
+    C, ref = rel.huber_covariance(J, r, c), reference_huber_covariance(J, r, c)
+    assert np.allclose(C, ref, rtol=1e-4, atol=1e-7 * np.abs(ref).max())
+
+
+def test_huber_covariance_is_least_squares_without_outliers():
+    p, _ = make(13, sigma=1.0)
+    J, r = camera.jacobian(p.theta, p.X, K), camera.residuals(p.theta, p.X, p.u, K)
+    ref = r @ r / 54 * np.linalg.inv(J.T @ J)
+    assert np.allclose(rel.huber_covariance(J, r, np.inf), ref, rtol=1e-7)
+    assert np.isclose(rel.scores(p.theta, J, r)["covariance"], rel.rotation_angle(p.theta, ref), rtol=1e-9)
+
+
+@pytest.mark.parametrize("fraction", [0.0, 0.2])
+def test_huber_covariance_matches_simulation(fraction):
+    th = np.r_[synthetic.euler_to_rotvec(60, 10, 0), 5, -3, 60]
+    rng, err, pred = np.random.default_rng(1), [], []
+    for _ in range(400):
+        p = synthetic.generate(MODEL, K, rng, th, sigma=1.0, outlier_fraction=fraction)
+        h = robust.solve("huber", p.X, p.u, K, th)
+        J, r = camera.jacobian(h.theta, p.X, K), camera.residuals(h.theta, p.X, p.u, K)
+        err.append(rotation_error_deg(h.theta[:3], th[:3]))
+        pred.append(rel.rotation_angle(h.theta, rel.huber_covariance(J, r, robust.HUBER_C * h.scale)))
+    assert 0.85 < np.sqrt(np.mean(np.square(err)) / np.mean(np.square(pred))) < 1.12
+
+
+def test_former_score_is_the_one_documented():
+    p, _ = make(14, sigma=1.0, outlier_fraction=0.1)
+    J, r = camera.jacobian(p.theta, p.X, K), camera.residuals(p.theta, p.X, p.u, K)
+    w = np.repeat(np.minimum(1, 1.5 / np.linalg.norm(r.reshape(-1, 2), axis=1)), 2)
+    ref = (1.4826 * np.median(np.abs(r))) ** 2 * np.linalg.inv(J.T @ np.diag(w) @ J)
+    assert np.allclose(rel.irls_covariance(J, r, 1.5), ref, rtol=1e-7)
+
+
+def test_rotation_angle_uses_the_whole_block():
+    th = np.r_[0.4, -0.7, 0.3, 0, 0, 60]
+    B = np.random.default_rng(0).standard_normal((6, 6))
+    C = 1e-6 * B @ B.T
+    rng = np.random.default_rng(1)
+    d = rng.multivariate_normal(np.zeros(3), C[:3, :3], 20000)
+    ang = [rotation_error_deg(th[:3] + x, th[:3]) for x in d]
+    assert np.isclose(np.sqrt(np.mean(np.square(ang))), rel.rotation_angle(th, C), rtol=0.02)
 
 
 def test_gershgorin_by_hand():
@@ -399,7 +449,37 @@ def test_inverse_power_finds_the_first_of_two_close_eigenvalues():
         assert ok and abs(lam / 0.2 - 1) < 1e-6
 
 
+def test_inverse_power_meets_its_residual_contract():
+    rng = np.random.default_rng(5)
+    for tol in (1e-3, 1e-6):
+        seen = []
+        for _ in range(40):
+            B = rng.standard_normal((12, 6))
+            S = B.T @ B
+            lam, _, ok = rel.inverse_power(S, tol=tol)
+            e = np.linalg.eigvalsh(S)
+            # ||S x - lam x|| <= tol lam bounds the Rayleigh quotient error by (tol lam)^2 / gap.
+            assert ok and abs(lam - e[0]) <= 1.01 * (tol * lam) ** 2 / (e[1] - lam) + 1e-12
+            seen.append(abs(lam - e[0]))
+        assert max(seen) > 0
+
+
 def test_inverse_power_reports_failure():
     Q = np.linalg.qr(np.random.default_rng(0).standard_normal((6, 6)))[0]
     S = (Q * [0.2, 0.2001, 1, 1, 1.5, 2]) @ Q.T
     assert not rel.inverse_power(S, max_iter=5)[2]
+
+
+def test_line_search_rejects_a_flat_point_that_is_higher():
+    class Hill:
+        # Minimum near x = 1, then a higher flat top at x = 3.
+        def f(self, x):
+            t = float(x[0])
+            return np.cos(np.pi * t / 2 + np.pi / 2) if t < 1 else -np.cos(np.pi * (t - 1) / 2) * 3 + 2, x
+
+        def grad(self, x, r):
+            return np.array([(self.f(x + 1e-7)[0] - self.f(x - 1e-7)[0]) / 2e-7])
+    s, x = Hill(), np.array([0.0])
+    F, g = s.f(x)[0], s.grad(x, x)
+    a, Fa, _, ok = solvers.wolfe(s, x, F, g, np.array([1.0]), 3.0)
+    assert Fa < F and a < 2

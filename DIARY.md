@@ -381,3 +381,15 @@ timing on matrices of the sweep; stronger claims; tests for each survivor. Predi
 1. Sandwich: rms(error)/rms(predicted) between 0.9 and 1.15 without outliers and with scattered ones.
 2. Clustered: above 1.3 anyway, because the displaced points bias the fit.
 3. The AUC of the sandwich stays within 0.03 of the old score in every outlier group.
+
+## 2026-11-25 - Corrections after the second external review
+
+**R1.** Sandwich covariance for Huber, checked against finite differences of the estimating equation and by simulation. Committed predictions, all confirmed:
+rms(error)/rms(predicted) 0.94 without outliers, 1.08 scattered, 2.00 clustered (former score 1.03, 1.18, 3.06; least squares 0.95, 1.10, 2.08).
+AUC 0.955 and 0.963 (former 0.947 and 0.938). A wrong face 10% wider: 1.80. So the number is calibrated only for independent errors and the right face.
+The ratio here is rms over rms; review 3 used the rms of single ratios for some figures.
+**R2.** All 20 of its errors are now caught; with the earlier ones 73 of 74, the last being equivalent. Again a known list.
+To measure the rest, random errors in methods and problems (seeds fixed before looking): 77 of 120 caught; after adding tests for what
+that run showed, a new seed gives 92 of 120 (77%). Many survivors are scenario values or rare branches. The tests are not complete.
+**R3.** Checks now cover the clauses listed by the reviewer. One sentence became false on rerun and was caught by its check (53% to 39%).
+**R4.** Eigenvalue timing on 100 matrices drawn from the sweep.
