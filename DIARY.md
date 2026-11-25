@@ -393,3 +393,20 @@ To measure the rest, random errors in methods and problems (seeds fixed before l
 that run showed, a new seed gives 92 of 120 (77%). Many survivors are scenario values or rare branches. The tests are not complete.
 **R3.** Checks now cover the clauses listed by the reviewer. One sentence became false on rerun and was caught by its check (53% to 39%).
 **R4.** Eigenvalue timing on 100 matrices drawn from the sweep.
+
+## 2026-11-25 - Project B starts
+
+The user decided to continue with B without asking the professor first. Rules learned from A apply from the start: predictions committed before code,
+identity tests at each step, library timings next to ours, no unchecked advice in verdicts, external review after B4.
+
+**B1 design.** Reader for the Sigillum sessions (read-only, aggregates only in our results, sessions numbered, no names). Segments split at `resume`,
+at dt <= 0 and at dt > 1 s. A gap is the time from the last valid sample to the next valid one inside a segment, frames without head in between.
+Raw angles recovered by x_k = 2 y_k - y_(k-1) on consecutive valid frames; noise from the MAD of second differences divided by sqrt(6).
+Synthetic signal: fixations joined by smooth transitions plus a small sway, known at every t; dt and gaps drawn from the measured distributions.
+
+**Predictions.** Already seen: dt median 64 ms, 22.3% of frames without head, 42.5% in `distracted`.
+1. Over half of the gaps last under 0.25 s, but over half of the missing time is in gaps longer than 1 s.
+2. The noise of the recovered raw yaw is under 0.5 degrees (median over sessions, `safe` frames), larger than that of the stored yaw.
+3. Consecutive dt are almost uncorrelated (|correlation| under 0.3, median over sessions).
+4. Second differences assume independent noise: if dropped frames or tracking smoothing break it, stored and recovered noise will differ from the ideal ratio
+   (for EMA with alpha 0.5 and white input, the second-difference MAD of the output is sqrt(1/9) of that of the input). Expected ratio recovered/stored between 2 and 4.
