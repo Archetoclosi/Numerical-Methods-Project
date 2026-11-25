@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solver comparison mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#19202b;--well:#131924;--line:#344052;--ink:#e9e7df;--soft:#b3bbc6;--mute:#8d98a8;
+--s1:8px;--s2:16px;--s3:24px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,sans-serif}
+output,.head p,td,.tip{font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:196px minmax(0,1fr) 248px;min-height:100vh}
+nav,aside{padding:var(--s3) var(--s2)}
+nav{border-right:1px solid var(--line)} aside{border-left:1px solid var(--line)}
+main{padding:var(--s3);min-width:0;max-width:1240px}
+nav h2,aside h2,main h2{font-size:15px;font-weight:600;margin:0 0 var(--s1)}
+nav ol{list-style:none;margin:0 0 var(--s3);padding:0}
+nav li{display:flex;gap:10px;padding:4px 8px;color:var(--mute);font-size:14px}
+nav li span{width:22px;flex:none}
+nav li[aria-current]{color:var(--ink);background:#283245;border-radius:4px;font-weight:600}
+header{display:flex;gap:var(--s2);justify-content:space-between;align-items:start;flex-wrap:wrap}
+h1{font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.015em;margin:0;max-width:22em;text-wrap:balance}
+.tabs{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+button{font:inherit;color:var(--soft);background:none;border:0;padding:6px 14px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#344257;color:var(--ink)}
+:focus-visible{outline:2px solid #9cc4f5;outline-offset:2px}
+.note{color:var(--soft);margin:var(--s1) 0 var(--s2);max-width:70ch}
+.heads{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--well);border-radius:8px 8px 0 0}
+.head{padding:12px 6px 8px;text-align:center;border-right:1px solid var(--bg)}
+.head:last-child{border:0}.head.off{opacity:.22}
+.head canvas{width:100%;height:170px;display:block}
+.head b{font-weight:600;font-size:14px}.head p{margin:0;color:var(--soft);font-size:14px}
+.key{display:inline-block;width:20px;height:8px;margin-right:7px;vertical-align:1px}
+.scrub{display:flex;align-items:center;gap:var(--s2);background:var(--well);border-top:1px solid var(--bg);padding:10px 16px;border-radius:0 0 8px 8px;margin-bottom:var(--s3)}
+.scrub input{flex:1;min-width:0}.play{background:#e9e7df;color:#19202b;font-weight:600;border-radius:5px;min-width:76px}
+output{color:var(--ink)}
+#chart{width:100%;height:300px;display:block}
+.plot{position:relative}
+.tip{position:absolute;top:8px;background:#0e131b;border:1px solid var(--line);border-radius:5px;padding:8px 10px;font-size:13px;pointer-events:none;display:none;white-space:nowrap}
+.pv{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-top:var(--s2);border-top:1px solid var(--line);padding-top:var(--s2)}
+.pv p{margin:0;color:var(--soft);max-width:60ch}
+label.r{display:block;margin:0 0 var(--s2);font-size:14px;color:var(--soft)}
+label.r span{display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:#e9e7df}
+label.c{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:14px}
+input[type=checkbox]{accent-color:#b3bbc6}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:500}
+details{margin-top:var(--s2);color:var(--soft)}[hidden]{display:none!important}
+.mock{font-size:13px;color:var(--mute);margin-top:var(--s3)}
+@media(max-width:1000px){.app{grid-template-columns:1fr}nav{display:none}aside{border:0;border-top:1px solid var(--line)}.heads{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){main{padding:16px}.pv{grid-template-columns:1fr}.heads{grid-template-columns:repeat(2,1fr)}h1{font-size:25px}}
+</style></head><body><div class="app">
+<nav aria-label="Steps"><h2>Head pose</h2><ol id="na"></ol><h2>Time series</h2><ol id="nb"></ol></nav>
+<main><header><h1>Which solver reaches the true pose first?</h1>
+<div class="tabs"><button id="te" aria-pressed="true">Explore</button><button id="tr" aria-pressed="false">Results</button></div></header>
+<p class="note">Six solvers start from the same wrong pose. White dots are the observed landmarks; the colored face is each solver’s current estimate.</p>
+<section id="explore">
+<div class="heads" id="heads"></div>
+<div class="scrub"><button class="play" id="play">Play</button><input id="k" type="range" min="0" max="60" value="4" aria-label="Iteration"><output id="kout"></output></div>
+<h2>Pose error in degrees, log scale</h2>
+<div class="plot"><canvas id="chart" role="img" aria-label="Pose error by iteration for each solver"></canvas><div class="tip" id="tip"></div></div>
+<details><summary>Show values at this iteration</summary><table><thead><tr><th>Solver</th><th>Pose error</th></tr></thead><tbody id="vals"></tbody></table></details>
+<div class="pv"><div><h2>Prediction</h2><p>Gauss-Newton and LM converge quadratically at zero residual. Gradient descent is linear and slows as the conditioning worsens.</p></div>
+<div><h2>Verdict</h2><p>Not available yet. It will be written from the saved experiment, not from a single run like this one.</p></div></div>
+</section>
+<section id="results" hidden><table><thead><tr><th>Solver</th><th>Converged</th><th>Iterations, median</th><th>F evaluations</th><th>J evaluations</th><th>Time</th></tr></thead><tbody id="rt"></tbody></table>
+<p class="note">No saved experiment yet. Run A4 from the command line to fill this table.</p></section>
+<p class="mock">Design mockup: all values are invented. No solver runs on this page.</p></main>
+<aside><h2>Problem</h2>
+<label class="r"><span>Starting error <output id="o0"></output></span><input id="start" type="range" min="5" max="80" value="35"></label>
+<label class="r"><span>True yaw <output id="o1"></output></span><input id="yaw" type="range" min="-75" max="75" value="25"></label>
+<label class="r"><span>Landmark noise <output id="o2"></output></span><input id="noise" type="range" min="0" max="4" step="0.5" value="0"></label>
+<label class="r"><span>Outliers <output id="o3"></output></span><input id="outl" type="range" min="0" max="50" step="5" value="0"></label>
+<h2>Solvers</h2><div id="sel"></div></aside></div>
+<script>
+const $=i=>document.getElementById(i),N=60;
+const M=[["GN","Gauss-Newton","#3987e5",[]],["LM","Levenberg-Marquardt","#d95926",[8,3]],["GD","Gradient descent","#199e70",[2,3]],["FR","CG Fletcher-Reeves","#c98500",[10,3,2,3]],["PR","CG Polak-Ribière","#d55181",[5,4]],["AD","ADAM","#9085e9",[14,4]]]
+.map(m=>({id:m[0],name:m[1],c:m[2],d:m[3],on:true}));
+const A=["Projection","Linear start","Inner step","Solvers","Outliers","Warm start","Reliability","Recordings"],B=["Signal","Spline system","Gaps","Filters","Distraction index","Monte Carlo","Sessions"];
+for(const[l,p,t]of[["na","A",A],["nb","B",B]])$(l).innerHTML=t.map((x,i)=>`<li ${p+i=="A3"?'aria-current="page"':''}><span>${p}${i+1}</span>${x}</li>`).join("");
+const sw=m=>`<svg class="key" viewBox="0 0 20 8" aria-hidden="true"><line x1="0" y1="4" x2="20" y2="4" stroke="${m.c}" stroke-width="3" stroke-dasharray="${m.d.join(" ")}"/></svg>`;
+$("heads").innerHTML=M.map((m,i)=>`<div class="head" id="h${i}"><b>${sw(m)}${m.id=="FR"?"CG-FR":m.id=="PR"?"CG-PR":m.id=="AD"?"ADAM":m.id}</b><canvas id="c${i}"></canvas><p id="e${i}"></p></div>`).join("");
+$("sel").innerHTML=M.map((m,i)=>`<label class="c"><input type="checkbox" checked data-i="${i}">${sw(m)}${m.name}</label>`).join("");
+$("rt").innerHTML=M.map(m=>`<tr><td>${sw(m)}${m.name}</td>${"<td>–</td>".repeat(5)}</tr>`).join("");
+// Invented error curves: illustrative shapes only.
+function curve(m){const s=+$("start").value,fl=Math.max(1e-10,+$("noise").value*.25+ +$("outl").value*.12);let e=s,o=[];
+ for(let k=0;k<=N;k++){o.push(Math.max(e,Math.min(fl,s)));
+  if(m.id=="GN")e=s>55?Math.min(170,e*1.25):e*Math.min(.45,e*.02+1e-6);
+  else if(m.id=="LM")e*=e>20?.72:Math.min(.5,e*.03+1e-6);
+  else if(m.id=="GD")e*=.93;else if(m.id=="FR")e*=.82;else if(m.id=="PR")e*=.76;
+  else e=e*.9*(1+.12*Math.sin(k*.9));}return o}
+let C=[];const P=[],T=[];
+const zf=(x,y)=>.86*Math.sqrt(Math.max(0,1-(x/.84)**2-(y/1.15)**2))+.02,ring=(cx,cy,a,b)=>Array.from({length:17},(_,i)=>{const t=i*Math.PI/8,x=cx+a*Math.cos(t),y=cy+b*Math.sin(t);return[x,y,zf(x,y)]});
+const line=a=>a.map(([x,y,d=0])=>[x,y,zf(x,y)+d]);
+const F=[ring(-.3,.22,.15,.065),ring(.3,.22,.15,.065),ring(0,-.5,.25,.085),line([[-.48,.4],[-.36,.48],[-.14,.44]]),line([[.48,.4],[.36,.48],[.14,.44]]),line([[0,.25,.02],[0,.08,.14],[0,-.12,.32],[0,-.2,.12]]),line([[-.16,-.2,.03],[-.09,-.25,.09],[0,-.2,.12],[.09,-.25,.09],[.16,-.2,.03]])];
+const K=F.flatMap(f=>f.length>9?[f[0],f[4],f[8],f[12]]:f).concat([[-.45,-.75],[0,-1.05],[.45,-.75],[-.6,-.4],[.6,-.4]].map(([x,y])=>[x,y,zf(x,y)]));
+(()=>{const R=9,S=12;for(let r=0;r<R;r++)for(let s=0;s<S;s++){const v=-1.2+2.4*r/(R-1),u=-1.5+3*s/(S-1);let x=.82*Math.cos(v)*Math.sin(u),y=1.12*Math.sin(v),z=.85*Math.cos(v)*Math.cos(u);
+ if(y<-.5)x*=1-(-.5-y)*.45;P.push([x,y,z])}
+ for(let r=0;r<R;r++)for(let s=0;s<S;s++){const i=r*S+s;if(s<S-1)T.push([i,i+1]);if(r<R-1)T.push([i,i+S]);if(s<S-1&&r<R-1)T.push([i,i+S+1])}})();
+const rot=(p,y,q)=>{y*=Math.PI/180;q*=Math.PI/180;const x=p[0]*Math.cos(y)+p[2]*Math.sin(y),z=-p[0]*Math.sin(y)+p[2]*Math.cos(y);return[x,p[1]*Math.cos(q)+z*Math.sin(q),-p[1]*Math.sin(q)+z*Math.cos(q)]};
+function ctx(c){const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const g=c.getContext("2d");g.scale(d,d);return[g,w,h]}
+function face(i,k){const[g,w,h]=ctx($("c"+i)),m=M[i],e=C[i][k],yw=+$("yaw").value,s=Math.min(w/2.2,h/2.75);
+ const pr=p=>{const f=5/(5-p[2]);return[w/2+p[0]*s*f,h/2-p[1]*s*f]};
+ const q=P.map(p=>rot(p,yw-e,e*.45)),t=K.map(p=>rot(p,yw,0));
+ g.strokeStyle=m.c;g.lineWidth=1;for(const[a,b]of T){const z=(q[a][2]+q[b][2])/2;g.globalAlpha=Math.max(.05,Math.min(.4,.14+z*.28));g.beginPath();g.moveTo(...pr(q[a]));g.lineTo(...pr(q[b]));g.stroke()}
+ g.globalAlpha=1;g.lineWidth=2;g.lineJoin='round';for(const f of F){g.beginPath();let pen=false;f.map(p=>rot(p,yw-e,e*.45)).forEach(p=>{if(p[2]<.05){pen=false;return}pen?g.lineTo(...pr(p)):g.moveTo(...pr(p));pen=true});g.stroke()}g.fillStyle="#e9e7df";const nz=+$("noise").value*.7;t.forEach((p,j)=>{if(p[2]<.05)return;let[x,y]=pr(p);x+=nz*Math.sin(j*7.1);y+=nz*Math.cos(j*5.3);if((j*37%100)<+$("outl").value){x+=14*Math.sin(j);y+=14*Math.cos(j*2)}g.beginPath();g.arc(x,y,1.7,0,7);g.fill()})}
+const fmt=e=>e>=.01?e.toFixed(2)+"°":e.toExponential(0)+"°";
+let geo;function chart(k){const[g,w,h]=ctx($("chart")),L=58,R=16,Tp=8,Bm=40,X=i=>L+(w-L-R)*i/N,Y=e=>Tp+(h-Tp-Bm)*(2.4-Math.log10(e))/12.6;geo={L,R,w};
+ g.font='13px "Schibsted Grotesk",system-ui';g.textBaseline="middle";
+ for(let p=2;p>=-10;p-=3){const y=Y(10**p);g.strokeStyle="#2b3545";g.beginPath();g.moveTo(L,y);g.lineTo(w-R,y);g.stroke();g.fillStyle="#b3bbc6";g.textAlign="right";g.fillText(p==2?"100":p==-1?"0.1":"1e"+p,L-10,y)}
+ g.textAlign="center";for(let i=0;i<=N;i+=10)g.fillText(i,X(i),h-Bm+14);g.fillText("Iteration",(L+w-R)/2,h-7);
+ g.strokeStyle="#8d98a8";g.beginPath();g.moveTo(X(k),Tp);g.lineTo(X(k),h-Bm);g.stroke();
+ M.forEach((m,i)=>{if(!m.on)return;g.strokeStyle=m.c;g.lineWidth=2;g.setLineDash(m.d);g.beginPath();C[i].forEach((e,j)=>j?g.lineTo(X(j),Y(e)):g.moveTo(X(j),Y(e)));g.stroke();g.setLineDash([]);g.fillStyle=m.c;g.beginPath();g.arc(X(k),Y(C[i][k]),4.5,0,7);g.fill();g.strokeStyle="#19202b";g.stroke()})}
+function draw(){C=M.map(curve);const k=+$("k").value;$("kout").textContent="Iteration "+k;$("o0").textContent=$("start").value+"°";$("o1").textContent=$("yaw").value+"°";$("o2").textContent=$("noise").value+" px";$("o3").textContent=$("outl").value+"%";
+ M.forEach((m,i)=>{$("h"+i).classList.toggle("off",!m.on);face(i,k);$("e"+i).textContent=C[i][k]>=C[i][0]*1.1?fmt(C[i][k])+" diverging":fmt(C[i][k])});chart(k);
+ $("vals").innerHTML=M.filter(m=>m.on).map(m=>`<tr><td>${sw(m)}${m.name}</td><td>${fmt(C[M.indexOf(m)][k])}</td></tr>`).join("")}
+document.querySelectorAll("input").forEach(i=>i.addEventListener("input",()=>{if(i.dataset.i)M[i.dataset.i].on=i.checked;draw()}));
+let tm;function stop(){clearInterval(tm);tm=null;$("play").textContent="Play"}
+$("play").onclick=()=>{if(tm)return stop();if(+$("k").value>=N)$("k").value=0;$("play").textContent="Pause";tm=setInterval(()=>{$("k").value=+$("k").value+1;draw();if(+$("k").value>=N)stop()},140)};
+$("chart").onmousemove=ev=>{const k=Math.max(0,Math.min(N,Math.round((ev.offsetX-geo.L)/(geo.w-geo.L-geo.R)*N))),t=$("tip");t.innerHTML=`<b>Iteration ${k}</b><br>`+M.map((m,i)=>m.on?`${sw(m)}${m.name} ${fmt(C[i][k])}`:"").filter(Boolean).join("<br>");t.style.display="block";t.style.left=Math.max(0,Math.min(ev.offsetX+14,geo.w-t.offsetWidth))+"px"};
+$("chart").onmouseleave=()=>$("tip").style.display="none";$("chart").onclick=ev=>{$("k").value=Math.round((ev.offsetX-geo.L)/(geo.w-geo.L-geo.R)*N);draw()};
+const tab=r=>{stop();$("results").hidden=!r;$("explore").hidden=r;$("te").setAttribute("aria-pressed",!r);$("tr").setAttribute("aria-pressed",r);if(!r)draw()};$("te").onclick=()=>tab(false);$("tr").onclick=()=>tab(true);
+addEventListener("resize",()=>{if(!$("explore").hidden)draw()});draw();document.fonts?.ready.then(draw);
+</script></body></html>

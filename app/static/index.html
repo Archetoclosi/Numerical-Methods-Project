@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projection</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head><body><div class="app">
+<nav aria-label="Steps"><h2>Head pose</h2><ol id="na"></ol><h2>Time series</h2><ol id="nb"></ol></nav>
+<main><header><h1>What does the camera see?</h1>
+<div class="tabs"><button id="te" aria-pressed="true">Explore</button><button id="tr" aria-pressed="false">Results</button></div></header>
+<p class="note">On the left, a ray joins each 3D landmark to the camera and crosses the image plane at its pixel. On the right, the image that the camera takes. Dragging changes only your viewpoint, not the pose.</p>
+<section id="explore">
+<div class="scenes"><div class="scene"><h2>Scene, drag to look around</h2><canvas id="c3"></canvas></div>
+<div class="scene"><h2>Image, 640 × 480 px</h2><canvas id="c2" role="img" aria-label="Projected face with observed landmarks"></canvas></div></div>
+<div class="legend"><span><svg class="key" viewBox="0 0 20 8"><circle cx="10" cy="4" r="3" fill="#e9e7df"/></svg>Observed landmark</span>
+<span><svg class="key" viewBox="0 0 20 8"><path d="M7 1l6 6M13 1l-6 6" stroke="#ff8a78" stroke-width="2"/></svg>Outlier, with the line from its true position</span></div>
+<p class="err" id="err" role="alert"></p>
+<div class="facts"><span>Landmarks <b id="n"></b></span><span>Residuals <b id="m"></b></span><span>Cost at the true pose, F <b id="cost"></b></span><span>Rotation vector (rad) <b id="w"></b></span></div>
+</section>
+<section id="results" hidden><h2>Analytic Jacobian against finite differences</h2>
+<p class="note">Truncation error falls with the step h while rounding error grows, so each scheme has a best step. The slopes on the right should be 1 for forward and 2 for central differences.</p>
+<img class="figure" id="fig" alt="Relative difference between finite differences and the analytic Jacobian, as the step changes">
+<p class="note" id="nofig" hidden>No saved experiment yet. Run: python -m nmproj run A1</p></section></main>
+<aside><h2>Pose</h2><div id="pose"></div><h2>Landmarks</h2>
+<label class="f">Set<select id="subset"><option value="small">Small, 6 points</option><option value="medium" selected>Medium, 30 points</option><option value="large">Large, 100 points</option></select></label>
+<label class="c" style="margin-bottom:16px"><input type="checkbox" id="only_visible">Only visible points</label>
+<h2>Disturbances</h2><div id="dist"></div>
+<label class="f">Outlier type<select id="mode"><option value="scattered">Scattered</option><option value="clustered">Clustered, like a hand</option></select></label>
+<label class="f">Random seed<input class="seed" id="seed" type="number" min="0" value="0"></label></aside></div>
+<script type="module" src="a1.js"></script></body></html>

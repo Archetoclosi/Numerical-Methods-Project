@@ -1,0 +1,272 @@
+{
+ "date": "2026-11-25",
+ "seed": 20261201,
+ "trials": 40,
+ "prediction": "The covariance angle is the best score, because it uses geometry and residuals. Raw kappa is worse than scaled kappa. Eye width has an AUC near 0.5 to 0.6. Yaw alone hardly changes the scaled kappa; hidden points do. Inverse power needs under 20 iterations in most cases. Gershgorin's lower bound is positive in under 20% of cases.",
+ "predicted_in_advance": true,
+ "figures": [
+  {
+   "title": "Catching bad poses",
+   "note": "Higher and further left is better.",
+   "file": "roc_dark.png"
+  },
+  {
+   "title": "What turning the head does",
+   "note": "No outliers.",
+   "file": "yaw_dark.png"
+  }
+ ],
+ "tables": [
+  {
+   "title": "Area under the ROC curve (bad: error over 5\u00b0)",
+   "note": "1 is perfect, 0.5 is chance. Bad poses: 46% of all cases.",
+   "columns": [
+    "Score",
+    "all cases",
+    "no outliers",
+    "noise 2 px, no outliers",
+    "noise 4 px, no outliers",
+    "with outliers"
+   ],
+   "rows": [
+    [
+     "Covariance angle",
+     "0.965",
+     "0.956",
+     "0.953",
+     "0.842",
+     "0.731"
+    ],
+    [
+     "Residual scale",
+     "0.939",
+     "0.867",
+     "0.341",
+     "0.501",
+     "0.514"
+    ],
+    [
+     "Scaled kappa",
+     "0.545",
+     "0.762",
+     "0.933",
+     "0.775",
+     "0.655"
+    ],
+    [
+     "Raw kappa",
+     "0.538",
+     "0.749",
+     "0.971",
+     "0.758",
+     "0.689"
+    ],
+    [
+     "Eye width (current idea)",
+     "0.531",
+     "0.640",
+     "0.912",
+     "0.654",
+     "0.593"
+    ],
+    [
+     "Sigma min, scaled",
+     "0.530",
+     "0.753",
+     "0.919",
+     "0.766",
+     "0.641"
+    ],
+    [
+     "Bad poses in the group",
+     "2937 of 6400",
+     "119 of 3200",
+     "9 of 800",
+     "110 of 800",
+     "2818 of 3200"
+    ]
+   ]
+  },
+  {
+   "title": "Two fixed thresholds",
+   "note": "2.5 degrees is half of the error called bad, a choice made before looking at the curve.",
+   "columns": [
+    "Rule",
+    "Bad poses caught",
+    "Good poses rejected"
+   ],
+   "rows": [
+    [
+     "covariance angle > 2.5\u00b0",
+     "100%",
+     "29%"
+    ],
+    [
+     "eye half width < 0.01 (Sigillum threshold)",
+     "30%",
+     "27%"
+    ]
+   ]
+  },
+  {
+   "title": "Yaw and hidden points",
+   "note": "Medians without outliers.",
+   "columns": [
+    "Yaw",
+    "Scaled kappa, all",
+    "Scaled kappa, visible",
+    "Raw kappa, all",
+    "Raw kappa, visible",
+    "Error at 2 px, all",
+    "Error at 2 px, visible",
+    "Visible points"
+   ],
+   "rows": [
+    [
+     "0",
+     "4.0",
+     "4.0",
+     "68",
+     "68",
+     "1.40\u00b0",
+     "1.40\u00b0",
+     "30"
+    ],
+    [
+     "10",
+     "4.1",
+     "4.5",
+     "76",
+     "76",
+     "1.31\u00b0",
+     "1.29\u00b0",
+     "29"
+    ],
+    [
+     "20",
+     "4.0",
+     "4.5",
+     "85",
+     "84",
+     "1.47\u00b0",
+     "1.43\u00b0",
+     "28"
+    ],
+    [
+     "30",
+     "3.7",
+     "5.7",
+     "86",
+     "84",
+     "1.29\u00b0",
+     "1.98\u00b0",
+     "24"
+    ],
+    [
+     "40",
+     "3.4",
+     "5.3",
+     "93",
+     "94",
+     "1.14\u00b0",
+     "1.67\u00b0",
+     "24"
+    ],
+    [
+     "50",
+     "3.3",
+     "5.3",
+     "94",
+     "99",
+     "0.87\u00b0",
+     "1.50\u00b0",
+     "23"
+    ],
+    [
+     "60",
+     "3.1",
+     "5.4",
+     "99",
+     "108",
+     "1.23\u00b0",
+     "1.93\u00b0",
+     "20"
+    ],
+    [
+     "70",
+     "3.0",
+     "6.6",
+     "108",
+     "134",
+     "1.16\u00b0",
+     "2.19\u00b0",
+     "19"
+    ],
+    [
+     "80",
+     "2.9",
+     "7.0",
+     "98",
+     "132",
+     "0.70\u00b0",
+     "1.84\u00b0",
+     "16"
+    ],
+    [
+     "90",
+     "2.9",
+     "7.5",
+     "111",
+     "155",
+     "0.96\u00b0",
+     "2.34\u00b0",
+     "13"
+    ]
+   ]
+  },
+  {
+   "title": "Smallest eigenvalue of the scaled J\u1d40J",
+   "note": "Root mean square of actual over predicted error, without outliers: 0.98 (1 is perfectly calibrated).",
+   "columns": [
+    "Method",
+    "Accuracy",
+    "Iterations",
+    "Time"
+   ],
+   "rows": [
+    [
+     "Gershgorin",
+     "0.0% of cases give a positive bound",
+     "\u2013",
+     "2 \u00b5s"
+    ],
+    [
+     "Inverse power",
+     "median error 2.3e-08, 95% below 1.2e-07",
+     "median 41, 95% below 147",
+     "86 \u00b5s"
+    ],
+    [
+     "Jacobi SVD",
+     "reference",
+     "\u2013",
+     "542 \u00b5s"
+    ]
+   ]
+  }
+ ],
+ "valid": true,
+ "failed": [],
+ "claims": [
+  "The covariance angle is the best score over all cases (AUC 0.965); without outliers its average size matches the error (ratio 0.98).",
+  "It is weaker with outliers (AUC 0.731), where the model of independent noise is wrong.",
+  "Condition numbers alone are near chance over all cases (0.55 scaled, 0.54 raw): they see the geometry, not the noise.",
+  "At fixed noise they do work, and the predicted advantage of the scaled kappa is not clear: raw is ahead at 2 px (0.971 against 0.933, only 9 bad poses), scaled at 4 px (0.775 against 0.758).",
+  "Eye width, which Sigillum uses for gaze and not for pose, is near chance over all cases (0.53). Its threshold catches 30% of bad poses and rejects 27% of good ones; covariance above 2.5 degrees catches 100.0% and rejects 29%.",
+  "Yaw alone does not degrade the problem: with all points the scaled kappa goes from 4.0 at 0 to 2.9 at 90 degrees. Hidden points do: it reaches 7.5.",
+  "Inverse power needs a median of 41 iterations, against a prediction of under 20, and it is still 6 times faster than our SVD.",
+  "Gershgorin's lower bound is positive in 0% of cases: as a preliminary check it says nothing here.",
+  "Covariance angle for the reliability test, with a threshold in degrees."
+ ],
+ "verdict": "The covariance angle is the best score over all cases (AUC 0.965); without outliers its average size matches the error (ratio 0.98). It is weaker with outliers (AUC 0.731), where the model of independent noise is wrong. Condition numbers alone are near chance over all cases (0.55 scaled, 0.54 raw): they see the geometry, not the noise. At fixed noise they do work, and the predicted advantage of the scaled kappa is not clear: raw is ahead at 2 px (0.971 against 0.933, only 9 bad poses), scaled at 4 px (0.775 against 0.758). Eye width, which Sigillum uses for gaze and not for pose, is near chance over all cases (0.53). Its threshold catches 30% of bad poses and rejects 27% of good ones; covariance above 2.5 degrees catches 100.0% and rejects 29%. Yaw alone does not degrade the problem: with all points the scaled kappa goes from 4.0 at 0 to 2.9 at 90 degrees. Hidden points do: it reaches 7.5. Inverse power needs a median of 41 iterations, against a prediction of under 20, and it is still 6 times faster than our SVD. Gershgorin's lower bound is positive in 0% of cases: as a preliminary check it says nothing here. Covariance angle for the reliability test, with a threshold in degrees."
+}

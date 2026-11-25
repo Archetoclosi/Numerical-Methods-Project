@@ -1,0 +1,604 @@
+{
+ "date": "2026-11-25",
+ "seed": 20261129,
+ "trials": 150,
+ "prediction": "Without outliers Huber loses at most 10%. With scattered outliers least squares degrades at once, while Huber stays below 2 degrees up to 20 or 30% and then fails. Clustered outliers break it earlier. Tukey does better at high fractions but depends on the start. IRLS costs 3 to 6 times the iterations.",
+ "predicted_in_advance": true,
+ "figures": [
+  {
+   "title": "Error against the share of outliers",
+   "note": "Start 10 degrees from the truth.",
+   "file": "outliers_dark.png"
+  }
+ ],
+ "tables": [
+  {
+   "title": "Every case",
+   "note": "30 landmarks, noise 1 px. The DLT start has seen the outliers.",
+   "columns": [
+    "Outliers",
+    "Fraction",
+    "Method",
+    "Median, start 10\u00b0 away",
+    "Over 5\u00b0",
+    "Median, DLT start",
+    "Over 5\u00b0",
+    "Iterations"
+   ],
+   "rows": [
+    [
+     "scattered",
+     "0%",
+     "Least squares",
+     "0.60\u00b0",
+     "0%",
+     "0.60\u00b0",
+     "0%",
+     "5"
+    ],
+    [
+     "scattered",
+     "0%",
+     "Huber",
+     "0.61\u00b0",
+     "0%",
+     "0.61\u00b0",
+     "0%",
+     "23"
+    ],
+    [
+     "scattered",
+     "0%",
+     "Tukey",
+     "0.63\u00b0",
+     "0%",
+     "0.63\u00b0",
+     "0%",
+     "24"
+    ],
+    [
+     "scattered",
+     "0%",
+     "OpenCV RANSAC (reference)",
+     "0.64\u00b0",
+     "0%",
+     "\u2013",
+     "\u2013",
+     "\u2013"
+    ],
+    [
+     "scattered",
+     "5%",
+     "Least squares",
+     "4.91\u00b0",
+     "49%",
+     "4.91\u00b0",
+     "49%",
+     "9"
+    ],
+    [
+     "scattered",
+     "5%",
+     "Huber",
+     "0.68\u00b0",
+     "0%",
+     "0.70\u00b0",
+     "2%",
+     "29"
+    ],
+    [
+     "scattered",
+     "5%",
+     "Tukey",
+     "0.64\u00b0",
+     "0%",
+     "0.64\u00b0",
+     "1%",
+     "26"
+    ],
+    [
+     "scattered",
+     "5%",
+     "OpenCV RANSAC (reference)",
+     "0.62\u00b0",
+     "0%",
+     "\u2013",
+     "\u2013",
+     "\u2013"
+    ],
+    [
+     "scattered",
+     "10%",
+     "Least squares",
+     "6.68\u00b0",
+     "71%",
+     "6.68\u00b0",
+     "71%",
+     "9"
+    ],
+    [
+     "scattered",
+     "10%",
+     "Huber",
+     "0.71\u00b0",
+     "0%",
+     "0.71\u00b0",
+     "1%",
+     "29"
+    ],
+    [
+     "scattered",
+     "10%",
+     "Tukey",
+     "0.65\u00b0",
+     "0%",
+     "0.66\u00b0",
+     "2%",
+     "25"
+    ],
+    [
+     "scattered",
+     "10%",
+     "OpenCV RANSAC (reference)",
+     "0.64\u00b0",
+     "0%",
+     "\u2013",
+     "\u2013",
+     "\u2013"
+    ],
+    [
+     "scattered",
+     "20%",
+     "Least squares",
+     "9.89\u00b0",
+     "85%",
+     "9.89\u00b0",
+     "85%",
+     "10"
+    ],
+    [
+     "scattered",
+     "20%",
+     "Huber",
+     "0.89\u00b0",
+     "0%",
+     "0.90\u00b0",
+     "2%",
+     "31"
+    ],
+    [
+     "scattered",
+     "20%",
+     "Tukey",
+     "0.66\u00b0",
+     "0%",
+     "0.67\u00b0",
+     "2%",
+     "24"
+    ],
+    [
+     "scattered",
+     "20%",
+     "OpenCV RANSAC (reference)",
+     "0.66\u00b0",
+     "0%",
+     "\u2013",
+     "\u2013",
+     "\u2013"
+    ],
+    [
+     "scattered",
+     "30%",
+     "Least squares",
+     "11.97\u00b0",
+     "90%",
+     "11.97\u00b0",
+     "90%",
+     "11"
+    ],
+    [
+     "scattered",
+     "30%",
+     "Huber",
+     "1.14\u00b0",
+     "0%",
+     "1.14\u00b0",
+     "1%",
+     "35"
+    ],
+    [
+     "scattered",
+     "30%",
+     "Tukey",
+     "0.70\u00b0",
+     "0%",
+     "0.71\u00b0",
+     "3%",
+     "22"
+    ],
+    [
+     "scattered",
+     "30%",
+     "OpenCV RANSAC (reference)",
+     "0.72\u00b0",
+     "0%",
+     "\u2013",
+     "\u2013",
+     "\u2013"
+    ],
+    [
+     "scattered",
+     "40%",
+     "Least squares",
+     "15.55\u00b0",
+     "95%",
+     "15.55\u00b0",
+     "95%",
+     "12"
+    ],
+    [
+     "scattered",
+     "40%",
+     "Huber",
+     "1.96\u00b0",
+     "13%",
+     "1.96\u00b0",
+     "15%",
+     "56"
+    ],
+    [
+     "scattered",
+     "40%",
+     "Tukey",
+     "0.85\u00b0",
+     "0%",
+     "0.86\u00b0",
+     "3%",
+     "23"
+    ],
+    [
+     "scattered",
+     "40%",
+     "OpenCV RANSAC (reference)",
+     "0.85\u00b0",
+     "0%",
+     "\u2013",
+     "\u2013",
+     "\u2013"
+    ],
+    [
+     "scattered",
+     "50%",
+     "Least squares",
+     "16.06\u00b0",
+     "96%",
+     "16.06\u00b0",
+     "96%",
+     "12"
+    ],
+    [
+     "scattered",
+     "50%",
+     "Huber",
+     "6.47\u00b0",
+     "61%",
+     "6.65\u00b0",
+     "62%",
+     "71"
+    ],
+    [
+     "scattered",
+     "50%",
+     "Tukey",
+     "1.06\u00b0",
+     "14%",
+     "1.11\u00b0",
+     "18%",
+     "30"
+    ],
+    [
+     "scattered",
+     "50%",
+     "OpenCV RANSAC (reference)",
+     "0.93\u00b0",
+     "0%",
+     "\u2013",
+     "\u2013",
+     "\u2013"
+    ],
+    [
+     "clustered",
+     "0%",
+     "Least squares",
+     "0.60\u00b0",
+     "0%",
+     "0.60\u00b0",
+     "0%",
+     "5"
+    ],
+    [
+     "clustered",
+     "0%",
+     "Huber",
+     "0.61\u00b0",
+     "0%",
+     "0.61\u00b0",
+     "0%",
+     "23"
+    ],
+    [
+     "clustered",
+     "0%",
+     "Tukey",
+     "0.63\u00b0",
+     "0%",
+     "0.63\u00b0",
+     "0%",
+     "24"
+    ],
+    [
+     "clustered",
+     "0%",
+     "OpenCV RANSAC (reference)",
+     "0.64\u00b0",
+     "0%",
+     "\u2013",
+     "\u2013",
+     "\u2013"
+    ],
+    [
+     "clustered",
+     "5%",
+     "Least squares",
+     "5.29\u00b0",
+     "52%",
+     "5.29\u00b0",
+     "52%",
+     "8"
+    ],
+    [
+     "clustered",
+     "5%",
+     "Huber",
+     "0.68\u00b0",
+     "0%",
+     "0.68\u00b0",
+     "1%",
+     "30"
+    ],
+    [
+     "clustered",
+     "5%",
+     "Tukey",
+     "0.64\u00b0",
+     "0%",
+     "0.64\u00b0",
+     "0%",
+     "26"
+    ],
+    [
+     "clustered",
+     "5%",
+     "OpenCV RANSAC (reference)",
+     "0.59\u00b0",
+     "0%",
+     "\u2013",
+     "\u2013",
+     "\u2013"
+    ],
+    [
+     "clustered",
+     "10%",
+     "Least squares",
+     "7.39\u00b0",
+     "73%",
+     "7.39\u00b0",
+     "73%",
+     "10"
+    ],
+    [
+     "clustered",
+     "10%",
+     "Huber",
+     "0.79\u00b0",
+     "0%",
+     "0.79\u00b0",
+     "1%",
+     "34"
+    ],
+    [
+     "clustered",
+     "10%",
+     "Tukey",
+     "0.65\u00b0",
+     "0%",
+     "0.65\u00b0",
+     "0%",
+     "25"
+    ],
+    [
+     "clustered",
+     "10%",
+     "OpenCV RANSAC (reference)",
+     "0.64\u00b0",
+     "0%",
+     "\u2013",
+     "\u2013",
+     "\u2013"
+    ],
+    [
+     "clustered",
+     "20%",
+     "Least squares",
+     "11.99\u00b0",
+     "93%",
+     "11.99\u00b0",
+     "93%",
+     "13"
+    ],
+    [
+     "clustered",
+     "20%",
+     "Huber",
+     "1.45\u00b0",
+     "6%",
+     "1.46\u00b0",
+     "9%",
+     "58"
+    ],
+    [
+     "clustered",
+     "20%",
+     "Tukey",
+     "0.72\u00b0",
+     "0%",
+     "0.73\u00b0",
+     "3%",
+     "27"
+    ],
+    [
+     "clustered",
+     "20%",
+     "OpenCV RANSAC (reference)",
+     "0.68\u00b0",
+     "0%",
+     "\u2013",
+     "\u2013",
+     "\u2013"
+    ],
+    [
+     "clustered",
+     "30%",
+     "Least squares",
+     "15.36\u00b0",
+     "97%",
+     "15.36\u00b0",
+     "97%",
+     "15"
+    ],
+    [
+     "clustered",
+     "30%",
+     "Huber",
+     "14.02\u00b0",
+     "75%",
+     "14.23\u00b0",
+     "75%",
+     "104"
+    ],
+    [
+     "clustered",
+     "30%",
+     "Tukey",
+     "1.39\u00b0",
+     "42%",
+     "10.55\u00b0",
+     "61%",
+     "55"
+    ],
+    [
+     "clustered",
+     "30%",
+     "OpenCV RANSAC (reference)",
+     "0.80\u00b0",
+     "0%",
+     "\u2013",
+     "\u2013",
+     "\u2013"
+    ],
+    [
+     "clustered",
+     "40%",
+     "Least squares",
+     "17.83\u00b0",
+     "96%",
+     "17.83\u00b0",
+     "96%",
+     "16"
+    ],
+    [
+     "clustered",
+     "40%",
+     "Huber",
+     "20.34\u00b0",
+     "96%",
+     "20.34\u00b0",
+     "96%",
+     "79"
+    ],
+    [
+     "clustered",
+     "40%",
+     "Tukey",
+     "17.38\u00b0",
+     "78%",
+     "20.14\u00b0",
+     "96%",
+     "72"
+    ],
+    [
+     "clustered",
+     "40%",
+     "OpenCV RANSAC (reference)",
+     "0.98\u00b0",
+     "0%",
+     "\u2013",
+     "\u2013",
+     "\u2013"
+    ],
+    [
+     "clustered",
+     "50%",
+     "Least squares",
+     "17.54\u00b0",
+     "98%",
+     "17.54\u00b0",
+     "98%",
+     "16"
+    ],
+    [
+     "clustered",
+     "50%",
+     "Huber",
+     "19.81\u00b0",
+     "98%",
+     "19.81\u00b0",
+     "98%",
+     "72"
+    ],
+    [
+     "clustered",
+     "50%",
+     "Tukey",
+     "19.09\u00b0",
+     "92%",
+     "20.74\u00b0",
+     "100%",
+     "76"
+    ],
+    [
+     "clustered",
+     "50%",
+     "OpenCV RANSAC (reference)",
+     "1.19\u00b0",
+     "1%",
+     "\u2013",
+     "\u2013",
+     "\u2013"
+    ]
+   ]
+  }
+ ],
+ "valid": true,
+ "failed": [],
+ "claims": [
+  "Without outliers Huber loses 1.4% against least squares, as predicted.",
+  "Least squares is already at 4.9 degrees with 5% scattered outliers; Huber stays at 1.1 with 30% and 2.0 with 40%, then fails at 50% (61% of errors over 5 degrees).",
+  "Clustered outliers are harder: at 30% Huber has 75% of errors over 5 degrees, against 0% with scattered ones.",
+  "Tukey is better at high fractions but depends on the start: clustered 30%, 1.4 degrees near the truth and 10.6 from the DLT.",
+  "Huber costs 3.1 times the LM iterations of least squares (20% scattered).",
+  "No IRLS method handles 40% clustered outliers: OpenCV RANSAC stays at 1.0 degrees there, against 17.4 for Tukey.",
+  "Huber for moderate occlusions; Tukey refined from Huber is worth trying, not tested here."
+ ],
+ "verdict": "Without outliers Huber loses 1.4% against least squares, as predicted. Least squares is already at 4.9 degrees with 5% scattered outliers; Huber stays at 1.1 with 30% and 2.0 with 40%, then fails at 50% (61% of errors over 5 degrees). Clustered outliers are harder: at 30% Huber has 75% of errors over 5 degrees, against 0% with scattered ones. Tukey is better at high fractions but depends on the start: clustered 30%, 1.4 degrees near the truth and 10.6 from the DLT. Huber costs 3.1 times the LM iterations of least squares (20% scattered). No IRLS method handles 40% clustered outliers: OpenCV RANSAC stays at 1.0 degrees there, against 17.4 for Tukey. Huber for moderate occlusions; Tukey refined from Huber is worth trying, not tested here."
+}

@@ -1,0 +1,21 @@
+{
+ "date": "2026-11-25",
+ "seed": 20261127,
+ "trials": 60,
+ "prediction": "Cholesky errors grow like kappa squared, QR and SVD like kappa, when the residual is small. With a large residual all three grow like kappa squared. Cholesky fails near kappa 1e8. Scaling the columns changes kappa but not the errors. At realistic poses Cholesky is accurate enough and cheapest.",
+ "predicted_in_advance": true,
+ "figures": [],
+ "tables": [],
+ "valid": true,
+ "failed": [],
+ "claims": [
+  "Confirmed with zero residual: the error slopes against kappa are 1.98 for Cholesky, 0.93 for QR and 0.92 for SVD.",
+  "With a large residual QR and SVD also rise to 1.86 and 1.87, but they stay 34 times more accurate than Cholesky at kappa 1e6.",
+  "Cholesky breaks down later than predicted: never at kappa 1e8, where its error is already 15%, and in 48% of cases at 1e9.",
+  "Units alone are harmless: for a flat face moving away kappa reaches 2e+08, but the scaled one stays 3.7 and Cholesky keeps an error of 4e-16.",
+  "Explicit scaling leaves Cholesky and QR unchanged, and improves Jacobi SVD by a factor of 3.8.",
+  "Squeezing the face to a line is a real degeneracy: there the scaled kappa grows and Cholesky loses twice the digits.",
+  "At realistic poses the scaled kappa is about 5 and every method is within 2e-15, so Cholesky is the choice: at 60 rows it takes 19 microseconds against 53 for QR and 554 for SVD, in our Python code. QR is worth its price near degeneracy."
+ ],
+ "verdict": "Confirmed with zero residual: the error slopes against kappa are 1.98 for Cholesky, 0.93 for QR and 0.92 for SVD. With a large residual QR and SVD also rise to 1.86 and 1.87, but they stay 34 times more accurate than Cholesky at kappa 1e6. Cholesky breaks down later than predicted: never at kappa 1e8, where its error is already 15%, and in 48% of cases at 1e9. Units alone are harmless: for a flat face moving away kappa reaches 2e+08, but the scaled one stays 3.7 and Cholesky keeps an error of 4e-16. Explicit scaling leaves Cholesky and QR unchanged, and improves Jacobi SVD by a factor of 3.8. Squeezing the face to a line is a real degeneracy: there the scaled kappa grows and Cholesky loses twice the digits. At realistic poses the scaled kappa is about 5 and every method is within 2e-15, so Cholesky is the choice: at 60 rows it takes 19 microseconds against 53 for QR and 554 for SVD, in our Python code. QR is worth its price near degeneracy."
+}

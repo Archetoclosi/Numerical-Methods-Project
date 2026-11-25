@@ -1,0 +1,8 @@
+numpy
+scipy
+matplotlib
+opencv-python-headless
+fastapi
+uvicorn
+httpx
+pytest

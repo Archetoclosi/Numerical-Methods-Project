@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+# Face videos and images must never be committed
+*.avi
+*.mp4
+*.mov
+*.frames.csv
+recordings/

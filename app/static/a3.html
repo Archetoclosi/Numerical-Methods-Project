@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inner step</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body><div class="app">
+<nav aria-label="Steps"><h2>Head pose</h2><ol id="na"></ol><h2>Time series</h2><ol id="nb"></ol></nav>
+<main><header><h1>How many digits does each solver lose?</h1>
+<div class="tabs"><button id="te" aria-pressed="true">Explore</button><button id="tr" aria-pressed="false">Results</button></div></header>
+<p class="note">Every Gauss-Newton step solves a small least squares problem. Three methods solve the same one, and exact rational arithmetic tells how many digits they get right.</p>
+<section id="explore"><p class="err" id="err" role="alert"></p>
+<div class="split"><div><h2>Correct digits, out of 16</h2><div id="bars" class="bars"></div></div>
+<div class="scene"><h2>Landmarks in the image</h2><canvas id="img" role="img" aria-label="Observed landmarks"></canvas></div></div>
+<div class="facts"><span>Condition number of J <b id="k"></b></span><span>After scaling the columns <b id="ks"></b></span><span>Residual over step size <b id="rr"></b></span></div>
+<p class="note" id="hint"></p></section>
+<section id="results" hidden><p class="note" id="meta"></p>
+<h2>Error of the step</h2><p class="note">Median over the trials. A curve stops where the method breaks down in more than half of them. In the line case the axis is the scaled condition number.</p>
+<img class="figure" id="fig" alt="Step error against condition number in four families of problems">
+<h2 style="margin-top:24px">Realistic head poses</h2><div class="scroll"><table><thead><tr><th>Noise</th><th>Method</th><th>Condition number</th><th>Scaled</th><th>Step error</th></tr></thead><tbody id="r1"></tbody></table></div>
+<h2 style="margin-top:24px">Time per step, our Python code</h2><div class="scroll"><table><thead><tr><th>Method</th><th>12 rows</th><th>60 rows</th><th>200 rows</th></tr></thead><tbody id="r2"></tbody></table></div>
+<p class="note" id="nofig" hidden>No saved experiment yet. Run: python -m nmproj run A3</p>
+<div class="pv" id="report"></div></section></main>
+<aside><h2>Problem</h2>
+<label class="f">Case<select id="family"><option value="collinear">Face squeezed to a line</option><option value="telephoto">Flat face moving away</option></select></label>
+<div id="s_collinear"></div><div id="s_telephoto"></div><div id="common"></div>
+<label class="f">Landmarks<select id="subset"><option value="small">6 points</option><option value="medium" selected>30 points</option><option value="large">100 points</option></select></label>
+<label class="f">Random seed<input class="seed" id="seed" type="number" min="0" value="0"></label></aside></div>
+<script type="module" src="a3.js"></script></body></html>

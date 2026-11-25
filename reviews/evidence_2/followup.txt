@@ -1,0 +1,165 @@
+
+### ip
+IP case (60, False, 1.0, 0.0, 21)
+IP eigs [0.2101506  0.21103183 0.89181195] lambda/it (0.2110317074285139, 9) relative error 0.004192749549043251
+IP case (60, False, 1.0, 0.0, 34)
+IP eigs [0.199884   0.20134973 0.89979051] lambda/it (0.20004212735620963, 500) relative error 0.0007911150215922369
+IP case (90, True, 1.0, 0.0, 10)
+IP eigs [0.04268159 0.04290821 0.47258396] lambda/it (0.04268312272771031, 500) relative error 3.5934861823072595e-05
+IP limit500 14
+
+### stats
+A1
+forward best 5.623413e-08 3.508249e-08 slope 0.9999882502105724
+central best 1e-05 6.543275e-11 slope 2.000005362965318
+A2
+medium 1.0 pixel rotmed 4.484449643668841 kapmed 12712.92872799293 fail>30 0.0033333333333333335
+medium 1.0 pixel_hartley rotmed 4.480088334297302 kapmed 7.111086106991831 fail>30 0.0
+medium 1.0 calibrated rotmed 4.417420027660432 kapmed 49.20298427230668 fail>30 0.0033333333333333335
+medium 1.0 calibrated_hartley rotmed 4.480088334297312 kapmed 7.111086106991831 fail>30 0.0
+medium 1.0 sqpnp rotmed 0.5383542836274403 kapmed nan fail>30 0.0
+large 2.0 pixel rotmed 10.806008690584521 kapmed 14881.141864664318 fail>30 0.11666666666666667
+large 2.0 pixel_hartley rotmed 6.227371212309572 kapmed 7.802849160067875 fail>30 0.016666666666666666
+large 2.0 calibrated rotmed 11.023944295302192 kapmed 58.24508610099062 fail>30 0.11666666666666667
+large 2.0 calibrated_hartley rotmed 6.227371212309627 kapmed 7.802849160067873 fail>30 0.016666666666666666
+large 2.0 sqpnp rotmed 0.7003293122690593 kapmed nan fail>30 0.0
+small 1.0 pixel rotmed 76.18634764900557 kapmed 391401.8535255573 fail>30 0.9533333333333334
+small 1.0 pixel_hartley rotmed 91.78392578273305 kapmed 78.87844617723152 fail>30 0.9533333333333334
+small 1.0 calibrated rotmed 75.79052621460993 kapmed 1564.80482507248 fail>30 0.95
+small 1.0 calibrated_hartley rotmed 91.78392578274247 kapmed 78.87844617723209 fail>30 0.9533333333333334
+small 1.0 sqpnp rotmed 1.770665743282834 kapmed nan fail>30 0.0
+A3
+matrix_consistent cholesky slope 1.9764601573688256
+matrix_consistent qr slope 0.9306960707645398
+matrix_consistent svd slope 0.9202969290792151
+matrix_residual cholesky slope 2.0074137342541927
+matrix_residual qr slope 1.8627621790490674
+matrix_residual svd slope 1.865259252483873
+chol 100000000.0 failure 0.0 median 0.15497416217479912
+chol 1000000000.0 failure 0.48333333333333334 median 17.397283698237977
+A4
+gn at15 success 1.0 converged 1.0 it/f/j 5.0 6.0 6.0 at150 success 0.19
+lm at15 success 1.0 converged 1.0 it/f/j 5.0 6.0 6.0 at150 success 0.99
+gd at15 success 1.0 converged 0.98 it/f/j 199.0 460.0 460.0 at150 success 0.81
+fr at15 success 0.99 converged 0.99 it/f/j 45.0 121.0 121.0 at150 success 0.36
+pr at15 success 1.0 converged 1.0 it/f/j 37.0 107.0 107.0 at150 success 1.0
+adam at15 success 1.0 converged 0.99 it/f/j 432.5 433.5 433.5 at150 success 0.81
+criterion gn gradient fired 100 error med all/fired 5.2981823167723784e-08 5.2981823167723784e-08
+criterion gn step fired 100 error med all/fired 1.417967000861444e-10 1.417967000861444e-10
+criterion gn relative F fired 100 error med all/fired 4.992132684632533e-07 4.992132684632533e-07
+criterion lm gradient fired 100 error med all/fired 5.4075217860076916e-08 5.4075217860076916e-08
+criterion lm step fired 100 error med all/fired 1.215676553361074e-10 1.215676553361074e-10
+criterion lm relative F fired 100 error med all/fired 4.885510855844278e-07 4.885510855844278e-07
+criterion gd gradient fired 100 error med all/fired 6.319835649067716e-07 6.319835649067716e-07
+criterion gd step fired 100 error med all/fired 6.681693814074004e-07 6.681693814074004e-07
+criterion gd relative F fired 100 error med all/fired 0.00414144550386591 0.00414144550386591
+criterion fr gradient fired 99 error med all/fired 2.756274133822758e-07 2.749243023603463e-07
+criterion fr step fired 99 error med all/fired 1.356732892473226e-07 1.307761486048194e-07
+criterion fr relative F fired 99 error med all/fired 0.001129915674722553 0.0011236118881125642
+criterion pr gradient fired 100 error med all/fired 2.3131368588461318e-07 2.3131368588461318e-07
+criterion pr step fired 100 error med all/fired 7.864986722520103e-08 7.864986722520103e-08
+criterion pr relative F fired 100 error med all/fired 0.0010577268911725565 0.0010577268911725565
+criterion adam gradient fired 97 error med all/fired 3.613392839153355e-07 3.5641024674954014e-07
+criterion adam step fired 97 error med all/fired 7.844260129149508e-07 7.705514160179819e-07
+criterion adam relative F fired 100 error med all/fired 0.009867512664699356 0.009867512664699356
+order zero gn N 100 median 2.033220986497961 q05/q95 [1.97934776 2.19707452] ratio 0.005772764421681233
+order zero lm N 100 median 1.138984623249103 q05/q95 [0.8959707  1.32770861] ratio 0.00427180589646312
+order noise 1 px gn N 100 median 0.9995519358817361 q05/q95 [0.935474   1.05505635] ratio 0.008868882123666724
+order noise 1 px lm N 100 median 0.9981850136973337 q05/q95 [0.93265506 1.06662297] ratio 0.008937529999128207
+order noise 4 px gn N 100 median 1.0010509149694393 q05/q95 [0.7239836  1.06360814] ratio 0.01862772303131275
+order noise 4 px lm N 100 median 1.0012612537216952 q05/q95 [0.68719471 1.05635587] ratio 0.01845749919206369
+order 20% outliers gn N 100 median 0.9972378539508333 q05/q95 [0.73763669 1.12047491] ratio 0.08823397841808414
+order 20% outliers lm N 100 median 0.9960428990496144 q05/q95 [0.72845085 1.1100649 ] ratio 0.08813275540987495
+A5
+scattered 0.0 ls near rot/it/fail/converged 0.6029964109609562 5.0 0.0 1.0
+scattered 0.0 ls dlt rot/it/fail/converged 0.6029964084299264 5.0 0.0 1.0
+scattered 0.0 huber near rot/it/fail/converged 0.6114028136465228 23.0 0.0 1.0
+scattered 0.0 huber dlt rot/it/fail/converged 0.6114009156113389 23.0 0.0 1.0
+scattered 0.0 tukey near rot/it/fail/converged 0.6334272121003257 24.0 0.0 1.0
+scattered 0.0 tukey dlt rot/it/fail/converged 0.6334272912702634 24.0 0.0 1.0
+scattered 0.0 ransac none rot/it/fail/converged 0.6435513779132949 0.0 0.0 1.0
+scattered 0.05 ls near rot/it/fail/converged 4.905396697099908 9.0 0.49333333333333335 1.0
+scattered 0.05 ls dlt rot/it/fail/converged 4.905396693114318 11.0 0.49333333333333335 1.0
+scattered 0.05 huber near rot/it/fail/converged 0.6817922002617562 29.0 0.0 1.0
+scattered 0.05 huber dlt rot/it/fail/converged 0.6975768312550072 31.0 0.02 1.0
+scattered 0.05 tukey near rot/it/fail/converged 0.6392572257644511 26.0 0.0 1.0
+scattered 0.05 tukey dlt rot/it/fail/converged 0.6392572414618389 28.0 0.006666666666666667 1.0
+scattered 0.05 ransac none rot/it/fail/converged 0.6222254262879933 0.0 0.0 1.0
+scattered 0.2 ls near rot/it/fail/converged 9.894732007091795 10.0 0.8466666666666667 1.0
+scattered 0.2 ls dlt rot/it/fail/converged 9.894732013813723 14.0 0.8466666666666667 1.0
+scattered 0.2 huber near rot/it/fail/converged 0.8902028949018358 31.0 0.0 1.0
+scattered 0.2 huber dlt rot/it/fail/converged 0.8996065216962319 36.0 0.02 1.0
+scattered 0.2 tukey near rot/it/fail/converged 0.6629808504727384 24.0 0.0 1.0
+scattered 0.2 tukey dlt rot/it/fail/converged 0.670827405713829 27.0 0.02 1.0
+scattered 0.2 ransac none rot/it/fail/converged 0.6647984645393508 0.0 0.0 1.0
+scattered 0.3 ls near rot/it/fail/converged 11.972073642005743 11.0 0.9 1.0
+scattered 0.3 ls dlt rot/it/fail/converged 11.972073640957259 13.0 0.9 1.0
+scattered 0.3 huber near rot/it/fail/converged 1.1365243959660676 35.0 0.0 1.0
+scattered 0.3 huber dlt rot/it/fail/converged 1.136524913864954 39.0 0.006666666666666667 1.0
+scattered 0.3 tukey near rot/it/fail/converged 0.6998830055207143 22.0 0.0 1.0
+scattered 0.3 tukey dlt rot/it/fail/converged 0.7095139296934095 25.0 0.02666666666666667 1.0
+scattered 0.3 ransac none rot/it/fail/converged 0.7190369980295743 0.0 0.0 1.0
+scattered 0.4 ls near rot/it/fail/converged 15.545028269931922 12.0 0.9533333333333334 1.0
+scattered 0.4 ls dlt rot/it/fail/converged 15.545028270927308 14.0 0.9533333333333334 1.0
+scattered 0.4 huber near rot/it/fail/converged 1.9572581803868059 55.5 0.13333333333333333 0.9866666666666667
+scattered 0.4 huber dlt rot/it/fail/converged 1.9572588633850772 58.5 0.15333333333333332 0.9866666666666667
+scattered 0.4 tukey near rot/it/fail/converged 0.8536189403698804 23.0 0.0 1.0
+scattered 0.4 tukey dlt rot/it/fail/converged 0.8617104900650084 27.0 0.02666666666666667 1.0
+scattered 0.4 ransac none rot/it/fail/converged 0.8487790864425053 0.0 0.0 1.0
+scattered 0.5 ls near rot/it/fail/converged 16.06456006628033 12.0 0.96 1.0
+scattered 0.5 ls dlt rot/it/fail/converged 16.06456006598692 15.0 0.96 1.0
+scattered 0.5 huber near rot/it/fail/converged 6.474358236286425 71.0 0.6133333333333333 0.98
+scattered 0.5 huber dlt rot/it/fail/converged 6.652137727451741 79.5 0.62 0.98
+scattered 0.5 tukey near rot/it/fail/converged 1.0580923308358416 30.0 0.14 1.0
+scattered 0.5 tukey dlt rot/it/fail/converged 1.111566523770754 36.5 0.18 1.0
+scattered 0.5 ransac none rot/it/fail/converged 0.925801134943492 0.0 0.0 1.0
+clustered 0.3 ls near rot/it/fail/converged 15.360366073912745 15.0 0.9666666666666667 1.0
+clustered 0.3 ls dlt rot/it/fail/converged 15.360366086303042 17.0 0.9666666666666667 1.0
+clustered 0.3 huber near rot/it/fail/converged 14.019797400351816 104.0 0.7533333333333333 0.9266666666666666
+clustered 0.3 huber dlt rot/it/fail/converged 14.227929229653599 107.0 0.7533333333333333 0.9266666666666666
+clustered 0.3 tukey near rot/it/fail/converged 1.3912744588707704 55.0 0.42 0.98
+clustered 0.3 tukey dlt rot/it/fail/converged 10.554325678693367 78.5 0.6066666666666667 0.98
+clustered 0.3 ransac none rot/it/fail/converged 0.7984133713483683 0.0 0.0 1.0
+clustered 0.4 ls near rot/it/fail/converged 17.83420734896546 16.0 0.96 1.0
+clustered 0.4 ls dlt rot/it/fail/converged 17.83420733429255 18.0 0.96 1.0
+clustered 0.4 huber near rot/it/fail/converged 20.339838178181708 79.0 0.96 1.0
+clustered 0.4 huber dlt rot/it/fail/converged 20.33984200489067 75.0 0.96 1.0
+clustered 0.4 tukey near rot/it/fail/converged 17.37883843178961 72.5 0.78 0.9933333333333333
+clustered 0.4 tukey dlt rot/it/fail/converged 20.13880072986265 82.0 0.96 0.9933333333333333
+clustered 0.4 ransac none rot/it/fail/converged 0.984639050835137 0.0 0.0 1.0
+A6
+medium 20 0 0 warm mean it/fail 4.4575 0.0
+medium 20 0 0 dlt mean it/fail 4.8455 0.0
+medium 20 0 0 fixed mean it/fail 6.1245 0.0
+medium 600 0 0 warm mean it/fail 5.91 0.0
+medium 600 0 0 dlt mean it/fail 4.8545 0.0
+medium 600 0 0 fixed mean it/fail 6.12 0.0
+small 60 0 0 warm mean it/fail 5.0025 0.0
+small 60 0 0 dlt mean it/fail 10.045 0.0145
+small 60 0 0 fixed mean it/fail 6.4025 0.0
+medium 200 0 0 warm mean it/fail 5.0435 0.0
+medium 200 0 0 dlt mean it/fail 4.8565 0.0
+medium 200 0 0 fixed mean it/fail 6.1345 0.0
+medium 200 1 1 warm mean it/fail 6.95 0.0
+medium 200 1 1 dlt mean it/fail 4.9 0.0
+medium 200 1 1 fixed mean it/fail 6.233333333333333 0.0
+A6 fixed all failures 0
+A6 warm after gaps all failures 0
+
+### a2_a1
+independent DLT pixel maxdeg 1.5745272049367217e-10
+independent DLT pixel_hartley maxdeg 4.940945166848082e-13
+independent DLT calibrated maxdeg 6.794915764145155e-12
+independent DLT calibrated_hartley maxdeg 2.957090870426033e-12
+DLT sigma12 0.12235133044547364 sigma11 2.5255360405298877 actualcond 132.63214868357107 reportedcond 6.425455662027287
+independent projection/jac maxerr including skew 8.171323463089886e-11
+
+### sensitivity
+shape stretch 1.15 median err/pred 4.358074696023016 0.539998799689644 bad% 0.0 flag% 0.0
+shape stretch 1.2 median err/pred 5.768863835857177 0.6916183073534115 bad% 1.0 flag% 0.0
+ROBUST sensitivity scattered 0.5 {'ls': 11.0031, 'huber1.0': 0.2913, 'huber1.345': 0.295, 'huber2.0': 0.3223}
+ROBUST sensitivity scattered 2.0 {'ls': 10.7672, 'huber1.0': 1.1665, 'huber1.345': 1.1702, 'huber2.0': 1.3078}
+ROBUST sensitivity clustered 0.5 {'ls': 15.354, 'huber1.0': 0.7447, 'huber1.345': 0.9178, 'huber2.0': 1.5874}
+ROBUST sensitivity clustered 2.0 {'ls': 14.9703, 'huber1.0': 2.9201, 'huber1.345': 3.4685, 'huber2.0': 5.6076}
+A4 tolerance 0.0001 median iterations {'gn': np.float64(4.0), 'lm': np.float64(4.0), 'gd': np.float64(127.0), 'fr': np.float64(25.5), 'pr': np.float64(23.0), 'adam': np.float64(249.5)} max angle {'gn': np.float64(2.7250386911739472e-05), 'lm': np.float64(7.576598980638822e-05), 'gd': np.float64(0.0001499319076070317), 'fr': np.float64(8.373187230295307e-05), 'pr': np.float64(4.3358629678338626e-05), 'adam': np.float64(9.647206610633305e-05)}
+A4 tolerance 1e-08 median iterations {'gn': np.float64(5.0), 'lm': np.float64(5.0), 'gd': np.float64(198.5), 'fr': np.float64(42.5), 'pr': np.float64(36.0), 'adam': np.float64(424.0)} max angle {'gn': np.float64(6.668141915209333e-08), 'lm': np.float64(6.667018461515824e-08), 'gd': np.float64(6.45005599531207e-08), 'fr': np.float64(6.53622930331778e-08), 'pr': np.float64(6.650000092858427e-08), 'adam': np.float64(6.662481705565055e-08)}

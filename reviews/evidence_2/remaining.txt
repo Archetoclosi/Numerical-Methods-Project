@@ -1,0 +1,14 @@
+
+### remaining
+A4 LM shrink None order median 1.1541770622990422
+A4 LM shrink 0.1 order median 1.605563039855142
+A4 LM shrink 0.01 order median 2.0412959899281344
+A5 reexecute ('scattered', 0.2, 0) max error difference 0.0
+A5 reexecute ('clustered', 0.3, 0) max error difference 0.0
+A5 reexecute ('clustered', 0.4, 1) max error difference 0.0
+A6 reexecute ('medium', 20, False, 0) rows 300 max iterations/evals/fail difference 0.0
+A6 reexecute ('small', 60, False, 0) rows 300 max iterations/evals/fail difference 0.0
+A6 reexecute ('medium', 200, True, 0) rows 228 max iterations/evals/fail difference 0.0
+IRLS invalid start ls converged/passes/it/minDepth/cost False 1 0 -66.96134140236357 inf
+IRLS invalid start huber converged/passes/it/minDepth/cost True 1 0 -66.96134140236357 inf
+IRLS invalid start tukey converged/passes/it/minDepth/cost True 1 0 -66.96134140236357 inf

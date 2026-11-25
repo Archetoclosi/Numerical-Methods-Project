@@ -1,0 +1,10 @@
+rows,method,microseconds
+12,cholesky,18.0
+12,qr,39.5
+12,svd,473.1
+60,cholesky,19.4
+60,qr,53.1
+60,svd,554.5
+200,cholesky,20.4
+200,qr,68.5
+200,svd,486.1

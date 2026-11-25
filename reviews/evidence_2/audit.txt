@@ -1,0 +1,36 @@
+
+### a4
+A4 LM vs independent SciPy 20 cases max angle/cost difference [7.33589980e-08 4.22772928e-13] {'converged': 20}
+WOLFE quadratic max_eval=1 result (1e-08, 0.49999999, array([0.99999999])) curvature ratio 0.99999999
+WOLFE actual 120 fits {'calls': 37258, 'curvature': 0, 'armijo': 0, 'max_ratio': 0.0, 'significant': 0}
+A4 PR+ vs SciPy CG medians ours it/scipy it/angle/gradient [3.60000000e+01 3.75000000e+01 1.16653164e-07 2.95833501e-07] maxangle 3.0469407589910384e-07
+
+### covariance
+COV yaw 0 N=600 rms/raw-known/tangent-known/median-estimated 0.1466993698630208 0.1456402952144856 0.14561872175723184 0.14509793842194818 trace raw empirical/pred 1.0159977479162725
+COV yaw 90 N=600 rms/raw-known/tangent-known/median-estimated 0.09044490188085864 0.09950846668836784 0.0918800851234175 0.09882802452577891 trace raw empirical/pred 0.9644445796792319
+COV yaw 170 N=600 rms/raw-known/tangent-known/median-estimated 0.17537216292897126 0.2213018861582595 0.177131380086265 0.21710583201989253 trace raw empirical/pred 1.003304415543156
+MODEL x stretch 1.0 median actual/pred 0.22342382495670343 0.26580835186438523 bad>5% 0.0 flag>2.5% 0.0
+MODEL x stretch 1.03 median actual/pred 0.9116650288806715 0.28004707766879977 bad>5% 0.0 flag>2.5% 0.0
+MODEL x stretch 1.1 median actual/pred 2.977383664935367 0.4103235032164104 bad>5% 0.0 flag>2.5% 0.0
+
+### auc
+AUC threshold 2 bad 3913 covariance 0.980124; noise 0.968156; kappa_scaled 0.545565; kappa_raw 0.534838; eye 0.520899; sigma_min 0.532146; 
+AUC threshold 5 bad 2937 covariance 0.964953; noise 0.939245; kappa_scaled 0.545018; kappa_raw 0.538352; eye 0.530629; sigma_min 0.529614; 
+AUC threshold 10 bad 1855 covariance 0.932831; noise 0.862579; kappa_scaled 0.588998; kappa_raw 0.616186; eye 0.570588; sigma_min 0.565153; 
+AUC subgroup frac/noise 0 0.5 bad 0 of 800 {'covariance': nan, 'noise': nan, 'kappa_raw': nan, 'kappa_scaled': nan}
+AUC subgroup frac/noise 0 1 bad 0 of 800 {'covariance': nan, 'noise': nan, 'kappa_raw': nan, 'kappa_scaled': nan}
+AUC subgroup frac/noise 0 2 bad 9 of 800 {'covariance': 0.9530832982160415, 'noise': 0.3413400758533502, 'kappa_raw': 0.9713442899283607, 'kappa_scaled': 0.933417614833544}
+AUC subgroup frac/noise 0 4 bad 110 of 800 {'covariance': 0.8419367588932807, 'noise': 0.5006060606060606, 'kappa_raw': 0.7575362318840579, 'kappa_scaled': 0.7754018445322793}
+AUC subgroup frac/noise 0.2 0.5 bad 698 of 800 {'covariance': 0.7318529130850048, 'noise': 0.5039047137479634, 'kappa_raw': 0.6895050283723805, 'kappa_scaled': 0.6588151019720209}
+AUC subgroup frac/noise 0.2 1 bad 701 of 800 {'covariance': 0.7353131889508494, 'noise': 0.5067219988760645, 'kappa_raw': 0.6892030144526579, 'kappa_scaled': 0.661392815458436}
+AUC subgroup frac/noise 0.2 2 bad 708 of 800 {'covariance': 0.7323906902480963, 'noise': 0.5110845001228199, 'kappa_raw': 0.6989990174404324, 'kappa_scaled': 0.6552597641857038}
+AUC subgroup frac/noise 0.2 4 bad 711 of 800 {'covariance': 0.721108108535217, 'noise': 0.529923039238926, 'kappa_raw': 0.6803362885001343, 'kappa_scaled': 0.6443369838334992}
+IP actual rel error median/p95/max [2.30202947e-08 1.17020174e-07 4.19274955e-03] above 1e-8 5295
+
+### robust_check
+ROBUST 12 fits radial Huber fixed final scale max angle/cost, median passes [1.77072523e-06 1.38697942e-11] 12.0 converged 12.0
+
+### linear
+LSQ cond 1 {'cholesky': np.float64(7.737925010459949e-16), 'qr': np.float64(7.131405668248126e-16), 'svd': np.float64(6.9186983528233e-16)}
+LSQ cond 10000.0 {'cholesky': np.float64(1.9645218077380665e-09), 'qr': np.float64(5.186236647561049e-13), 'svd': np.float64(5.186766770489674e-13)}
+LSQ cond 10000000.0 {'cholesky': np.float64(0.0011344834146302409), 'qr': np.float64(2.895524869645253e-10), 'svd': np.float64(2.895532211991894e-10)}

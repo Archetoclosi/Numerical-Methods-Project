@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warm start</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body><div class="app">
+<nav aria-label="Steps"><h2>Head pose</h2><ol id="na"></ol><h2>Time series</h2><ol id="nb"></ol></nav>
+<main><header><h1>Where should the solver start on a video?</h1>
+<div class="tabs"><button id="te" aria-pressed="true">Explore</button><button id="tr" aria-pressed="false">Results</button></div></header>
+<p class="note">The same head motion is followed three times. Each time Levenberg-Marquardt starts from a different guess, and the chart counts the iterations it needs at every frame.</p>
+<section id="explore"><p class="err" id="err" role="alert"></p><h2>True yaw, degrees</h2><canvas class="chart" id="yaw" role="img" aria-label="Yaw of the head over time" style="height:180px"></canvas>
+<h2 class="gap">LM iterations per frame</h2><canvas class="chart" id="it" role="img" aria-label="Iterations per frame for the three starts"></canvas>
+<div class="scroll"><table><thead><tr><th>Start</th><th>Mean iterations</th><th>Worst frame</th><th>Frames with a wrong pose</th></tr></thead><tbody id="tab"></tbody></table></div></section>
+<section id="results" hidden></section></main>
+<aside><h2>Motion</h2><div id="prob"></div><label class="c" style="margin-bottom:16px"><input type="checkbox" id="gap">Lose 0.5 s of frames</label><label class="f">Landmarks<select id="subset"><option value="small">6 points</option><option value="medium" selected>30 points</option><option value="large">100 points</option></select></label><label class="f">Random seed<input class="seed" id="seed" type="number" min="0" value="0"></label></aside></div>
+<script type="module" src="a6.js"></script></body></html>

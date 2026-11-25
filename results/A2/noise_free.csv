@@ -1,0 +1,25 @@
+svd,subset,variant,rot_median,rot_max
+Jacobi (ours),small,pixel,3.08e-11,1.54e-09
+Jacobi (ours),small,pixel_hartley,7.11e-12,6.36e-10
+Jacobi (ours),small,calibrated,9.07e-12,6.52e-10
+Jacobi (ours),small,calibrated_hartley,7.24e-12,6.7e-10
+Jacobi (ours),medium,pixel,4.21e-13,2.28e-12
+Jacobi (ours),medium,pixel_hartley,1.42e-13,7.25e-13
+Jacobi (ours),medium,calibrated,1.32e-13,8.08e-13
+Jacobi (ours),medium,calibrated_hartley,1.47e-13,6.77e-13
+Jacobi (ours),large,pixel,5.47e-13,2.19e-12
+Jacobi (ours),large,pixel_hartley,1.19e-13,6.82e-13
+Jacobi (ours),large,calibrated,1.08e-13,8.46e-13
+Jacobi (ours),large,calibrated_hartley,1.26e-13,7.15e-13
+LAPACK,small,pixel,2.27e-09,2.21e-07
+LAPACK,small,pixel_hartley,7.5e-12,6.26e-10
+LAPACK,small,calibrated,1.55e-11,9.87e-10
+LAPACK,small,calibrated_hartley,7.38e-12,5.93e-10
+LAPACK,medium,pixel,7.78e-11,4.43e-10
+LAPACK,medium,pixel_hartley,2.12e-13,1.33e-12
+LAPACK,medium,calibrated,5.07e-13,6.11e-12
+LAPACK,medium,calibrated_hartley,1.98e-13,1.23e-12
+LAPACK,large,pixel,6.65e-11,3.56e-10
+LAPACK,large,pixel_hartley,2.01e-13,1e-12
+LAPACK,large,calibrated,5.63e-13,3.68e-12
+LAPACK,large,calibrated_hartley,2.11e-13,8.48e-13

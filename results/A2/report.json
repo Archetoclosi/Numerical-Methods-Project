@@ -1,0 +1,21 @@
+{
+ "date": "2026-11-25",
+ "seed": 20261126,
+ "trials": 300,
+ "prediction": "Normalization lowers the condition number by orders of magnitude, so rounding errors shrink. A common expectation is that the pose also becomes less sensitive to noise.",
+ "predicted_in_advance": false,
+ "figures": [],
+ "tables": [],
+ "valid": true,
+ "failed": [],
+ "claims": [
+  "With 30 points Hartley lowers the condition number from 1.3e+04 to 7.1.",
+  "Without noise, LAPACK errors fall from 7.8e-11 to 2.1e-13 degrees; our Jacobi SVD, which is insensitive to column scaling, goes only from 4.2e-13 to 1.4e-13.",
+  "With noise there is no gain at 30 points (4.48 and 4.48 degrees at 1 px).",
+  "There is a clear gain at 100 points (10.8 to 6.2 degrees at 2 px).",
+  "Removing K alone does not reduce the noise error (11.0 degrees, 100 points, 2 px).",
+  "With 6 points at 1 px, 95% of the Hartley errors exceed 30 degrees, against 0% for SQPnP.",
+  "Use Hartley because it is nearly free, but treat the linear pose as a starting point only."
+ ],
+ "verdict": "With 30 points Hartley lowers the condition number from 1.3e+04 to 7.1. Without noise, LAPACK errors fall from 7.8e-11 to 2.1e-13 degrees; our Jacobi SVD, which is insensitive to column scaling, goes only from 4.2e-13 to 1.4e-13. With noise there is no gain at 30 points (4.48 and 4.48 degrees at 1 px). There is a clear gain at 100 points (10.8 to 6.2 degrees at 2 px). Removing K alone does not reduce the noise error (11.0 degrees, 100 points, 2 px). With 6 points at 1 px, 95% of the Hartley errors exceed 30 degrees, against 0% for SQPnP. Use Hartley because it is nearly free, but treat the linear pose as a starting point only."
+}

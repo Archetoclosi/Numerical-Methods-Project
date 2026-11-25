@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solvers</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body><div class="app">
+<nav aria-label="Steps"><h2>Head pose</h2><ol id="na"></ol><h2>Time series</h2><ol id="nb"></ol></nav>
+<main><header><h1>Which solver reaches the true pose first?</h1>
+<div class="tabs"><button id="te" aria-pressed="true">Explore</button><button id="tr" aria-pressed="false">Results</button></div></header>
+<p class="note">Six solvers start from the same wrong pose. White dots are the observed landmarks, red ones are outliers; the colored face is each solver’s current estimate.</p>
+<section id="explore"><p class="err" id="err" role="alert"></p><div class="heads" id="heads"></div>
+<div class="scrub"><button class="play" id="play">Play</button><input id="k" type="range" min="0" max="60" value="0" aria-label="Iteration"><output id="kout"></output></div>
+<h2 id="ctitle"></h2><canvas class="chart tall" id="chart" role="img" aria-label="Convergence of the solvers"></canvas>
+<div class="scroll"><table><thead><tr><th>Solver</th><th>Outcome</th><th>Iterations</th><th>F evaluations</th><th>J evaluations</th><th>Final rotation error</th></tr></thead><tbody id="tab"></tbody></table></div></section>
+<section id="results" hidden></section></main>
+<aside><h2>Problem</h2><div id="prob"></div><label class="f">Landmarks<select id="subset"><option value="small">6 points</option><option value="medium" selected>30 points</option><option value="large">100 points</option></select></label><label class="f">Random seed<input class="seed" id="seed" type="number" min="0" value="0"></label><h2>Chart</h2><label class="f">Quantity<select id="what"><option value="error">Rotation error, degrees</option><option value="grad">Scaled gradient, px</option><option value="F">Cost F</option></select></label><label class="f">Iterations shown<select id="span"><option>60</option><option>200</option></select></label><h2>Solvers</h2><div id="sel"></div></aside></div>
+<script type="module" src="a4.js"></script></body></html>

@@ -1,0 +1,3 @@
+
+### timing
+A7 timing 100 representative cases median us inverse/SVD/it [335.31244844 456.54148562  42.        ] ratio of median times 1.3615405206102673

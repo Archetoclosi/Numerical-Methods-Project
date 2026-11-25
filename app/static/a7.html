@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reliability</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body><div class="app">
+<nav aria-label="Steps"><h2>Head pose</h2><ol id="na"></ol><h2>Time series</h2><ol id="nb"></ol></nav>
+<main><header><h1>Can we tell that a pose is wrong without knowing the truth?</h1>
+<div class="tabs"><button id="te" aria-pressed="true">Explore</button><button id="tr" aria-pressed="false">Results</button></div></header>
+<p class="note">The pose is estimated from noisy landmarks, then scored with numbers that need no ground truth. The dots repeat the same pose with fresh noise.</p>
+<section id="explore"><p class="err" id="err" role="alert"></p><div class="split"><div class="scene"><h2>Estimated pose</h2><canvas id="img" role="img" aria-label="Landmarks and estimated face"></canvas></div>
+<div><h2>Predicted against actual error, 60 repetitions</h2><canvas class="chart" id="cal" style="height:300px" role="img" aria-label="Predicted against actual rotation error"></canvas></div></div>
+<div class="facts"><span>Rotation error <b id="f_e"></b></span><span>Predicted <b id="f_c"></b></span><span>Scaled kappa <b id="f_k"></b></span><span>Raw kappa <b id="f_r"></b></span><span>Eye half width <b id="f_w"></b></span><span>Landmarks <b id="f_n"></b></span></div>
+<div class="facts"><span>Smallest eigenvalue, inverse power <b id="f_l"></b></span><span>Iterations <b id="f_i"></b></span><span>Gershgorin lower bound <b id="f_g"></b></span></div>
+<h2>Along the yaw axis</h2><p class="note" id="legend"></p><canvas class="chart" id="sweep" role="img" aria-label="Scores against yaw"></canvas></section>
+<section id="results" hidden></section></main>
+<aside><h2>Pose</h2><div id="prob"></div><label class="c" style="margin-bottom:16px"><input type="checkbox" id="only_visible" checked>Only visible points</label><label class="f">Landmarks<select id="subset"><option value="small">6 points</option><option value="medium" selected>30 points</option><option value="large">100 points</option></select></label><label class="f">Random seed<input class="seed" id="seed" type="number" min="0" value="0"></label><h2>Curve</h2><label class="f">Quantity<select id="what"><option value="covariance">Predicted and actual error, degrees</option><option value="kappa">Condition numbers, log scale</option><option value="eye">Eye half width</option></select></label></aside></div>
+<script type="module" src="a7.js"></script></body></html>

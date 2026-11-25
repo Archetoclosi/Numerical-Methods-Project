@@ -1,0 +1,218 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+________________ test_jacobian_matches_central_differences[0.0] ________________
+
+angle = 0.0
+
+    @pytest.mark.parametrize("angle", [0.0, 1e-9, 1e-4, 0.1, 0.299, 0.301, 1.5, 3.0])
+    def test_jacobian_matches_central_differences(angle):
+        theta = np.r_[angle * np.array([2.0, 1.0, -2.0]) / 3.0, 3.0, -2.0, 60.0]
+        X = MODEL.points("medium")
+        J = camera.jacobian(theta, X, K)
+        h = 1e-6
+        D = np.column_stack([
+            (camera.residuals(theta + h * e, X, np.zeros((len(X), 2)), K)
+             - camera.residuals(theta - h * e, X, np.zeros((len(X), 2)), K)) / (2 * h)
+            for e in np.eye(6)])
+        assert J.shape == (60, 6)
+>       assert np.linalg.norm(J - D) / np.linalg.norm(J) < 1e-7
+E       AssertionError: assert (np.float64(914.4019601519421) / np.float64(457.20098008863636)) < 1e-07
+E        +  where np.float64(914.4019601519421) = <function norm at 0x109ac72b0>((array([[-7.15660319e-01, -3.23120398e+01,  2.81275885e+01,\n         1.05584397e+01,  0.00000000e+00,  2.68642168e-01],...       [ 3.07803774e+01,  2.85818327e+00, -5.53293702e+01,\n         0.00000000e+00,  1.05215741e+01,  5.43519416e-01]]) - array([[ 7.15660349e-01,  3.23120398e+01, -2.81275885e+01,\n        -1.05584398e+01,  0.00000000e+00, -2.68642168e-01],...       [-3.07803774e+01, -2.85818328e+00,  5.53293702e+01,\n         0.00000000e+00, -1.05215741e+01, -5.43519405e-01]])))
+E        +    where <function norm at 0x109ac72b0> = <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+E        +  and   np.float64(457.20098008863636) = <function norm at 0x109ac72b0>(array([[-7.15660319e-01, -3.23120398e+01,  2.81275885e+01,\n         1.05584397e+01,  0.00000000e+00,  2.68642168e-01],...       [ 3.07803774e+01,  2.85818327e+00, -5.53293702e+01,\n         0.00000000e+00,  1.05215741e+01,  5.43519416e-01]]))
+E        +    where <function norm at 0x109ac72b0> = <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+
+tests/test_a1.py:52: AssertionError
+_______________ test_jacobian_matches_central_differences[1e-09] _______________
+
+angle = 1e-09
+
+    @pytest.mark.parametrize("angle", [0.0, 1e-9, 1e-4, 0.1, 0.299, 0.301, 1.5, 3.0])
+    def test_jacobian_matches_central_differences(angle):
+        theta = np.r_[angle * np.array([2.0, 1.0, -2.0]) / 3.0, 3.0, -2.0, 60.0]
+        X = MODEL.points("medium")
+        J = camera.jacobian(theta, X, K)
+        h = 1e-6
+        D = np.column_stack([
+            (camera.residuals(theta + h * e, X, np.zeros((len(X), 2)), K)
+             - camera.residuals(theta - h * e, X, np.zeros((len(X), 2)), K)) / (2 * h)
+            for e in np.eye(6)])
+        assert J.shape == (60, 6)
+>       assert np.linalg.norm(J - D) / np.linalg.norm(J) < 1e-7
+E       AssertionError: assert (np.float64(914.4019602594976) / np.float64(457.2009801276436)) < 1e-07
+E        +  where np.float64(914.4019602594976) = <function norm at 0x109ac72b0>((array([[-7.15660313e-01, -3.23120398e+01,  2.81275884e+01,\n         1.05584397e+01,  0.00000000e+00,  2.68642169e-01],...       [ 3.07803774e+01,  2.85818325e+00, -5.53293702e+01,\n         0.00000000e+00,  1.05215741e+01,  5.43519415e-01]]) - array([[ 7.15660320e-01,  3.23120398e+01, -2.81275885e+01,\n        -1.05584398e+01,  0.00000000e+00, -2.68642168e-01],...       [-3.07803774e+01, -2.85818325e+00,  5.53293702e+01,\n         0.00000000e+00, -1.05215741e+01, -5.43519420e-01]])))
+E        +    where <function norm at 0x109ac72b0> = <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+E        +  and   np.float64(457.2009801276436) = <function norm at 0x109ac72b0>(array([[-7.15660313e-01, -3.23120398e+01,  2.81275884e+01,\n         1.05584397e+01,  0.00000000e+00,  2.68642169e-01],...       [ 3.07803774e+01,  2.85818325e+00, -5.53293702e+01,\n         0.00000000e+00,  1.05215741e+01,  5.43519415e-01]]))
+E        +    where <function norm at 0x109ac72b0> = <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+
+tests/test_a1.py:52: AssertionError
+______________ test_jacobian_matches_central_differences[0.0001] _______________
+
+angle = 0.0001
+
+    @pytest.mark.parametrize("angle", [0.0, 1e-9, 1e-4, 0.1, 0.299, 0.301, 1.5, 3.0])
+    def test_jacobian_matches_central_differences(angle):
+        theta = np.r_[angle * np.array([2.0, 1.0, -2.0]) / 3.0, 3.0, -2.0, 60.0]
+        X = MODEL.points("medium")
+        J = camera.jacobian(theta, X, K)
+        h = 1e-6
+        D = np.column_stack([
+            (camera.residuals(theta + h * e, X, np.zeros((len(X), 2)), K)
+             - camera.residuals(theta - h * e, X, np.zeros((len(X), 2)), K)) / (2 * h)
+            for e in np.eye(6)])
+        assert J.shape == (60, 6)
+>       assert np.linalg.norm(J - D) / np.linalg.norm(J) < 1e-7
+E       AssertionError: assert (np.float64(914.4097611230301) / np.float64(457.20488055348903)) < 1e-07
+E        +  where np.float64(914.4097611230301) = <function norm at 0x109ac72b0>((array([[-7.15056497e-01, -3.23111423e+01,  2.81233048e+01,\n         1.05584452e+01,  0.00000000e+00,  2.68695096e-01],...       [ 3.07803577e+01,  2.85690925e+00, -5.53305498e+01,\n         0.00000000e+00,  1.05215534e+01,  5.43416007e-01]]) - array([[ 7.15056501e-01,  3.23111423e+01, -2.81233048e+01,\n        -1.05584452e+01,  0.00000000e+00, -2.68695089e-01],...       [-3.07803577e+01, -2.85690925e+00,  5.53305498e+01,\n         0.00000000e+00, -1.05215533e+01, -5.43416007e-01]])))
+E        +    where <function norm at 0x109ac72b0> = <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+E        +  and   np.float64(457.20488055348903) = <function norm at 0x109ac72b0>(array([[-7.15056497e-01, -3.23111423e+01,  2.81233048e+01,\n         1.05584452e+01,  0.00000000e+00,  2.68695096e-01],...       [ 3.07803577e+01,  2.85690925e+00, -5.53305498e+01,\n         0.00000000e+00,  1.05215534e+01,  5.43416007e-01]]))
+E        +    where <function norm at 0x109ac72b0> = <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+
+tests/test_a1.py:52: AssertionError
+________________ test_jacobian_matches_central_differences[0.1] ________________
+
+angle = 0.1
+
+    @pytest.mark.parametrize("angle", [0.0, 1e-9, 1e-4, 0.1, 0.299, 0.301, 1.5, 3.0])
+    def test_jacobian_matches_central_differences(angle):
+        theta = np.r_[angle * np.array([2.0, 1.0, -2.0]) / 3.0, 3.0, -2.0, 60.0]
+        X = MODEL.points("medium")
+        J = camera.jacobian(theta, X, K)
+        h = 1e-6
+        D = np.column_stack([
+            (camera.residuals(theta + h * e, X, np.zeros((len(X), 2)), K)
+             - camera.residuals(theta - h * e, X, np.zeros((len(X), 2)), K)) / (2 * h)
+            for e in np.eye(6)])
+        assert J.shape == (60, 6)
+>       assert np.linalg.norm(J - D) / np.linalg.norm(J) < 1e-7
+E       AssertionError: assert (np.float64(921.6563076012021) / np.float64(460.82815379970856)) < 1e-07
+E        +  where np.float64(921.6563076012021) = <function norm at 0x109ac72b0>((array([[-1.97142761e-02, -3.13217383e+01,  2.37153298e+01,\n         1.05598740e+01,  0.00000000e+00,  3.18240903e-01],...       [ 3.05311321e+01,  1.50442563e+00, -5.62446088e+01,\n         0.00000000e+00,  1.04970866e+01,  4.40056807e-01]]) - array([[ 1.97142924e-02,  3.13217383e+01, -2.37153299e+01,\n        -1.05598741e+01,  0.00000000e+00, -3.18240893e-01],...       [-3.05311321e+01, -1.50442564e+00,  5.62446088e+01,\n         0.00000000e+00, -1.04970866e+01, -4.40056809e-01]])))
+E        +    where <function norm at 0x109ac72b0> = <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+E        +  and   np.float64(460.82815379970856) = <function norm at 0x109ac72b0>(array([[-1.97142761e-02, -3.13217383e+01,  2.37153298e+01,\n         1.05598740e+01,  0.00000000e+00,  3.18240903e-01],...       [ 3.05311321e+01,  1.50442563e+00, -5.62446088e+01,\n         0.00000000e+00,  1.04970866e+01,  4.40056807e-01]]))
+E        +    where <function norm at 0x109ac72b0> = <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+
+tests/test_a1.py:52: AssertionError
+_______________ test_jacobian_matches_central_differences[0.299] _______________
+
+angle = 0.299
+
+    @pytest.mark.parametrize("angle", [0.0, 1e-9, 1e-4, 0.1, 0.299, 0.301, 1.5, 3.0])
+    def test_jacobian_matches_central_differences(angle):
+        theta = np.r_[angle * np.array([2.0, 1.0, -2.0]) / 3.0, 3.0, -2.0, 60.0]
+        X = MODEL.points("medium")
+        J = camera.jacobian(theta, X, K)
+        h = 1e-6
+        D = np.column_stack([
+            (camera.residuals(theta + h * e, X, np.zeros((len(X), 2)), K)
+             - camera.residuals(theta - h * e, X, np.zeros((len(X), 2)), K)) / (2 * h)
+            for e in np.eye(6)])
+        assert J.shape == (60, 6)
+>       assert np.linalg.norm(J - D) / np.linalg.norm(J) < 1e-7
+E       AssertionError: assert (np.float64(932.5211185615386) / np.float64(466.26055929849036)) < 1e-07
+E        +  where np.float64(932.5211185615386) = <function norm at 0x109ac72b0>((array([[ 1.84127779e+00, -2.88631612e+01,  1.43177024e+01,\n         1.05388660e+01,  0.00000000e+00,  3.95160093e-01],...       [ 2.86957204e+01, -1.59954302e+00, -5.65005000e+01,\n         0.00000000e+00,  1.04270524e+01,  2.38153311e-01]]) - array([[-1.84127776e+00,  2.88631612e+01, -1.43177024e+01,\n        -1.05388660e+01,  0.00000000e+00, -3.95160100e-01],...       [-2.86957204e+01,  1.59954303e+00,  5.65005000e+01,\n         0.00000000e+00, -1.04270524e+01, -2.38153319e-01]])))
+E        +    where <function norm at 0x109ac72b0> = <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+E        +  and   np.float64(466.26055929849036) = <function norm at 0x109ac72b0>(array([[ 1.84127779e+00, -2.88631612e+01,  1.43177024e+01,\n         1.05388660e+01,  0.00000000e+00,  3.95160093e-01],...       [ 2.86957204e+01, -1.59954302e+00, -5.65005000e+01,\n         0.00000000e+00,  1.04270524e+01,  2.38153311e-01]]))
+E        +    where <function norm at 0x109ac72b0> = <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+
+tests/test_a1.py:52: AssertionError
+_______________ test_jacobian_matches_central_differences[0.301] _______________
+
+angle = 0.301
+
+    @pytest.mark.parametrize("angle", [0.0, 1e-9, 1e-4, 0.1, 0.299, 0.301, 1.5, 3.0])
+    def test_jacobian_matches_central_differences(angle):
+        theta = np.r_[angle * np.array([2.0, 1.0, -2.0]) / 3.0, 3.0, -2.0, 60.0]
+        X = MODEL.points("medium")
+        J = camera.jacobian(theta, X, K)
+        h = 1e-6
+        D = np.column_stack([
+            (camera.residuals(theta + h * e, X, np.zeros((len(X), 2)), K)
+             - camera.residuals(theta - h * e, X, np.zeros((len(X), 2)), K)) / (2 * h)
+            for e in np.eye(6)])
+        assert J.shape == (60, 6)
+>       assert np.linalg.norm(J - D) / np.linalg.norm(J) < 1e-7
+E       AssertionError: assert (np.float64(932.6043420235487) / np.float64(466.3021710082419)) < 1e-07
+E        +  where np.float64(932.6043420235487) = <function norm at 0x109ac72b0>((array([[ 1.86264606e+00, -2.88356225e+01,  1.42201469e+01,\n         1.05384962e+01,  0.00000000e+00,  3.95774828e-01],...       [ 2.86685440e+01, -1.63303184e+00, -5.64926901e+01,\n         0.00000000e+00,  1.04262141e+01,  2.36179350e-01]]) - array([[-1.86264603e+00,  2.88356225e+01, -1.42201469e+01,\n        -1.05384962e+01,  0.00000000e+00, -3.95774833e-01],...       [-2.86685440e+01,  1.63303184e+00,  5.64926900e+01,\n         0.00000000e+00, -1.04262141e+01, -2.36179346e-01]])))
+E        +    where <function norm at 0x109ac72b0> = <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+E        +  and   np.float64(466.3021710082419) = <function norm at 0x109ac72b0>(array([[ 1.86264606e+00, -2.88356225e+01,  1.42201469e+01,\n         1.05384962e+01,  0.00000000e+00,  3.95774828e-01],...       [ 2.86685440e+01, -1.63303184e+00, -5.64926901e+01,\n         0.00000000e+00,  1.04262141e+01,  2.36179350e-01]]))
+E        +    where <function norm at 0x109ac72b0> = <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+
+tests/test_a1.py:52: AssertionError
+________________ test_jacobian_matches_central_differences[1.5] ________________
+
+angle = 1.5
+
+    @pytest.mark.parametrize("angle", [0.0, 1e-9, 1e-4, 0.1, 0.299, 0.301, 1.5, 3.0])
+    def test_jacobian_matches_central_differences(angle):
+        theta = np.r_[angle * np.array([2.0, 1.0, -2.0]) / 3.0, 3.0, -2.0, 60.0]
+        X = MODEL.points("medium")
+        J = camera.jacobian(theta, X, K)
+        h = 1e-6
+        D = np.column_stack([
+            (camera.residuals(theta + h * e, X, np.zeros((len(X), 2)), K)
+             - camera.residuals(theta - h * e, X, np.zeros((len(X), 2)), K)) / (2 * h)
+            for e in np.eye(6)])
+        assert J.shape == (60, 6)
+>       assert np.linalg.norm(J - D) / np.linalg.norm(J) < 1e-7
+E       AssertionError: assert (np.float64(886.6057425642017) / np.float64(443.30287127005397)) < 1e-07
+E        +  where np.float64(886.6057425642017) = <function norm at 0x109ac72b0>((array([[ 1.38316313e+01, -9.66786974e+00, -3.80552702e+01,\n         9.90787951e+00,  0.00000000e+00,  1.99086641e-01],...       [-6.63899222e+00, -2.19111728e+01, -2.52128682e+01,\n         0.00000000e+00,  9.66994844e+00, -4.42388022e-01]]) - array([[-1.38316313e+01,  9.66786976e+00,  3.80552702e+01,\n        -9.90787950e+00,  0.00000000e+00, -1.99086656e-01],...       [ 6.63899220e+00,  2.19111728e+01,  2.52128682e+01,\n         0.00000000e+00, -9.66994844e+00,  4.42388000e-01]])))
+E        +    where <function norm at 0x109ac72b0> = <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+E        +  and   np.float64(443.30287127005397) = <function norm at 0x109ac72b0>(array([[ 1.38316313e+01, -9.66786974e+00, -3.80552702e+01,\n         9.90787951e+00,  0.00000000e+00,  1.99086641e-01],...       [-6.63899222e+00, -2.19111728e+01, -2.52128682e+01,\n         0.00000000e+00,  9.66994844e+00, -4.42388022e-01]]))
+E        +    where <function norm at 0x109ac72b0> = <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+
+tests/test_a1.py:52: AssertionError
+________________ test_jacobian_matches_central_differences[3.0] ________________
+
+angle = 3.0
+
+    @pytest.mark.parametrize("angle", [0.0, 1e-9, 1e-4, 0.1, 0.299, 0.301, 1.5, 3.0])
+    def test_jacobian_matches_central_differences(angle):
+        theta = np.r_[angle * np.array([2.0, 1.0, -2.0]) / 3.0, 3.0, -2.0, 60.0]
+        X = MODEL.points("medium")
+        J = camera.jacobian(theta, X, K)
+        h = 1e-6
+        D = np.column_stack([
+            (camera.residuals(theta + h * e, X, np.zeros((len(X), 2)), K)
+             - camera.residuals(theta - h * e, X, np.zeros((len(X), 2)), K)) / (2 * h)
+            for e in np.eye(6)])
+        assert J.shape == (60, 6)
+>       assert np.linalg.norm(J - D) / np.linalg.norm(J) < 1e-7
+E       AssertionError: assert (np.float64(717.350833384018) / np.float64(358.67541668090104)) < 1e-07
+E        +  where np.float64(717.350833384018) = <function norm at 0x109ac72b0>((array([[ 6.60097506e-01,  2.14654690e+00, -4.23652796e+01,\n         9.17380189e+00,  0.00000000e+00, -6.58961292e-01],...       [-3.86813554e+01, -2.78356417e+01,  2.15336558e+01,\n         0.00000000e+00,  9.15449686e+00,  2.10686693e-01]]) - array([[-6.60097498e-01, -2.14654688e+00,  4.23652796e+01,\n        -9.17380189e+00,  0.00000000e+00,  6.58961284e-01],...       [ 3.86813554e+01,  2.78356417e+01, -2.15336558e+01,\n         0.00000000e+00, -9.15449685e+00, -2.10686693e-01]])))
+E        +    where <function norm at 0x109ac72b0> = <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+E        +  and   np.float64(358.67541668090104) = <function norm at 0x109ac72b0>(array([[ 6.60097506e-01,  2.14654690e+00, -4.23652796e+01,\n         9.17380189e+00,  0.00000000e+00, -6.58961292e-01],...       [-3.86813554e+01, -2.78356417e+01,  2.15336558e+01,\n         0.00000000e+00,  9.15449686e+00,  2.10686693e-01]]))
+E        +    where <function norm at 0x109ac72b0> = <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+
+tests/test_a1.py:52: AssertionError
+=============================== warnings summary ===============================
+../repo/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1
+  /private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_a1.py::test_jacobian_matches_central_differences[0.0] - Ass...
+FAILED tests/test_a1.py::test_jacobian_matches_central_differences[1e-09] - A...
+FAILED tests/test_a1.py::test_jacobian_matches_central_differences[0.0001] - ...
+FAILED tests/test_a1.py::test_jacobian_matches_central_differences[0.1] - Ass...
+FAILED tests/test_a1.py::test_jacobian_matches_central_differences[0.299] - A...
+FAILED tests/test_a1.py::test_jacobian_matches_central_differences[0.301] - A...
+FAILED tests/test_a1.py::test_jacobian_matches_central_differences[1.5] - Ass...
+FAILED tests/test_a1.py::test_jacobian_matches_central_differences[3.0] - Ass...
+8 failed, 23 deselected, 1 warning in 0.44s

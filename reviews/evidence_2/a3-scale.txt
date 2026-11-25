@@ -1,0 +1,3 @@
+cholesky median errors raw/scaled [4.68906181e-16 4.78363505e-16] factor 0.9802298373934004
+qr median errors raw/scaled [3.59045959e-16 3.05484625e-16] factor 1.1753323383285486
+svd median errors raw/scaled [3.55289834e-15 9.27269697e-16] factor 3.8315695535746648

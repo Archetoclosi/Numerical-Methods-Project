@@ -1,0 +1,317 @@
+# Project Diary
+
+Chronological log of decisions, results and changes. Source material for the report.
+
+## 2026-11-25 - Planning
+
+**Scope.** Both projects, one at a time: A, then B. Python. Scoped for one person, no deadline for now.
+
+**Focus on comparisons.** The professor said that comparisons between methods are what matters.
+Consequence: every comparison gets the same structure (prediction, experiment, verdict), and synthetic data becomes the main source.
+
+**Sigillum inspected.** 97 sessions, 3 subjects, 152,013 frames; median dt 64 ms; head missing in 22.3% of frames
+(42.5% in `distracted`, 15.7% in `safe`). Findings that differ from the proposal:
+- Only features are stored, no landmarks or video: Project A cannot use these sessions.
+- Pose is the MediaPipe matrix, not a PnP solution; the eye-width threshold affects gaze only.
+- Stored yaw and pitch are already EMA-filtered (alpha = 0.5), so they are not raw measurements.
+- The repository targets screen privacy, not driving.
+
+Consequence: B uses the sessions with these limits; A uses synthetic data and new recordings.
+
+**Why synthetic data.** Real data has no known true pose, so convergence order, error and outlier sweeps cannot be controlled.
+Real data is used to choose realistic noise, jitter and gaps, and for final verification.
+
+**BIWI dropped.** The official ETH archive and page returned 403 (the user also could not open them), the homepage 404.
+The Hugging Face repository contains only a loader script pointing to ETH, and 10 same-named copies contain the same 3 files. The Kaggle copy returned 404.
+Alternatives not adopted: fiducial markers (first proposed, then dropped as unnecessary given the focus on comparisons) and a phone IMU.
+Consequence: no public benchmark and less variety of faces; numerical comparisons are unaffected.
+
+**Recordings.** Planned, not yet made: 6 minimum by 2 people. First proposal was 12-16, reduced after the focus on comparisons.
+
+**References.** OpenCV `solvePnP` validates our implementations; the MediaPipe matrix is a comparison in the final step of A. Neither is ground truth.
+
+**Libraries.** Any allowed; compared methods still implemented from scratch, as stated in the proposal.
+
+**Order of work.** Defined for A and B, see `CLAUDE.md`.
+
+**Open points.** 3D face model and landmark subset; camera and calibration; experiment parameters for A; slides.
+
+## 2026-11-25 - Documentation split
+
+The comparison plan moved from `CLAUDE.md` to `PLAN.md` (more detail, one place to update). `TODO.md` added for the user's manual tasks.
+This supersedes the pointer to `CLAUDE.md` under "Order of work" above.
+
+## 2026-11-25 - Recording setup
+
+Two computers with webcams are available (Mac and Windows), and both people consented to the recordings.
+Preferred: both people on the same computer, so that a single calibration is enough. If each person uses their own,
+each camera needs its own K, and person and camera effects cannot be separated. Comparisons between algorithms stay valid,
+because all methods run on the same frames. Choice still open. Automatic framing must be off, since cropping changes K.
+
+## 2026-11-25 - Camera choice
+
+All recordings will use the Mac webcam, for both people: one calibration. Closes the choice left open above.
+
+## 2026-11-25 - User interface
+
+A UI is wanted both for our own exploration and for showing the work to the professor.
+- Local web app (FastAPI, plain HTML/JS, Plotly, Three.js, KaTeX). Streamlit considered first, then dropped: limited visual control.
+- Dark laboratory look, English. One page per step, built together with the step, not at the end.
+- Two modes: Explore (single live case) and Results (saved experiments). Numbers in the report come only from command-line experiments.
+- Final step of A uses recorded videos, so every method sees the same frames.
+- Style mockup in `mockups/a4.html`, with invented values; awaiting approval.
+
+## 2026-11-25 - UI style approved
+
+The user approved the direction of `mockups/a4.html` for now; it can still change.
+
+## 2026-11-25 - A1 done: projection, Jacobian, synthetic generator
+
+**Model.** MediaPipe canonical face (468 vertices, cm), rotated by diag(1, -1, -1) so that omega = 0 is a frontal face.
+Rigid landmarks only (no eyelids, brows, face oval, nothing below the nose). Nested sets of 6, 30 and 100 points, by farthest-point sampling.
+
+**Parameters.** 640x480, focal 600 px. Sampled poses: yaw +-90, pitch +-40, roll +-30 degrees, distance 40-100 cm.
+Noise 0-4 px, outliers 0-50%, scattered or clustered (a hand shifts nearby points together).
+
+**Design remark.** The proposal expects degeneracy from large yaw. The face has depth, so this is not guaranteed with all points visible;
+the loss may come from hidden points. The generator supports both cases, and the yaw sweep will use both. Not tested yet.
+For A3, degeneracy will be built with few points, a flattened face and large distance.
+
+**Cancellation.** (1 - cos t)/t^2 uses the half-angle form and (t - sin t)/t^3 a Taylor series for t < 0.3.
+
+**Result.** Analytic Jacobian against finite differences, 200 poses: observed slopes 1.000 (forward) and 2.000 (central).
+Best median difference 3.5e-8 at h = 5.6e-8 (forward) and 6.5e-11 at h = 1.0e-5 (central),
+consistent with eps^(1/2) and eps^(1/3) for the best step. Rotation and projection agree with OpenCV.
+
+**Limits.** Visibility is a back-face test; the nose hiding the cheek is ignored.
+
+**UI.** First page (A1) built. Plots are static images for now, Plotly not needed yet. Three.js is vendored, the font is loaded online with a fallback.
+
+## 2026-11-25 - A1 page: scene view replaces the rotatable head
+
+The user asked what the rotatable head was for: it duplicated the image and looked like a pose control.
+Replaced by a scene with the camera, the image plane, the head at its true distance and the projection rays.
+Pixels on the plane are the observed ones, so noise and outliers show up as an offset from their ray. Drawing only, no change to the math.
+
+## 2026-11-25 - A2 done: DLT with and without normalization
+
+**Variants.** Pixels, pixels + Hartley, K removed, K removed + Hartley. Removing the known K is itself a normalization, so it was added.
+SVD written from scratch (Householder QR + one-sided Jacobi), checked against LAPACK. OpenCV SQPnP as reference.
+
+**Condition number.** sigma_1 / sigma_11: sigma_12 belongs to the solution and vanishes without noise.
+
+**Results** (300 poses per case, same data for all variants):
+- Conditioning: 1.3e4 to 7.1 with Hartley, 49 with K removed (30 points).
+- Rounding, no noise, LAPACK, 30 points: median error 7.8e-11 deg (pixels) to 2.1e-13 (Hartley). As predicted.
+  Our Jacobi SVD: 4.2e-13 to 1.4e-13. It is insensitive to column scaling, so the bad scaling of the raw data hardly hurts it.
+- Noise: **prediction not confirmed at 30 points** (1 px: 4.48 vs 4.48 deg; Hartley better in 50% of trials).
+  With 100 points Hartley wins (2 px: 10.8 vs 6.2 deg, better in 76% of trials). K removed does not help (better in 35%).
+- 6 points: at 1 px about 95% of errors exceed 30 deg for every variant; SQPnP stays at 1.8 deg. So 6 points carry enough information,
+  and the failure belongs to the 12-parameter linear formulation. Likely cause (not tested): it ignores the rotation constraints
+  and minimizes an algebraic error on a shallow face.
+- Hartley on pixels and on K-removed data give the same noise results: with equal focal lengths and no skew, the two differ by a similarity, which Hartley undoes.
+
+**Bug-like choice fixed.** The sign of M was first taken from det(M). With noise it flipped the face behind the camera (14% of cases, 30 points, 4 px, Hartley).
+Replaced by positive depth; experiment rerun. Failures fell from 28.0% to 25.7% in that case. Median results barely changed for 30 points.
+
+**Consequences.** Default start for A4 and A6: K removed + Hartley, 30 or 100 points. With 6 points another start is needed.
+
+**UI.** Page A2 added, shared code moved to `common.js`.
+
+## 2026-11-25 - Correction to A2: what was predicted in advance
+
+Before the experiment, `PLAN.md` only predicted "normalized much better conditioned". The prediction that the pose would be
+less sensitive to noise, shown on the A2 page, was written after seeing the results. So "prediction not confirmed" at 30 points
+refers to a common expectation, not to one recorded beforehand. The measured results are unchanged.
+
+## 2026-11-25 - Verdicts checked by the code
+
+Verdicts were typed by hand, so a rerun could silently make them false. Now sentences stay hand-written, numbers come from the data,
+and each claim has a check that fails loudly. A2 converted, `verdict.txt` removed. The Results tab hides the sliders and shows date, seed and trials.
+
+## 2026-11-25 - A3 predictions (written before any A3 code or run)
+
+Step: min ||J d + r||. Methods: Cholesky on the normal equations, Householder QR, Jacobi SVD, all ours. Reference: exact rational arithmetic.
+
+1. Consistent right-hand side: Cholesky error grows like eps kappa^2 (slope 2), QR and SVD like eps kappa (slope 1).
+2. Cholesky breaks down (non-positive pivot) around kappa = eps^(-1/2), about 1e8.
+3. Large residual: the least squares problem itself has sensitivity kappa^2, so QR and SVD also show slope 2 and lose their advantage.
+4. Scaling the columns of J barely changes the error of any method, measured in the scaled norm; kappa(J) does change, so it overstates the difficulty.
+5. At realistic head poses kappa (scaled) is moderate and Cholesky is accurate enough.
+6. Operation count: Cholesky about half of QR, SVD the most expensive.
+7. Degenerate family: flat frontal face, moving away while the focal length keeps the image size fixed. kappa should grow with distance,
+   because perspective fades and the two out-of-plane rotations become invisible at first order.
+
+## 2026-11-25 - A3 prediction 7 refuted, second family added
+
+First look at the telephoto family, before the experiment: kappa(J) grows from 7e1 to 1e8 with distance, but the scaled kappa stays between 1.4 and 3.8,
+even for a flat face. The growth comes only from the units of the columns. The initial argument was wrong: at first order around a tilted pose
+the out-of-plane rotations remain visible.
+
+New family, with a real degeneracy: landmarks squeezed towards an oblique line. **Prediction, written before running it:**
+the rotation about the line becomes invisible, the scaled kappa grows like 1/width, and errors follow predictions 1 and 2 in terms of the scaled kappa.
+The telephoto family is kept as a test of prediction 4.
+
+## 2026-11-25 - A3 done: Cholesky, QR and SVD for the Gauss-Newton step
+
+All methods ours, errors in the scaled norm against exact rational arithmetic, 60 trials per case. Against the predictions:
+
+1. Confirmed. Zero residual slopes: Cholesky 1.98, QR 0.93, SVD 0.92.
+2. Partly. No breakdown at kappa 1e8 (but error already about 15%), 48% at 1e9. The estimate was one order early.
+3. Partly. With residual equal to ||J d||, QR and SVD slopes rise to 1.86 and 1.87, but they stay 34 times more accurate than Cholesky at 1e6.
+   They lose the slope advantage, not all of the accuracy advantage.
+4. Mostly confirmed: Cholesky and QR unchanged, but scaling improves Jacobi SVD about 4 times. Units alone are harmless (kappa 2e8, error 4e-16 for Cholesky).
+5. Confirmed. Realistic poses have scaled kappa near 5 and errors of a few 1e-15 at most.
+6. Confirmed in order. 60 rows: about 19, 50 and 550 microseconds in our Python code (implementation dependent).
+7. Refuted, see above. The second family (line) behaves as predicted: scaled kappa grows like 1/width below width 0.1.
+
+**Consequences.** Cholesky for realistic poses, QR near degeneracy; A4 uses Cholesky. A7 must use the scaled kappa.
+Realistic poses here use all points; the effect of hidden points is left to A7.
+
+**Note on checks.** The thresholds in the A3 and A2 verdicts were set after seeing the data: they guard reruns, they are not tests of the predictions.
+
+## 2026-11-25 - A4 design and predictions (written before any A4 code or run)
+
+The user asked to continue alone up to the point where they are needed (A8 at the latest).
+
+**Design.** Pure Gauss-Newton, LM (Marquardt scaling), gradient descent, CG-FR and CG-PR+ (same strong Wolfe line search), ADAM.
+First-order methods work on scaled variables D theta, D = column norms of J at the start; raw variables are an ablation.
+One stopping rule for all: scaled gradient D^-1 J^T r below 1e-8 px, at most 1000 iterations.
+ADAM learning rate tuned on separate problems. Success: within 1e-3 deg of the minimizer (LM from the true pose).
+Starts: truth rotated by 5 to 150 degrees about a random axis, translation perturbed by up to 10% of the distance. Points behind the camera give F = infinity.
+
+**Predictions.**
+1. Zero residual: GN and LM have order about 2. First-order methods are linear.
+2. With noise GN becomes linear, with a small ratio that grows with the residual (largest with outliers).
+3. Scaled variables, kappa about 5: GD needs a few hundred iterations. Raw variables, kappa about 90: GD does not converge in 1000.
+4. CG takes a few tens of iterations; PR+ at most as many as FR.
+5. ADAM with a constant rate does not reach 1e-8 px in 1000 iterations.
+6. Basin: LM at least as large as GN for starts beyond 45 degrees; line-search methods comparable to LM; nobody is reliable beyond 90.
+7. The relative change of F is the worst stopping criterion for GD: it stops early.
+8. GN and LM need at least 10 times fewer evaluations than first-order methods.
+
+## 2026-11-25 - A4 done: solver comparison
+
+100 trials per case, same pose and axis across angles and noise. Numbers and checked claims in `results/A4/report.json`. Against the predictions:
+
+1. Partly. GN order 2.03. LM only 1.14: Nielsen's damping falls by at most 3 per step, so its ratio falls like 3^-k.
+   Tested: dividing the damping by 100 on success gives order 2.04.
+2. Confirmed. GN ratio 0.009 (1 px), 0.019 (4 px), 0.088 (20% outliers).
+3. Confirmed. GD: 199 iterations scaled; raw variables 1% success.
+4. Confirmed. FR 45, PR 37.
+5. Refuted. After tuning, ADAM stops by the rule in 99% of runs (432 iterations). The constant rate does not prevent it here; why was not studied.
+6. Refuted in part. LM (99%) and PR (100%) still succeed from 150 degrees. GN drops to 19% (failures are divergence), FR to 36%
+   (all failures hit the iteration limit). GN is fine up to 90 degrees.
+7. Confirmed for all first-order methods: the relative F rule stops GD 4e-3 degrees away, against 6e-7 with the gradient rule.
+8. Confirmed: 12 evaluations for GN and LM, 214 for the best first-order method (factor 18).
+
+**Fixes on the way.** (a) With noise the first-order methods first seemed to stall: below sqrt(eps F) the cost is flat to rounding and the line search
+failed. Now the decrease test tolerates 1000 eps F and trusts the slope. (b) ADAM's rate was tuned on separate problems (10 px scaled, 0.3 raw).
+
+**Consequence.** LM is the default solver for A5 to A8.
+
+**Limit.** 30 points and all visible. The order estimate uses few points per run (median over 100 runs).
+
+## 2026-11-25 - A5 and A6 predictions (written before their code)
+
+**A5, LS against Huber (IRLS).** Weight per landmark min(1, c s / |r_i|) with c = 1.345 and s from the MAD of the residual components, updated each pass; LM inside.
+To separate robustness from the start, both begin 10 degrees from the truth, and again from the DLT (which sees the outliers too).
+1. No outliers: Huber loses little, median error within 10% of LS.
+2. Scattered outliers: LS degrades at once; Huber stays below 2 degrees up to 20 or 30%, then fails.
+3. Clustered outliers: Huber breaks earlier than with scattered ones, because the displaced points agree with each other.
+4. A redescending loss (Tukey) would do better at high fractions but depends on the start. Added as a third method.
+5. IRLS costs 3 to 6 times the iterations of LS.
+
+**A6, warm start.** 16 fps (Sigillum median 64 ms), smooth motions with peak speed 20 to 600 deg/s, 1 px noise, LM. Starts: DLT, previous pose, fixed frontal pose.
+1. Warm start needs fewer LM iterations than DLT only for slow motion; at high speed they are equal.
+2. Total time favours warm start always, because the DLT itself costs much more than LM.
+3. The fixed frontal start also works thanks to LM's large basin (A4), with more iterations.
+4. With 6 points the DLT start fails often; the warm start does not.
+5. After lost frames (0.5 s) the warm start needs more iterations but does not fail.
+
+## 2026-11-25 - A5 done: LS, Huber and Tukey
+
+150 trials per case, 30 landmarks, 1 px noise. Against the predictions:
+1. Confirmed: without outliers Huber is 1.4% worse than LS (0.61 vs 0.60 degrees).
+2. Confirmed, slightly pessimistic: LS is at 4.9 degrees with 5% outliers; Huber stays at 1.1 at 30% and 2.0 at 40%, fails at 50% (61% over 5 degrees).
+3. Confirmed: clustered outliers break Huber at 30% (75% over 5 degrees).
+4. Confirmed: Tukey is better at high fractions, and with clustered outliers at 30% it depends on the start (1.4 degrees near, 10.6 from the DLT).
+5. Confirmed at the low end: Huber needs 3.1 times the LM iterations of LS (20% scattered).
+Not predicted: OpenCV RANSAC beats all of them from 30% clustered on. RANSAC is a different idea (search among subsets), not part of the comparison.
+The DLT start matters little for LS and Huber, despite having seen the outliers.
+
+## 2026-11-25 - A7 predictions (written before its code)
+
+Bad estimate: rotation error over 5 degrees. Poses with yaw from 0 to 90, all points or only visible ones, noise 0.5 to 4 px, 0 or 20% outliers. LM solution.
+Scores: raw kappa, scaled kappa, sigma_min of the scaled J, residual scale s, covariance angle (s times the root of the trace of the rotation block
+of (J^T J)^-1), eye width in the image (current Sigillum idea, applied to pose as a comparison).
+1. The covariance angle is the best, because it uses both geometry and residuals. Any kappa alone misses the noise and the outliers.
+2. Raw kappa is worse than scaled kappa.
+3. Eye width has an AUC near 0.5 to 0.6 for pose: it follows yaw and distance, not the actual error.
+4. Yaw alone with all points visible does not degrade the scaled kappa much; hidden points increase it.
+5. Inverse power iteration reaches 1e-8 relative accuracy on lambda_min in under 20 iterations in most cases.
+6. The Gershgorin lower bound on the scaled J^T J is positive (informative) in under 20% of cases.
+
+## 2026-11-25 - A6 done: warm start
+
+20 motions of 100 frames per case. Against the predictions:
+1. Partly. Warm start has fewer iterations than DLT at 20 deg/s (4.46 vs 4.85), but more at high speed (5.91 vs 4.85 at 600), where equality was predicted.
+2. Confirmed: 0.46 ms per frame against 2.94. The DLT costs more than LM in our code (its Jacobi SVD is in Python loops).
+3. Confirmed: fixed frontal start, about 6.1 iterations at any speed, no failures.
+4. Refuted: with 6 points the DLT start fails in only 1.5% of frames. The DLT poses are bad (A2), but LM's basin recovers most of them, with 2 times the iterations.
+5. Confirmed: after a 0.5 s gap more iterations, no failures.
+Failure here means ending away from the minimizer. It is not a tracking test with outliers.
+
+## 2026-11-25 - A7 done: reliability
+
+6400 cases. Against the predictions:
+1. Confirmed over all cases: covariance angle AUC 0.965, residual scale 0.939, kappa alone about 0.54. At fixed noise the residual scale is useless.
+   The covariance is weaker with outliers (0.731). Without outliers its rms ratio to the actual error is 0.98.
+2. Not confirmed. Raw kappa is ahead at 2 px (0.971 vs 0.933, but only 9 bad poses), scaled ahead at 4 px (0.775 vs 0.758).
+   Raw kappa also carries distance, which matters for the error: a possible reason, not tested.
+3. Confirmed over all cases (0.53), but at fixed noise it reaches 0.91 (2 px, 9 bad poses) and 0.65 (4 px).
+   Sigillum uses the eye width for gaze, so this is a comparison of ideas, not an evaluation of Sigillum.
+4. Confirmed: scaled kappa 4.0 at yaw 0 and 2.9 at 90 with all points; 7.5 with only visible points. This answers the question left open in A1.
+5. Refuted: inverse power needs a median of 41 iterations.
+6. Confirmed, beyond expectation: Gershgorin's lower bound was never positive. The preliminary check in the proposal says nothing for these matrices.
+
+**Consequences for the proposal.** The reliability criterion should be the covariance angle, not kappa; Gershgorin is worth reporting as a negative result.
+
+**Stop.** A8 needs recordings from the user. B was not started, so that A can be reviewed first.
+
+**Note.** A verdict claim with no numerical check ("Covariance angle for the reliability test", "Huber for moderate occlusions") is a recommendation, not a result.
+
+## 2026-11-25 - Independent review planned
+
+The user cannot validate the theory alone, and one author wrote code, tests and verdicts. `REVIEW_BRIEF.md` is the assignment for a separate reviewer, who writes `REVIEW.md`. Not yet run.
+
+## 2026-11-25 - Two independent reviews started
+
+Reviewer 1: a separate agent started by the author agent, on a copy. Reviewer 2: an external AI chosen by the user, on another copy.
+The copies leave out `CLAUDE.md` and `TODO.md`, and the reviewers do not see each other. Reviewer 1 belongs to the same model family as the author.
+
+## 2026-11-25 - Review 1 received (not yet acted on)
+
+Report in `reviews/REVIEW_1.md`, scripts in `reviews/evidence_1/`. Formulas and solvers recomputed and found correct; experiment design and some
+verdicts criticized, A7 judged not reliable. Two serious or medium points confirmed by the author so far:
+- A7: the rule "covariance above 2.5 degrees" rejects 382 of 382 good poses when outliers are present. The reported 29% hid this.
+  The outlier flag alone has AUC 0.925, so the 0.965 mostly measures the presence of outliers.
+- Tests: with `step_qr` and `step_svd` both replaced by Cholesky, all 98 tests still pass.
+The A7 recommendation is suspended. Nothing is changed until review 2 arrives, so that both reviewers judge the same code.
+
+## 2026-11-25 - Review 2 received (not yet acted on)
+
+`reviews/REVIEW_2.md`, by an external AI (GPT, chosen by the user), scripts in `reviews/evidence_2/`. Both reviews find the formulas of the solvers correct and
+the saved numbers reproducible, and both criticize A7 and the tests. Review 1 calls A7 "not reliable", review 2 "reliable with reservations".
+Points rechecked by the author with new scripts, all confirmed unless noted:
+- IRLS reports convergence when its inner LM diverged at the start (both Huber and Tukey).
+- The "covariance angle" misses the right Jacobian of the rotation: at yaw 90, observed 0.0916, code 0.0995, corrected 0.0919 degrees.
+- Inverse power: 61 median iterations with a centered head, 12 off axis. The stopping rule does not certify accuracy: worst relative error 4.2e-3, 14 cases at the limit.
+- FR with a restart every 6 steps: 100% success from 150 degrees, against 32% without (60 cases).
+- Tukey started from Huber, clustered 30%: 9.5 degrees against 1.2. Tukey from the truth at 40%: 0.9.
+- DLT time 2.3 ms with our SVD, 0.09 ms with LAPACK.
+- A face 20% wider than the model: 5.8 degrees of error, 0.7 predicted. The score is blind to model errors.
+Conclusions withdrawn until redone: A7 threshold and recommendation, A7 "inverse power refuted", A5 final advice, A4 claim on FR, A6 time advantage as a general result.
+Not reproduced to the same extent: LM with translation off by up to 50%. Review 1 reports 90% for LM and 99% for PR at 150 degrees (100 cases);
+the author finds 98% for both (150 cases, other seed), and 100% at 15 and 90 degrees. To be settled with more cases.
+Not rechecked yet: the remaining points of both reviews.

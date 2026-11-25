@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linear start</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body><div class="app">
+<nav aria-label="Steps"><h2>Head pose</h2><ol id="na"></ol><h2>Time series</h2><ol id="nb"></ol></nav>
+<main><header><h1>Does normalizing the data improve the linear pose?</h1>
+<div class="tabs"><button id="te" aria-pressed="true">Explore</button><button id="tr" aria-pressed="false">Results</button></div></header>
+<p class="note">The DLT solves a linear system for the pose, in four versions of the same data. White dots are the observed landmarks; the colored face is the pose each version recovers.</p>
+<section id="explore"><div class="heads four" id="heads"></div>
+<p class="err" id="err" role="alert"></p>
+<h2 style="margin-top:24px">Singular values of A, log scale</h2>
+<p class="note">The last one belongs to the solution and is zero without noise. The condition number shown is the first over the eleventh.</p>
+<canvas class="chart" id="sv" role="img" aria-label="Singular values of the four matrices"></canvas>
+<table><thead><tr><th>Version</th><th>Condition number</th><th>Rotation error</th><th>Translation error</th></tr></thead><tbody id="tab"></tbody></table></section>
+<section id="results" hidden>
+<p class="note" id="meta"></p>
+<h2>Rotation error against noise</h2><p class="note">Median over 300 random poses, the same for every version. OpenCV SQPnP is a reference, not part of the comparison.</p>
+<img class="figure" id="fig" alt="Median rotation error against landmark noise for 6, 30 and 100 points">
+<h2 style="margin-top:24px">At 1 px of noise</h2><div class="scroll"><table><thead><tr><th>Points</th><th>Version</th><th>Condition number</th><th>Median error</th><th>Errors over 30°</th><th>Better than pixels</th></tr></thead><tbody id="r1"></tbody></table></div>
+<h2 style="margin-top:24px">Without noise, only rounding is left</h2><div class="scroll"><table><thead><tr><th>Points</th><th>Version</th><th>Median error, our Jacobi SVD</th><th>Median error, LAPACK</th></tr></thead><tbody id="r2"></tbody></table></div>
+<p class="note" id="nofig" hidden>No saved experiment yet. Run: python -m nmproj run A2</p>
+<div class="pv" id="report"></div></section></main>
+<aside><h2>Pose</h2><div id="pose"></div><h2>Landmarks</h2>
+<label class="f">Set<select id="subset"><option value="small">Small, 6 points</option><option value="medium" selected>Medium, 30 points</option><option value="large">Large, 100 points</option></select></label>
+<h2>Disturbances</h2><div id="dist"></div>
+<label class="f">Random seed<input class="seed" id="seed" type="number" min="0" value="0"></label></aside></div>
+<script type="module" src="a2.js"></script></body></html>

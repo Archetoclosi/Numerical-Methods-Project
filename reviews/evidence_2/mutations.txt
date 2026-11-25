@@ -1,0 +1,54 @@
+FR_diventa_GD exit 0 
+ ........................................................................ [ 73%]
+..........................                                               [100%]
+=============================== warnings summary ===============================
+../repo/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1
+  /private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+98 passed, 1 warning in 5.03s
+
+Jacobiano_segno_errato exit 1 
+ te.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_a1.py::test_jacobian_matches_central_differences[0.0] - Ass...
+FAILED tests/test_a1.py::test_jacobian_matches_central_differences[1e-09] - A...
+FAILED tests/test_a1.py::test_jacobian_matches_central_differences[0.0001] - ...
+FAILED tests/test_a1.py::test_jacobian_matches_central_differences[0.1] - Ass...
+FAILED tests/test_a1.py::test_jacobian_matches_central_differences[0.299] - A...
+FAILED tests/test_a1.py::test_jacobian_matches_central_differences[0.301] - A...
+FAILED tests/test_a1.py::test_jacobian_matches_central_differences[1.5] - Ass...
+FAILED tests/test_a1.py::test_jacobian_matches_central_differences[3.0] - Ass...
+8 failed, 23 deselected, 1 warning in 0.44s
+
+AUC_pareggi_errati exit 1 
+ 
+E       assert 1.25 == 0.5
+E        +  where 1.25 = <function auc at 0x108d76f20>([1, 1, 1, 1], [0, 1, 0, 1])
+E        +    where <function auc at 0x108d76f20> = rel.auc
+
+tests/test_a6_a7.py:33: AssertionError
+=============================== warnings summary ===============================
+../repo/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1
+  /private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_a6_a7.py::test_auc_by_hand - assert 1.25 == 0.5
+1 failed, 6 deselected, 1 warning in 0.33s
+
+Covarianza_piu_10_percento exit 0 
+ ........................................................................ [ 73%]
+..........................                                               [100%]
+=============================== warnings summary ===============================
+../repo/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1
+  /private/tmp/nm-audit.F1TuSs/repo/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+98 passed, 1 warning in 4.81s
+

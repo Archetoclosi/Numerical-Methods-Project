@@ -1,0 +1,490 @@
+{
+ "date": "2026-11-25",
+ "seed": 20261128,
+ "trials": 100,
+ "prediction": "With zero residual GN and LM have order about 2 and the others are linear; with noise GN becomes linear with a small ratio. Gradient descent needs a few hundred iterations with scaled variables and fails within 1000 without. CG takes a few tens, PR+ no more than FR. ADAM does not reach 1e-8 px. LM has a basin at least as large as GN beyond 45 degrees; nobody is reliable beyond 90. Stopping on the relative change of F is worst for gradient descent. GN and LM use at least 10 times fewer evaluations.",
+ "predicted_in_advance": true,
+ "figures": [
+  {
+   "title": "One run, as an example",
+   "note": "Zero noise, starting error 30 degrees. First 200 iterations.",
+   "file": "convergence_dark.png"
+  },
+  {
+   "title": "How far can each solver start?",
+   "note": "Share of runs that reach the minimizer within 0.001 degrees.",
+   "file": "basin_dark.png"
+  }
+ ],
+ "tables": [
+  {
+   "title": "Cost at a starting error of 15\u00b0, noise 1 px",
+   "note": "Medians over successful runs. Time is for our Python code. OpenCV ITERATIVE in C++: 0.12 ms; median difference from LM 7.1e-07 degrees.",
+   "columns": [
+    "Solver",
+    "Success",
+    "Stopped by the rule",
+    "Iterations",
+    "F evaluations",
+    "J evaluations",
+    "Time"
+   ],
+   "rows": [
+    [
+     "Gauss-Newton",
+     "100%",
+     "100%",
+     "5",
+     "6",
+     "6",
+     "0.51 ms"
+    ],
+    [
+     "Levenberg-Marquardt",
+     "100%",
+     "100%",
+     "5",
+     "6",
+     "6",
+     "0.55 ms"
+    ],
+    [
+     "Gradient descent",
+     "100%",
+     "98%",
+     "199",
+     "460",
+     "460",
+     "33.41 ms"
+    ],
+    [
+     "CG Fletcher-Reeves",
+     "99%",
+     "99%",
+     "45",
+     "121",
+     "121",
+     "8.66 ms"
+    ],
+    [
+     "CG Polak-Ribiere",
+     "100%",
+     "100%",
+     "37",
+     "107",
+     "107",
+     "7.39 ms"
+    ],
+    [
+     "ADAM",
+     "100%",
+     "99%",
+     "432",
+     "434",
+     "434",
+     "27.42 ms"
+    ]
+   ]
+  },
+  {
+   "title": "Order and ratio of convergence",
+   "note": "Ratio: geometric mean over the last steps before rounding. The order is shown only for GN and LM: for the linear methods the ratio is the meaningful number, and at zero residual the order is.",
+   "columns": [
+    "Problem",
+    "Solver",
+    "Observed order",
+    "Error ratio per step"
+   ],
+   "rows": [
+    [
+     "zero",
+     "Gauss-Newton",
+     "2.03",
+     "0.00577"
+    ],
+    [
+     "zero",
+     "Levenberg-Marquardt",
+     "1.14",
+     "0.00427"
+    ],
+    [
+     "zero",
+     "Gradient descent",
+     "\u2013",
+     "0.929"
+    ],
+    [
+     "zero",
+     "CG Fletcher-Reeves",
+     "\u2013",
+     "0.632"
+    ],
+    [
+     "zero",
+     "CG Polak-Ribiere",
+     "\u2013",
+     "0.546"
+    ],
+    [
+     "zero",
+     "ADAM",
+     "\u2013",
+     "0.861"
+    ],
+    [
+     "noise 1 px",
+     "Gauss-Newton",
+     "1.00",
+     "0.00887"
+    ],
+    [
+     "noise 1 px",
+     "Levenberg-Marquardt",
+     "1.00",
+     "0.00894"
+    ],
+    [
+     "noise 1 px",
+     "Gradient descent",
+     "\u2013",
+     "0.874"
+    ],
+    [
+     "noise 1 px",
+     "CG Fletcher-Reeves",
+     "\u2013",
+     "0.707"
+    ],
+    [
+     "noise 1 px",
+     "CG Polak-Ribiere",
+     "\u2013",
+     "0.625"
+    ],
+    [
+     "noise 1 px",
+     "ADAM",
+     "\u2013",
+     "0.878"
+    ],
+    [
+     "noise 4 px",
+     "Gauss-Newton",
+     "1.00",
+     "0.0186"
+    ],
+    [
+     "noise 4 px",
+     "Levenberg-Marquardt",
+     "1.00",
+     "0.0185"
+    ],
+    [
+     "noise 4 px",
+     "Gradient descent",
+     "\u2013",
+     "0.878"
+    ],
+    [
+     "noise 4 px",
+     "CG Fletcher-Reeves",
+     "\u2013",
+     "0.666"
+    ],
+    [
+     "noise 4 px",
+     "CG Polak-Ribiere",
+     "\u2013",
+     "0.608"
+    ],
+    [
+     "noise 4 px",
+     "ADAM",
+     "\u2013",
+     "0.909"
+    ],
+    [
+     "20% outliers",
+     "Gauss-Newton",
+     "1.00",
+     "0.0882"
+    ],
+    [
+     "20% outliers",
+     "Levenberg-Marquardt",
+     "1.00",
+     "0.0881"
+    ],
+    [
+     "20% outliers",
+     "Gradient descent",
+     "\u2013",
+     "0.876"
+    ],
+    [
+     "20% outliers",
+     "CG Fletcher-Reeves",
+     "\u2013",
+     "0.706"
+    ],
+    [
+     "20% outliers",
+     "CG Polak-Ribiere",
+     "\u2013",
+     "0.612"
+    ],
+    [
+     "20% outliers",
+     "ADAM",
+     "\u2013",
+     "0.862"
+    ]
+   ]
+  },
+  {
+   "title": "Order of LM at zero residual, by damping rule",
+   "note": "",
+   "columns": [
+    "Damping multiplied on success by",
+    "Observed order"
+   ],
+   "rows": [
+    [
+     "1/3 at most (default)",
+     "1.15"
+    ],
+    [
+     "0.1",
+     "1.61"
+    ],
+    [
+     "0.01",
+     "2.04"
+    ]
+   ]
+  },
+  {
+   "title": "Stopping criteria, all at tolerance 1e-6",
+   "note": "",
+   "columns": [
+    "Solver",
+    "Criterion",
+    "Fired",
+    "Iterations",
+    "Distance from the minimizer"
+   ],
+   "rows": [
+    [
+     "Gauss-Newton",
+     "gradient",
+     "100%",
+     "4",
+     "5.3e-08\u00b0"
+    ],
+    [
+     "Gauss-Newton",
+     "step",
+     "100%",
+     "6",
+     "1.4e-10\u00b0"
+    ],
+    [
+     "Gauss-Newton",
+     "relative F",
+     "100%",
+     "4",
+     "5.0e-07\u00b0"
+    ],
+    [
+     "Levenberg-Marquardt",
+     "gradient",
+     "100%",
+     "4",
+     "5.4e-08\u00b0"
+    ],
+    [
+     "Levenberg-Marquardt",
+     "step",
+     "100%",
+     "6",
+     "1.2e-10\u00b0"
+    ],
+    [
+     "Levenberg-Marquardt",
+     "relative F",
+     "100%",
+     "4",
+     "4.9e-07\u00b0"
+    ],
+    [
+     "Gradient descent",
+     "gradient",
+     "100%",
+     "191",
+     "6.3e-07\u00b0"
+    ],
+    [
+     "Gradient descent",
+     "step",
+     "100%",
+     "192",
+     "6.7e-07\u00b0"
+    ],
+    [
+     "Gradient descent",
+     "relative F",
+     "100%",
+     "80",
+     "4.1e-03\u00b0"
+    ],
+    [
+     "CG Fletcher-Reeves",
+     "gradient",
+     "99%",
+     "36",
+     "2.8e-07\u00b0"
+    ],
+    [
+     "CG Fletcher-Reeves",
+     "step",
+     "99%",
+     "38",
+     "1.4e-07\u00b0"
+    ],
+    [
+     "CG Fletcher-Reeves",
+     "relative F",
+     "99%",
+     "20",
+     "1.1e-03\u00b0"
+    ],
+    [
+     "CG Polak-Ribiere",
+     "gradient",
+     "100%",
+     "32",
+     "2.3e-07\u00b0"
+    ],
+    [
+     "CG Polak-Ribiere",
+     "step",
+     "100%",
+     "33",
+     "7.9e-08\u00b0"
+    ],
+    [
+     "CG Polak-Ribiere",
+     "relative F",
+     "100%",
+     "18",
+     "1.1e-03\u00b0"
+    ],
+    [
+     "ADAM",
+     "gradient",
+     "97%",
+     "347",
+     "3.6e-07\u00b0"
+    ],
+    [
+     "ADAM",
+     "step",
+     "97%",
+     "337",
+     "7.8e-07\u00b0"
+    ],
+    [
+     "ADAM",
+     "relative F",
+     "100%",
+     "156",
+     "9.9e-03\u00b0"
+    ]
+   ]
+  },
+  {
+   "title": "Scaled against raw variables, start 15\u00b0, noise 1 px",
+   "note": "",
+   "columns": [
+    "Solver",
+    "Variables",
+    "Success",
+    "Stopped by the rule",
+    "Iterations"
+   ],
+   "rows": [
+    [
+     "Gradient descent",
+     "scaled",
+     "100%",
+     "100%",
+     "238"
+    ],
+    [
+     "Gradient descent",
+     "raw",
+     "1%",
+     "0%",
+     "1000"
+    ],
+    [
+     "CG Fletcher-Reeves",
+     "scaled",
+     "100%",
+     "100%",
+     "47"
+    ],
+    [
+     "CG Fletcher-Reeves",
+     "raw",
+     "100%",
+     "99%",
+     "146"
+    ],
+    [
+     "CG Polak-Ribiere",
+     "scaled",
+     "100%",
+     "100%",
+     "40"
+    ],
+    [
+     "CG Polak-Ribiere",
+     "raw",
+     "100%",
+     "100%",
+     "182"
+    ],
+    [
+     "ADAM",
+     "scaled",
+     "100%",
+     "99%",
+     "430"
+    ],
+    [
+     "ADAM",
+     "raw",
+     "100%",
+     "91%",
+     "442"
+    ]
+   ]
+  }
+ ],
+ "valid": true,
+ "failed": [],
+ "claims": [
+  "At zero residual GN has order 2.03, as predicted; LM has only 1.15, because its damping shrinks by at most 3 per step: dividing it by 100 gives 2.04.",
+  "With noise GN becomes linear, with ratio 0.009 at 1 px, 0.019 at 4 px and 0.088 with outliers.",
+  "From 15 degrees, GN and LM need 12 evaluations, the best first-order method 214: the factor is 18.",
+  "Gradient descent takes 199 iterations, FR 45, PR 37, ADAM 432; ADAM stops by the rule in 99% of runs, against the prediction.",
+  "Without scaling the variables, gradient descent succeeds in 1% of runs and the CG methods need 3 to 5 times more iterations.",
+  "The basin prediction was wrong: from 150 degrees LM still succeeds in 99% and PR in 100%, while GN falls to 19% and FR to 36%.",
+  "There, 99% of GN failures are divergence, while every failed FR run hits the iteration limit.",
+  "Stopping on the relative change of F is the worst choice for the first-order methods: gradient descent stops 4e-03 degrees away, against 6e-07 with the gradient rule.",
+  "LM is the choice: as fast as GN when the start is good and reliable when it is not."
+ ],
+ "verdict": "At zero residual GN has order 2.03, as predicted; LM has only 1.15, because its damping shrinks by at most 3 per step: dividing it by 100 gives 2.04. With noise GN becomes linear, with ratio 0.009 at 1 px, 0.019 at 4 px and 0.088 with outliers. From 15 degrees, GN and LM need 12 evaluations, the best first-order method 214: the factor is 18. Gradient descent takes 199 iterations, FR 45, PR 37, ADAM 432; ADAM stops by the rule in 99% of runs, against the prediction. Without scaling the variables, gradient descent succeeds in 1% of runs and the CG methods need 3 to 5 times more iterations. The basin prediction was wrong: from 150 degrees LM still succeeds in 99% and PR in 100%, while GN falls to 19% and FR to 36%. There, 99% of GN failures are divergence, while every failed FR run hits the iteration limit. Stopping on the relative change of F is the worst choice for the first-order methods: gradient descent stops 4e-03 degrees away, against 6e-07 with the gradient rule. LM is the choice: as fast as GN when the start is good and reliable when it is not."
+}
