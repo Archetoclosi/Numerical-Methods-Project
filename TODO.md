@@ -1,14 +1,12 @@
 # TODO (cose da fare a mano)
 
-## Da rivedere al ritorno (A4-A7 fatti in autonomia)
-- [ ] A4: pagina Solvers, "Starting error" a 150: GN e CG-FR devono spesso fallire, LM e CG-PR no
-- [ ] A5: Outliers 20% sparsi, poi 40% concentrati: Huber regge nel primo caso, cede nel secondo
-- [ ] A6: velocità 20 e poi 600: confrontare le tre partenze
-- [ ] A7: "Only visible points" acceso e spento mentre cambia lo yaw; guardare la curva
-- [ ] Leggere previsione e verdetto di A4-A7 (scheda Results) e contestare ciò che non convince
-- [ ] Decidere se aggiornare la proposta: criterio di affidabilità (covarianza, non kappa) e Gershgorin (inutile qui)
-
-Solo compiti dell'utente. Il piano tecnico è in `PLAN.md`.
+## Da rivedere (dopo le correzioni delle revisioni)
+- [ ] A4: "Starting error" a 150: GN deve spesso fallire, gli altri per lo più no (CG-FR ora riparte ogni 6 passi)
+- [ ] A7, scheda Results: leggere la tabella per gruppi e il verdetto
+- [ ] Leggere le raccomandazioni: ora sono separate e dichiarate come opinioni
+- [ ] Decidere se far rivedere le correzioni ai due revisori
+- [ ] Decidere se aggiornare la proposta: criterio di affidabilità (covarianza con Huber, nessuna soglia fissa) e Gershgorin (inutile qui)
+- [ ] Decidere se e quando fare push (prove di ordine più solide)
 
 ## Decisioni
 - [x] Stile della UI approvato (`mockups/a4.html`)
@@ -33,4 +31,4 @@ Solo compiti dell'utente. Il piano tecnico è in `PLAN.md`.
 
 ## Più avanti
 - [ ] Slide: decidere se e come farle
-- [ ] Decidere quando fare commit e push
+- [x] Commit locali sul ramo `project-a`

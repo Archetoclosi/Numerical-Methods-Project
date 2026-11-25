@@ -42,10 +42,33 @@ def job(j):
     return out
 
 
+def extra_job(trial):
+    """Tukey from several starts, and the constants of the two losses."""
+    out = []
+    for mode, frac in (("clustered", 0.3), ("clustered", 0.4), ("scattered", 0.2)):
+        rng = np.random.default_rng([SEED + 1, trial])
+        theta = synthetic.sample_pose(rng, yaw=60)
+        p = synthetic.generate(MODEL, K, rng, theta, sigma=1.0, outlier_fraction=frac, outlier_mode=mode)
+        t0 = solvers.perturb(theta, rng, 10)
+        err = lambda r: rotation_error_deg(r.theta[:3], theta[:3])
+        out.append((mode, frac, "tukey start", "10 degrees away", err(robust.solve("tukey", p.X, p.u, K, t0))))
+        out.append((mode, frac, "tukey start", "Huber", err(robust.solve("tukey", p.X, p.u, K, robust.solve("huber", p.X, p.u, K, t0).theta))))
+        out.append((mode, frac, "tukey start", "the truth", err(robust.solve("tukey", p.X, p.u, K, theta))))
+        for loss in ("huber", "tukey"):
+            for f in (0.7, 1.0, 1.5, 2.0):
+                out.append((mode, frac, loss, f, err(robust.solve(loss, p.X, p.u, K, t0, factor=f))))
+        out.append((mode, frac, "ls", 1.0, err(robust.solve("ls", p.X, p.u, K, t0))))
+    return out
+
+
 def run(out=Path("results/A5")):
     out.mkdir(parents=True, exist_ok=True)
     with Pool() as pool:
         rows = _flat(pool.map(job, [(m, f, t) for m in MODES for f in FRACTIONS for t in range(TRIALS)], chunksize=10))
+    with Pool() as pool:
+        extra = _flat(pool.map(extra_job, range(TRIALS), chunksize=5))
+    ex = lambda m, f, kind, val: float(np.median([r[4] for r in extra if r[:4] == (m, f, kind, val)]))
+    _csv(out / "extra.csv", ["mode", "fraction", "kind", "value", "rot_deg"], extra)
     _csv(out / "trials.csv", ["mode", "fraction", "trial", "start", "loss", "rot_deg", "passes", "iterations", "converged", "outlier_weight"], rows)
     sel = lambda m, f, s, l: np.array([r[5:] for r in rows if r[0] == m and r[1] == f and r[3] == s and r[4] == l], float)
     med = lambda m, f, s, l: float(np.median(sel(m, f, s, l)[:, 0]))
@@ -86,9 +109,18 @@ def run(out=Path("results/A5")):
     N = "near"
     eff = med("scattered", 0.0, N, "huber") / med("scattered", 0.0, N, "ls")
     cost = its("scattered", 0.2, N, "huber") / its("scattered", 0.2, N, "ls")
-    d = dict(med=med, bad=bad, eff=eff, cost=cost, its=its)
+    cases = (("scattered", 0.2), ("clustered", 0.3), ("clustered", 0.4))
+    t2 = report.table("Tukey from different starts, median error", ["Case", "Start 10° away", "Start from Huber", "Start from the truth"],
+                      [[f"{m} {f:.0%}", *(f"{ex(m, f, 'tukey start', v):.2f}°" for v in ("10 degrees away", "Huber", "the truth"))] for m, f in cases])
+    t3 = report.table("Constants of the losses, median error", ["Case", "Loss", "x 0.7", "x 1", "x 1.5", "x 2"],
+                      [[f"{m} {f:.0%}", names[l], *(f"{ex(m, f, l, v):.2f}°" for v in (0.7, 1.0, 1.5, 2.0))] for m, f in cases for l in ("huber", "tukey")],
+                      "The usual constants (1.345, 4.685) are meant for one-dimensional residuals; here they multiply 2D norms.")
+    for r in t2["rows"] + t3["rows"]:
+        print("  ".join(r))
+    d = dict(ex=ex, med=med, bad=bad, eff=eff, cost=cost, its=its)
     print({k: v for k, v in d.items() if isinstance(v, float)})
-    report.save(out, SEED, TRIALS, PREDICTION, claims(d), tables=[tab],
+    report.save(out, SEED, TRIALS, PREDICTION, claims(d), tables=[tab, t2, t3],
+                recommendation="Tukey from a good start, such as the previous frame, when outliers are expected; Huber when the start is uncertain. Neither for large clustered occlusions.",
                 figures=[report.figure(out, "outliers", "Error against the share of outliers", "Start 10 degrees from the truth.", draw)])
 
 
@@ -105,6 +137,15 @@ def claims(d):
         ("Tukey is better at high fractions but depends on the start: clustered 30%, {a:.1f} degrees near the truth and {b:.1f} from the DLT.",
          {"a": med(C, .3, N, "tukey"), "b": med(C, .3, "dlt", "tukey")}, med(C, .3, "dlt", "tukey") > 3 * med(C, .3, N, "tukey")),
         ("Huber costs {a:.1f} times the LM iterations of least squares (20% scattered).", {"a": d["cost"]}, 2 < d["cost"] < 8),
-        ("No IRLS method handles 40% clustered outliers: OpenCV RANSAC stays at {a:.1f} degrees there, against {b:.1f} for Tukey.",
-         {"a": med(C, .4, "none", "ransac"), "b": med(C, .4, N, "tukey")}, med(C, .4, "none", "ransac") < 2 < med(C, .4, N, "tukey")),
-        ("Huber for moderate occlusions; Tukey refined from Huber is worth trying, not tested here.", {}, True)]
+        ("From 5% scattered outliers Tukey is at or below Huber in the median (20%: {a:.2f} against {b:.2f} degrees; 40%: {c:.2f} against {e:.2f}).",
+         {"a": med(S, .2, N, "tukey"), "b": med(S, .2, N, "huber"), "c": med(S, .4, N, "tukey"), "e": med(S, .4, N, "huber")},
+         all(med(S, f, N, "tukey") <= med(S, f, N, "huber") for f in (.05, .1, .2, .3, .4, .5))),
+        ("Starting Tukey from Huber makes the clustered 30% case worse ({a:.1f} against {b:.1f} degrees), and from the truth Tukey solves even 40% ({c:.1f}): the limit there is the start, not the loss.",
+         {"a": d["ex"](C, .3, "tukey start", "Huber"), "b": d["ex"](C, .3, "tukey start", "10 degrees away"), "c": d["ex"](C, .4, "tukey start", "the truth")},
+         d["ex"](C, .3, "tukey start", "Huber") > 2 * d["ex"](C, .3, "tukey start", "10 degrees away") and d["ex"](C, .4, "tukey start", "the truth") < 2),
+        ("At 20% scattered outliers every constant tried beats least squares ({a:.1f} degrees); the worst robust median is {b:.2f}. At 30% clustered the result depends on the constant: Tukey goes from {c:.1f} to {e:.1f} degrees.",
+         {"a": d["ex"](S, .2, "ls", 1.0), "b": max(d["ex"](S, .2, l, f) for l in ("huber", "tukey") for f in (.7, 1., 1.5, 2.)),
+          "c": min(d["ex"](C, .3, "tukey", f) for f in (.7, 1., 1.5, 2.)), "e": max(d["ex"](C, .3, "tukey", f) for f in (.7, 1., 1.5, 2.))},
+         max(d["ex"](S, .2, l, f) for l in ("huber", "tukey") for f in (.7, 1., 1.5, 2.)) < 0.5 * d["ex"](S, .2, "ls", 1.0)),
+        ("None of our IRLS fits handles 40% clustered outliers from a start 10 degrees away: OpenCV RANSAC stays at {a:.1f} degrees, against {b:.1f} for Tukey.",
+         {"a": med(C, .4, "none", "ransac"), "b": med(C, .4, N, "tukey")}, med(C, .4, "none", "ransac") < 2 < med(C, .4, N, "tukey"))]

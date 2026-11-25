@@ -347,3 +347,21 @@ faces 0, 5 and 10% wider than the model; bootstrap intervals over trials.
 5. Its speed advantage over our SVD, averaged over the same matrices with the cost of forming S, is under 5.
 
 **Tests.** The 45 mutations of review 1 and the 4 of review 2 become a script. Target: every non-equivalent one caught.
+
+## 2026-11-25 - Corrections done (A2 to A7), results against the committed predictions
+
+**Tests.** 161 tests. Of 51 injected errors (both reviews plus a few of ours, `tools/mutations.py`) 50 are caught; the last one changes nothing.
+Before: 9 of 45 according to review 1. Caveat: the tests were written knowing the list, so this does not measure unknown errors.
+
+**A2.** Wording: sigma_1/sigma_11, rotation apart from translation. **A3.** Advantage of QR from 2e6 (ratio 1e-6) to 1.2 (ratio 10); LAPACK timings added.
+**A4.** (a) Confirmed: FR and PR both take 31 iterations with restart. (b) Confirmed: with translation off by 50%, LM 93.7% and PR 98.7% from 150 degrees.
+Review 1 was right in direction; the earlier 98% of the author was a smaller sample. (c) Confirmed: 152 evaluations against 12 (factor 13; it was 18).
+Scope of the Wolfe defect: 0 fallback steps in the checked runs.
+**A5.** Confirmed: every constant beats LS at 20% scattered; clustered 30% spans 0.8 to 15.5 degrees for Tukey. Advice rewritten.
+**A6.** Refuted, in the good direction: on hard frames the fixed start fails in 0% (30 points) and 0.05% (6 points), well below the predicted bounds.
+The bound was not tested with outliers.
+**A7.** 1 confirmed (0.947 and 0.938). 2 confirmed (99% and 53%). 3 refuted: the AUC stays at 0.90 and above, it is the threshold that fails
+(0% and 42% of 25 and 31 bad poses). 4 refuted narrowly: 23 iterations per start. 5 confirmed: 1.2 times faster, and LAPACK beats both by far.
+The old A7 conclusions (2.5 degree threshold, 0.965, "6 times faster") are withdrawn.
+
+**Open.** Landmark rigidity, wrong intrinsics, real data (A8). Predictions of A1 to A6 cannot be proven to precede their results; A7's are in the commit before its code.

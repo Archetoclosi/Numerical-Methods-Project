@@ -90,6 +90,26 @@ def run(out=Path("results/A3")):
                 t.append(perf_counter() - t0)
             times.append((m_rows, name, 1e6 * np.median(t)))
 
+    ratios = []
+    for ratio in (1e-6, 1e-4, 1e-2, 1.0, 10.0):
+        rng, acc = np.random.default_rng(SEED + 2), {m: [] for m in STYLE}
+        for _ in range(TRIALS):
+            e = errors(*lsq.random_problem(rng, 60, 1e6, ratio))
+            for m in STYLE:
+                acc[m].append(e[m])
+        ratios.append((ratio, *(float(np.median(acc[m])) for m in STYLE)))
+    rng = np.random.default_rng(SEED)
+    J, r = lsq.random_problem(rng, 60, 100, 0.1)
+    lapack = {}
+    for name, f in (("cholesky", lambda: np.linalg.solve(J.T @ J, -J.T @ r)), ("qr", lambda: (lambda q: np.linalg.solve(q[1], -q[0].T @ r))(np.linalg.qr(J))),
+                    ("svd", lambda: (lambda q: q[2].T @ (-(q[0].T @ r) / q[1]))(np.linalg.svd(J, full_matrices=False)))):
+        t = []
+        for _ in range(300):
+            t0 = perf_counter()
+            f()
+            t.append(perf_counter() - t0)
+        lapack[name] = 1e6 * float(np.median(t))
+
     with open(out / "trials.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["family", "level", "trial", "kappa", "kappa_scaled", *STYLE])
@@ -113,6 +133,7 @@ def run(out=Path("results/A3")):
         w = csv.writer(fh)
         w.writerow(["rows", "method", "microseconds"])
         w.writerows((a, b, f"{c:.1f}") for a, b, c in times)
+    adv = [a / b for _, a, b, _ in ratios]
 
     titles = {"matrix_consistent": "Random matrices, zero residual", "matrix_residual": "Random matrices, large residual",
               "collinear": "Face squeezed to a line", "telephoto": "Flat face moving away"}
@@ -150,12 +171,14 @@ def run(out=Path("results/A3")):
         ("Confirmed with zero residual: the error slopes against kappa are {a:.2f} for Cholesky, {b:.2f} for QR and {c:.2f} for SVD.",
          {"a": S[mc, C], "b": S[mc, Q], "c": S[mc, V]},
          abs(S[mc, C] - 2) < 0.15 and abs(S[mc, Q] - 1) < 0.15 and abs(S[mc, V] - 1) < 0.15),
-        ("With a large residual QR and SVD also rise to {b:.2f} and {c:.2f}, but they stay {k:.0f} times more accurate than Cholesky at kappa 1e6.",
+        ("With a large residual QR and SVD also rise to {b:.2f} and {c:.2f}, but they stay {k:.0f} times more accurate than Cholesky at kappa 1e6 when the residual equals ||J d||.",
          {"b": S[mr, Q], "c": S[mr, V], "k": E(mr, 1e6, C) / E(mr, 1e6, Q)},
          S[mr, Q] > 1.75 and S[mr, V] > 1.75 and E(mr, 1e6, C) > 10 * E(mr, 1e6, Q)),
+        ("That factor is set by the residual: at kappa 1e6 it goes from {a:.0e} (ratio 1e-6) to {b:.1f} (ratio 10).",
+         {"a": adv[0], "b": adv[-1]}, adv[0] > 1e4 and adv[-1] < 10),
         ("Cholesky breaks down later than predicted: never at kappa 1e8, where its error is already {e:.0%}, and in {b:.0%} of cases at 1e9.",
          {"e": E(mc, 1e8, C), "b": bd(1e9)}, bd(1e8) == 0 and bd(1e9) > 0.2 and E(mc, 1e8, C) > 0.05),
-        ("Units alone are harmless: for a flat face moving away kappa reaches {k:.0e}, but the scaled one stays {s:.1f} and Cholesky keeps an error of {e:.0e}.",
+        ("Different units are harmless in this family: for a flat face moving away kappa reaches {k:.0e}, but the scaled one stays {s:.1f} and Cholesky keeps an error of {e:.0e}.",
          {"k": np.median(tel[2][:, 2]), "s": np.median(tel[2][:, 3]), "e": tel[0]},
          np.median(tel[2][:, 2]) > 1e7 and np.median(tel[2][:, 3]) < 10 and tel[0] < 1e-14),
         ("Explicit scaling leaves Cholesky and QR unchanged, and improves Jacobi SVD by a factor of {r:.1f}.",
@@ -163,7 +186,8 @@ def run(out=Path("results/A3")):
          all(0.5 < sr[m][0] / sr[m][1] < 2 for m in (C, Q)) and sr[V][0] / sr[V][1] > 1.5),
         ("Squeezing the face to a line is a real degeneracy: there the scaled kappa grows and Cholesky loses twice the digits.", {},
          E("collinear", 1e-6, C) > 1e4 * E("collinear", 1e-6, Q)),
-        ("At realistic poses the scaled kappa is about {k:.0f} and every method is within {e:.0e}, so Cholesky is the choice: at 60 rows it takes "
-         "{a:.0f} microseconds against {b:.0f} for QR and {c:.0f} for SVD, in our Python code. QR is worth its price near degeneracy.",
-         {"k": pose_k, "e": pose_e, "a": tm[60, C], "b": tm[60, Q], "c": tm[60, V]},
-         pose_k < 20 and pose_e < 1e-13 and tm[60, C] < tm[60, Q] < tm[60, V])])
+        ("At realistic poses the scaled kappa is about {k:.0f} and every median error is within {e:.0e}, and at 60 rows Cholesky takes "
+         "{a:.0f} microseconds against {b:.0f} for QR and {c:.0f} for SVD, in our Python code; with NumPy's LAPACK calls the three take {l0:.0f}, {l1:.0f} and {l2:.0f}.",
+         {"k": pose_k, "e": pose_e, "a": tm[60, C], "b": tm[60, Q], "c": tm[60, V], "l0": lapack["cholesky"], "l1": lapack["qr"], "l2": lapack["svd"]},
+         pose_k < 20 and pose_e < 1e-13 and tm[60, C] < tm[60, Q] < tm[60, V])],
+        recommendation="Cholesky at realistic poses, QR near degeneracy.")

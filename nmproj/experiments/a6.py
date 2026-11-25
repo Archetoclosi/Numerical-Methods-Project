@@ -65,6 +65,28 @@ def job(j):
     return out
 
 
+def hard_job(j):
+    """Independent frames far from the fixed start: wide yaw, any distance, off axis."""
+    subset, trial = j
+    rng = np.random.default_rng([SEED + 1, trial])
+    z = rng.uniform(40, 100)
+    th = np.r_[synthetic.euler_to_rotvec(rng.uniform(-85, 85), rng.uniform(-40, 40), rng.uniform(-30, 30)), z * rng.uniform(-.2, .2), z * rng.uniform(-.15, .15), z]
+    p = synthetic.generate(MODEL, K, rng, th, subset, sigma=1.0)
+    ref = solvers.solve("lm", p.X, p.u, K, th)
+    r = solvers.solve("lm", p.X, p.u, K, FIXED)
+    return subset, int(rotation_error_deg(r.theta[:3], ref.theta[:3]) > FAIL_DEG), r.iterations
+
+
+def dlt_lapack(p):
+    """Our DLT with the SVD of LAPACK, for timing only."""
+    ours = dlt.linalg.svd
+    dlt.linalg.svd = lambda A: np.linalg.svd(A, full_matrices=False)
+    try:
+        return dlt.solve(p.X, p.u, K, "calibrated_hartley").theta
+    finally:
+        dlt.linalg.svd = ours
+
+
 def run(out=Path("results/A6")):
     out.mkdir(parents=True, exist_ok=True)
     jobs = [(s, v, g, t) for s in ("medium", "small") for v in SPEEDS for g in (False, True) for t in range(TRIALS)]
@@ -77,6 +99,21 @@ def run(out=Path("results/A6")):
         for r in job(("medium", 60, False, 1000 + trial)):
             timing[r[4]].append(r[-1])
             part[r[4]].append(r[-2])
+    with Pool() as pool:
+        hard = pool.map(hard_job, [(sub, t) for sub in ("medium", "small") for t in range(2000)], chunksize=50)
+    hf = lambda sub: float(np.mean([r[1] for r in hard if r[0] == sub]))
+    hi = lambda sub: float(np.mean([r[2] for r in hard if r[0] == sub]))
+    lap = []
+    for trial in range(3):
+        rng = np.random.default_rng([SEED, 1000 + trial])
+        for th in motion.trajectory(rng, 60, FRAMES)[1]:
+            p = synthetic.generate(MODEL, K, rng, th, "medium", sigma=1.0)
+            a = perf_counter()
+            t0 = dlt_lapack(p)
+            b = perf_counter()
+            solvers.solve("lm", p.X, p.u, K, t0)
+            lap.append((1e3 * (b - a), 1e3 * (perf_counter() - a)))
+    lap = np.median(lap, axis=0)
     _csv(out / "frames.csv", ["subset", "speed", "gaps", "trial", "start", "after_gap", "frame", "iterations", "evaluations", "failed", "start_ms", "total_ms"], rows)
     A = {}
     for r in rows:
@@ -101,29 +138,32 @@ def run(out=Path("results/A6")):
     t1 = [[len(MODEL.landmark_sets[sub]), v, N[s], f"{it(sub, v, s):.2f}", f"{fail(sub, v, s):.2%}", f"{it(sub, v, s, 1, 1):.2f}", f"{fail(sub, v, s, 1, 1):.2%}"]
           for sub in ("medium", "small") for v in SPEEDS for s in STYLE]
     t2 = [[N[s], f"{np.median(part[s]):.2f} ms", f"{np.median(timing[s]):.2f} ms"] for s in STYLE]
-    for r in t1 + t2:
+    t2.append(["DLT with LAPACK SVD (reference)", f"{lap[0]:.2f} ms", f"{lap[1]:.2f} ms"])
+    t3 = [[len(MODEL.landmark_sets[sub]), f"{hf(sub):.2%}", f"{hi(sub):.1f}"] for sub in ("medium", "small")]
+    for r in t1 + t2 + t3:
         print("  ".join(map(str, r)))
     tabs = [report.table("Iterations and failures", ["Points", "Peak speed, deg/s", "Start", "Iterations", "Failures", "Iterations after a 0.5 s gap", "Failures after it"], t1,
                          f"{TRIALS} motions of {FRAMES} frames per case, noise 1 px. Failure: more than {FAIL_DEG:g} degrees from the minimizer."),
             report.table("Time per frame, 30 points", ["Start", "Computing the start", "Total with LM"], t2, "Median, one process, our Python code.")]
+    tabs.append(report.table("Fixed start on hard independent frames", ["Points", "Failures", "Iterations"], t3, "2000 frames: yaw up to 85 degrees, 40 to 100 cm, off axis, noise 1 px."))
     tm = {s: float(np.median(timing[s])) for s in STYLE}
-    report.save(out, SEED, TRIALS, PREDICTION, claims(it, fail, tm), tables=tabs,
+    report.save(out, SEED, TRIALS, PREDICTION, claims(it, fail, tm, hf, lap), tables=tabs,
+                recommendation="Previous pose, with the fixed frontal pose when there is none. The measured DLT start falls back to the frontal pose only when it is unusable.",
                 figures=[report.figure(out, "iterations", "Iterations against head speed", "", draw)])
 
 
-def claims(it, fail, tm):
+def claims(it, fail, tm, hf, lap):
     m, s = "medium", "small"
     return [
         ("With 30 points the warm start needs fewer iterations than the DLT only for slow motion ({a:.2f} against {b:.2f} at 20 deg/s), and more at high speed ({c:.2f} against {e:.2f} at 600 deg/s), where equality was predicted.",
          {"a": it(m, 20, "warm"), "b": it(m, 20, "dlt"), "c": it(m, 600, "warm"), "e": it(m, 600, "dlt")},
          it(m, 20, "warm") < it(m, 20, "dlt") and it(m, 600, "warm") > it(m, 600, "dlt") + 0.5),
-        ("It wins anyway on time: {a:.2f} ms per frame against {b:.2f}, because our DLT costs more than LM.",
-         {"a": tm["warm"], "b": tm["dlt"]}, tm["warm"] < 0.5 * tm["dlt"]),
-        ("The fixed frontal start never fails here and takes about {a:.1f} iterations at any speed.",
-         {"a": it(m, 200, "fixed")}, all(fail(x, v, "fixed") == 0 for x in (m, s) for v in SPEEDS)),
+        ("Most of its time advantage comes from our slow SVD: {a:.2f} ms per frame against {b:.2f} with our DLT, but {c:.2f} if the DLT uses LAPACK.",
+         {"a": tm["warm"], "b": tm["dlt"], "c": float(lap[1])}, tm["warm"] < 0.5 * tm["dlt"] and lap[1] < 2 * tm["warm"]),
+        ("The fixed frontal start had no failures on these smooth motions near 60 cm (about {a:.1f} iterations). On hard frames it fails in {b:.2%} (30 points) and {c:.2%} (6 points).",
+         {"a": it(m, 200, "fixed"), "b": hf(m), "c": hf(s)}, all(fail(x, v, "fixed") == 0 for x in (m, s) for v in SPEEDS) and hf(m) < 0.05),
         ("With 6 points the DLT start fails in {a:.1%} of frames, less than predicted: LM recovers from most of its bad starts, at the price of {b:.0f} iterations.",
          {"a": fail(s, 60, "dlt"), "b": it(s, 60, "dlt")}, 0 < fail(s, 60, "dlt") < 0.05 and it(s, 60, "dlt") > 1.5 * it(s, 60, "warm")),
-        ("After a 0.5 s gap the warm start takes more iterations ({a:.1f} against {b:.1f} at 200 deg/s) and never fails.",
+        ("After a 0.5 s gap the warm start takes more iterations ({a:.1f} against {b:.1f} at 200 deg/s), without failures in the 60 gaps of each case.",
          {"a": it(m, 200, "warm", 1, 1), "b": it(m, 200, "warm")},
-         it(m, 200, "warm", 1, 1) > it(m, 200, "warm") and all(fail(x, v, "warm", 1, 1) == 0 for x in (m, s) for v in SPEEDS)),
-        ("Warm start, with the fixed frontal pose as a fallback when there is no previous frame.", {}, tm["fixed"] < tm["dlt"])]
+         it(m, 200, "warm", 1, 1) > it(m, 200, "warm") and all(fail(x, v, "warm", 1, 1) == 0 for x in (m, s) for v in SPEEDS))]

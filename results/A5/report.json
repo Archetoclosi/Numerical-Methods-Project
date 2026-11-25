@@ -587,8 +587,101 @@
      "\u2013"
     ]
    ]
+  },
+  {
+   "title": "Tukey from different starts, median error",
+   "note": "",
+   "columns": [
+    "Case",
+    "Start 10\u00b0 away",
+    "Start from Huber",
+    "Start from the truth"
+   ],
+   "rows": [
+    [
+     "scattered 20%",
+     "0.72\u00b0",
+     "0.72\u00b0",
+     "0.72\u00b0"
+    ],
+    [
+     "clustered 30%",
+     "1.44\u00b0",
+     "7.29\u00b0",
+     "0.70\u00b0"
+    ],
+    [
+     "clustered 40%",
+     "16.88\u00b0",
+     "21.38\u00b0",
+     "0.80\u00b0"
+    ]
+   ]
+  },
+  {
+   "title": "Constants of the losses, median error",
+   "note": "The usual constants (1.345, 4.685) are meant for one-dimensional residuals; here they multiply 2D norms.",
+   "columns": [
+    "Case",
+    "Loss",
+    "x 0.7",
+    "x 1",
+    "x 1.5",
+    "x 2"
+   ],
+   "rows": [
+    [
+     "scattered 20%",
+     "Huber",
+     "0.88\u00b0",
+     "0.92\u00b0",
+     "1.08\u00b0",
+     "1.28\u00b0"
+    ],
+    [
+     "scattered 20%",
+     "Tukey",
+     "0.72\u00b0",
+     "0.72\u00b0",
+     "0.70\u00b0",
+     "0.70\u00b0"
+    ],
+    [
+     "clustered 30%",
+     "Huber",
+     "6.94\u00b0",
+     "14.60\u00b0",
+     "16.21\u00b0",
+     "16.04\u00b0"
+    ],
+    [
+     "clustered 30%",
+     "Tukey",
+     "0.81\u00b0",
+     "1.44\u00b0",
+     "15.31\u00b0",
+     "15.53\u00b0"
+    ],
+    [
+     "clustered 40%",
+     "Huber",
+     "21.11\u00b0",
+     "20.38\u00b0",
+     "17.70\u00b0",
+     "17.02\u00b0"
+    ],
+    [
+     "clustered 40%",
+     "Tukey",
+     "8.63\u00b0",
+     "16.88\u00b0",
+     "16.76\u00b0",
+     "16.81\u00b0"
+    ]
+   ]
   }
  ],
+ "recommendation": "Tukey from a good start, such as the previous frame, when outliers are expected; Huber when the start is uncertain. Neither for large clustered occlusions.",
  "valid": true,
  "failed": [],
  "claims": [
@@ -597,8 +690,10 @@
   "Clustered outliers are harder: at 30% Huber has 75% of errors over 5 degrees, against 0% with scattered ones.",
   "Tukey is better at high fractions but depends on the start: clustered 30%, 1.4 degrees near the truth and 10.6 from the DLT.",
   "Huber costs 3.1 times the LM iterations of least squares (20% scattered).",
-  "No IRLS method handles 40% clustered outliers: OpenCV RANSAC stays at 1.0 degrees there, against 17.4 for Tukey.",
-  "Huber for moderate occlusions; Tukey refined from Huber is worth trying, not tested here."
+  "From 5% scattered outliers Tukey is at or below Huber in the median (20%: 0.66 against 0.89 degrees; 40%: 0.85 against 1.96).",
+  "Starting Tukey from Huber makes the clustered 30% case worse (7.3 against 1.4 degrees), and from the truth Tukey solves even 40% (0.8): the limit there is the start, not the loss.",
+  "At 20% scattered outliers every constant tried beats least squares (10.6 degrees); the worst robust median is 1.28. At 30% clustered the result depends on the constant: Tukey goes from 0.8 to 15.5 degrees.",
+  "None of our IRLS fits handles 40% clustered outliers from a start 10 degrees away: OpenCV RANSAC stays at 1.0 degrees, against 17.4 for Tukey."
  ],
- "verdict": "Without outliers Huber loses 1.4% against least squares, as predicted. Least squares is already at 4.9 degrees with 5% scattered outliers; Huber stays at 1.1 with 30% and 2.0 with 40%, then fails at 50% (61% of errors over 5 degrees). Clustered outliers are harder: at 30% Huber has 75% of errors over 5 degrees, against 0% with scattered ones. Tukey is better at high fractions but depends on the start: clustered 30%, 1.4 degrees near the truth and 10.6 from the DLT. Huber costs 3.1 times the LM iterations of least squares (20% scattered). No IRLS method handles 40% clustered outliers: OpenCV RANSAC stays at 1.0 degrees there, against 17.4 for Tukey. Huber for moderate occlusions; Tukey refined from Huber is worth trying, not tested here."
+ "verdict": "Without outliers Huber loses 1.4% against least squares, as predicted. Least squares is already at 4.9 degrees with 5% scattered outliers; Huber stays at 1.1 with 30% and 2.0 with 40%, then fails at 50% (61% of errors over 5 degrees). Clustered outliers are harder: at 30% Huber has 75% of errors over 5 degrees, against 0% with scattered ones. Tukey is better at high fractions but depends on the start: clustered 30%, 1.4 degrees near the truth and 10.6 from the DLT. Huber costs 3.1 times the LM iterations of least squares (20% scattered). From 5% scattered outliers Tukey is at or below Huber in the median (20%: 0.66 against 0.89 degrees; 40%: 0.85 against 1.96). Starting Tukey from Huber makes the clustered 30% case worse (7.3 against 1.4 degrees), and from the truth Tukey solves even 40% (0.8): the limit there is the start, not the loss. At 20% scattered outliers every constant tried beats least squares (10.6 degrees); the worst robust median is 1.28. At 30% clustered the result depends on the constant: Tukey goes from 0.8 to 15.5 degrees. None of our IRLS fits handles 40% clustered outliers from a start 10 degrees away: OpenCV RANSAC stays at 1.0 degrees, against 17.4 for Tukey."
 }

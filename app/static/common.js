@@ -46,7 +46,7 @@ export async function report(step) {
   $('meta').textContent = `Saved experiment, run on ${d.date}. Trials per case: ${d.trials}. Random seed: ${d.seed}.`;
   $('report').innerHTML = '<div><h2></h2><p></p></div><div><h2>Verdict</h2><p></p></div>';
   const [p, v] = $('report').querySelectorAll('p');
-  $('report').querySelector('h2').textContent = d.predicted_in_advance ? 'Prediction, written before the experiment' : 'Expectation';
+  $('report').querySelector('h2').textContent = d.predicted_in_advance ? 'Prediction, from the diary' : 'Expectation';
   p.textContent = d.prediction;
   if (d.valid) {
     const ul = document.createElement('ul');

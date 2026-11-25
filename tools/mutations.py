@@ -56,7 +56,7 @@ MUTATIONS = [
     ('perturb without translation', 'methods/solvers.py', 't = theta[3:] + translation', 't = theta[3:] + 0*translation'),
     ('a6 exp: failed always False', 'experiments/a6.py', 'rotation_error_deg(r.theta[:3], refs[k][:3]) > FAIL_DEG', 'False'),
     ('a7 exp: sign of eye', 'experiments/a7.py', 'SIGN = {"sigma_min": -1, "eye": -1}', 'SIGN = {"sigma_min": -1}'),
-    ('a4 exp: criteria', 'experiments/a4.py', 'hit = series <= CRITERIA[crit]', 'hit = series <= 1e6*CRITERIA[crit]'),
+    ('a4 exp: criteria', 'experiments/a4.py', 'hit = np.asarray(series) <= tol', 'hit = np.asarray(series) <= 1e6 * tol'),
     ('cov without right Jacobian', 'methods/reliability.py', 'np.trace(Jr @ cov[:3, :3] @ Jr.T)', 'np.trace(cov[:3, :3])'),
     ('AUC max rank for ties', 'methods/reliability.py', 'np.cumsum(cnt) - (cnt - 1) / 2', 'np.cumsum(cnt)'),
     ('Jacobian sign', 'problems/camera.py', 'return -np.concatenate', 'return np.concatenate'),

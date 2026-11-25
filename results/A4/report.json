@@ -37,7 +37,7 @@
      "5",
      "6",
      "6",
-     "0.51 ms"
+     "0.50 ms"
     ],
     [
      "Levenberg-Marquardt",
@@ -46,7 +46,7 @@
      "5",
      "6",
      "6",
-     "0.55 ms"
+     "0.51 ms"
     ],
     [
      "Gradient descent",
@@ -54,26 +54,26 @@
      "98%",
      "199",
      "460",
-     "460",
-     "33.41 ms"
+     "457",
+     "28.27 ms"
     ],
     [
      "CG Fletcher-Reeves",
-     "99%",
-     "99%",
-     "45",
-     "121",
-     "121",
-     "8.66 ms"
+     "100%",
+     "100%",
+     "31",
+     "86",
+     "68",
+     "3.99 ms"
     ],
     [
      "CG Polak-Ribiere",
      "100%",
      "100%",
-     "37",
-     "107",
-     "107",
-     "7.39 ms"
+     "31",
+     "86",
+     "66",
+     "4.60 ms"
     ],
     [
      "ADAM",
@@ -82,7 +82,7 @@
      "432",
      "434",
      "434",
-     "27.42 ms"
+     "24.15 ms"
     ]
    ]
   },
@@ -118,13 +118,13 @@
      "zero",
      "CG Fletcher-Reeves",
      "\u2013",
-     "0.632"
+     "0.307"
     ],
     [
      "zero",
      "CG Polak-Ribiere",
      "\u2013",
-     "0.546"
+     "0.351"
     ],
     [
      "zero",
@@ -154,13 +154,13 @@
      "noise 1 px",
      "CG Fletcher-Reeves",
      "\u2013",
-     "0.707"
+     "0.635"
     ],
     [
      "noise 1 px",
      "CG Polak-Ribiere",
      "\u2013",
-     "0.625"
+     "0.66"
     ],
     [
      "noise 1 px",
@@ -190,13 +190,13 @@
      "noise 4 px",
      "CG Fletcher-Reeves",
      "\u2013",
-     "0.666"
+     "0.647"
     ],
     [
      "noise 4 px",
      "CG Polak-Ribiere",
      "\u2013",
-     "0.608"
+     "0.678"
     ],
     [
      "noise 4 px",
@@ -226,13 +226,13 @@
      "20% outliers",
      "CG Fletcher-Reeves",
      "\u2013",
-     "0.706"
+     "0.654"
     ],
     [
      "20% outliers",
      "CG Polak-Ribiere",
      "\u2013",
-     "0.612"
+     "0.661"
     ],
     [
      "20% outliers",
@@ -341,44 +341,44 @@
     [
      "CG Fletcher-Reeves",
      "gradient",
-     "99%",
-     "36",
-     "2.8e-07\u00b0"
+     "100%",
+     "25",
+     "8.4e-08\u00b0"
     ],
     [
      "CG Fletcher-Reeves",
      "step",
-     "99%",
-     "38",
-     "1.4e-07\u00b0"
+     "100%",
+     "26",
+     "3.8e-08\u00b0"
     ],
     [
      "CG Fletcher-Reeves",
      "relative F",
-     "99%",
-     "20",
-     "1.1e-03\u00b0"
+     "100%",
+     "18",
+     "7.8e-04\u00b0"
     ],
     [
      "CG Polak-Ribiere",
      "gradient",
      "100%",
-     "32",
-     "2.3e-07\u00b0"
+     "26",
+     "1.1e-07\u00b0"
     ],
     [
      "CG Polak-Ribiere",
      "step",
      "100%",
-     "33",
-     "7.9e-08\u00b0"
+     "27",
+     "2.4e-08\u00b0"
     ],
     [
      "CG Polak-Ribiere",
      "relative F",
      "100%",
      "18",
-     "1.1e-03\u00b0"
+     "6.8e-04\u00b0"
     ],
     [
      "ADAM",
@@ -433,28 +433,28 @@
      "scaled",
      "100%",
      "100%",
-     "47"
+     "33"
     ],
     [
      "CG Fletcher-Reeves",
      "raw",
-     "100%",
      "99%",
-     "146"
+     "88%",
+     "429"
     ],
     [
      "CG Polak-Ribiere",
      "scaled",
      "100%",
      "100%",
-     "40"
+     "32"
     ],
     [
      "CG Polak-Ribiere",
      "raw",
      "100%",
-     "100%",
-     "182"
+     "95%",
+     "404"
     ],
     [
      "ADAM",
@@ -471,20 +471,198 @@
      "442"
     ]
    ]
+  },
+  {
+   "title": "Translation of the start off by up to a fraction of the distance",
+   "note": "Success over 300 cases, noise 1 px.",
+   "columns": [
+    "Starting angle",
+    "Fraction",
+    "Gauss-Newton",
+    "LM",
+    "CG-PR"
+   ],
+   "rows": [
+    [
+     "15",
+     "10%",
+     "100.0%",
+     "100.0%",
+     "100.0%"
+    ],
+    [
+     "15",
+     "30%",
+     "100.0%",
+     "100.0%",
+     "100.0%"
+    ],
+    [
+     "15",
+     "50%",
+     "100.0%",
+     "100.0%",
+     "100.0%"
+    ],
+    [
+     "90",
+     "10%",
+     "100.0%",
+     "100.0%",
+     "100.0%"
+    ],
+    [
+     "90",
+     "30%",
+     "96.7%",
+     "100.0%",
+     "100.0%"
+    ],
+    [
+     "90",
+     "50%",
+     "92.7%",
+     "100.0%",
+     "99.7%"
+    ],
+    [
+     "150",
+     "10%",
+     "19.3%",
+     "95.0%",
+     "99.0%"
+    ],
+    [
+     "150",
+     "30%",
+     "20.0%",
+     "93.3%",
+     "98.7%"
+    ],
+    [
+     "150",
+     "50%",
+     "19.7%",
+     "93.7%",
+     "98.7%"
+    ]
+   ]
+  },
+  {
+   "title": "Periodic restart of CG",
+   "note": "",
+   "columns": [
+    "Starting angle",
+    "Method",
+    "Restart",
+    "Success",
+    "Iterations"
+   ],
+   "rows": [
+    [
+     "15",
+     "CG Fletcher-Reeves",
+     "never",
+     "100%",
+     "44"
+    ],
+    [
+     "15",
+     "CG Fletcher-Reeves",
+     "every 6",
+     "100%",
+     "31"
+    ],
+    [
+     "15",
+     "CG Polak-Ribiere",
+     "never",
+     "100%",
+     "40"
+    ],
+    [
+     "15",
+     "CG Polak-Ribiere",
+     "every 6",
+     "100%",
+     "30"
+    ],
+    [
+     "150",
+     "CG Fletcher-Reeves",
+     "never",
+     "47%",
+     "1000"
+    ],
+    [
+     "150",
+     "CG Fletcher-Reeves",
+     "every 6",
+     "99%",
+     "56"
+    ],
+    [
+     "150",
+     "CG Polak-Ribiere",
+     "never",
+     "99%",
+     "60"
+    ],
+    [
+     "150",
+     "CG Polak-Ribiere",
+     "every 6",
+     "99%",
+     "54"
+    ]
+   ]
+  },
+  {
+   "title": "Line search strictness, start 15\u00b0",
+   "note": "Median F and J evaluations together.",
+   "columns": [
+    "Method",
+    "c2 = 0.1",
+    "c2 = 0.4",
+    "c2 = 0.9"
+   ],
+   "rows": [
+    [
+     "Gradient descent",
+     "969",
+     "594",
+     "428"
+    ],
+    [
+     "CG Fletcher-Reeves",
+     "149",
+     "161",
+     "207"
+    ],
+    [
+     "CG Polak-Ribiere",
+     "153",
+     "162",
+     "219"
+    ]
+   ]
   }
  ],
+ "recommendation": "LM: nearly the cost of GN from a good start and much wider reach. CG-PR is as robust, at many times the evaluations.",
  "valid": true,
  "failed": [],
  "claims": [
-  "At zero residual GN has order 2.03, as predicted; LM has only 1.15, because its damping shrinks by at most 3 per step: dividing it by 100 gives 2.04.",
+  "At zero residual GN has median observed order 2.03, as predicted; LM has only 1.15. Its damping shrinks by at most 3 per step: dividing it by 100 gives 2.04.",
   "With noise GN becomes linear, with ratio 0.009 at 1 px, 0.019 at 4 px and 0.088 with outliers.",
-  "From 15 degrees, GN and LM need 12 evaluations, the best first-order method 214: the factor is 18.",
-  "Gradient descent takes 199 iterations, FR 45, PR 37, ADAM 432; ADAM stops by the rule in 99% of runs, against the prediction.",
-  "Without scaling the variables, gradient descent succeeds in 1% of runs and the CG methods need 3 to 5 times more iterations.",
-  "The basin prediction was wrong: from 150 degrees LM still succeeds in 99% and PR in 100%, while GN falls to 19% and FR to 36%.",
-  "There, 99% of GN failures are divergence, while every failed FR run hits the iteration limit.",
+  "From 15 degrees, GN and LM need 12 evaluations, the best first-order method 152 (13 times more); with the best line search setting tried it is 149. F and J evaluations do not cost the same, so this is a count, not a time.",
+  "The prediction of at least 10 times holds for the default line search.",
+  "Gradient descent takes 199 iterations, FR 31, PR 31, ADAM 432; ADAM stops by the rule in 99% of runs, against the prediction.",
+  "FR needs the restart: from 150 degrees it succeeds in 47% of runs without it and 99% with it; PR in 99% and 99%.",
+  "Without scaling the variables, gradient descent succeeds in 1% of runs and the CG methods need 13.0 (FR) and 12.6 (PR) times more iterations.",
+  "The basin prediction was wrong: from 150 degrees LM still succeeds in 99%, PR in 100% and FR with restart in 100%, while GN falls to 19%; 99% of its failures are divergence.",
+  "With the translation also off by up to 50%, LM succeeds in 93.7% from 150 degrees and PR in 98.7% (300 cases); from 15 and 90 degrees LM succeeds in 100.0% and 100.0%.",
   "Stopping on the relative change of F is the worst choice for the first-order methods: gradient descent stops 4e-03 degrees away, against 6e-07 with the gradient rule.",
-  "LM is the choice: as fast as GN when the start is good and reliable when it is not."
+  "From 15 degrees LM takes 5 iterations and GN 5; from 120 degrees LM succeeds in 100%."
  ],
- "verdict": "At zero residual GN has order 2.03, as predicted; LM has only 1.15, because its damping shrinks by at most 3 per step: dividing it by 100 gives 2.04. With noise GN becomes linear, with ratio 0.009 at 1 px, 0.019 at 4 px and 0.088 with outliers. From 15 degrees, GN and LM need 12 evaluations, the best first-order method 214: the factor is 18. Gradient descent takes 199 iterations, FR 45, PR 37, ADAM 432; ADAM stops by the rule in 99% of runs, against the prediction. Without scaling the variables, gradient descent succeeds in 1% of runs and the CG methods need 3 to 5 times more iterations. The basin prediction was wrong: from 150 degrees LM still succeeds in 99% and PR in 100%, while GN falls to 19% and FR to 36%. There, 99% of GN failures are divergence, while every failed FR run hits the iteration limit. Stopping on the relative change of F is the worst choice for the first-order methods: gradient descent stops 4e-03 degrees away, against 6e-07 with the gradient rule. LM is the choice: as fast as GN when the start is good and reliable when it is not."
+ "verdict": "At zero residual GN has median observed order 2.03, as predicted; LM has only 1.15. Its damping shrinks by at most 3 per step: dividing it by 100 gives 2.04. With noise GN becomes linear, with ratio 0.009 at 1 px, 0.019 at 4 px and 0.088 with outliers. From 15 degrees, GN and LM need 12 evaluations, the best first-order method 152 (13 times more); with the best line search setting tried it is 149. F and J evaluations do not cost the same, so this is a count, not a time. The prediction of at least 10 times holds for the default line search. Gradient descent takes 199 iterations, FR 31, PR 31, ADAM 432; ADAM stops by the rule in 99% of runs, against the prediction. FR needs the restart: from 150 degrees it succeeds in 47% of runs without it and 99% with it; PR in 99% and 99%. Without scaling the variables, gradient descent succeeds in 1% of runs and the CG methods need 13.0 (FR) and 12.6 (PR) times more iterations. The basin prediction was wrong: from 150 degrees LM still succeeds in 99%, PR in 100% and FR with restart in 100%, while GN falls to 19%; 99% of its failures are divergence. With the translation also off by up to 50%, LM succeeds in 93.7% from 150 degrees and PR in 98.7% (300 cases); from 15 and 90 degrees LM succeeds in 100.0% and 100.0%. Stopping on the relative change of F is the worst choice for the first-order methods: gradient descent stops 4e-03 degrees away, against 6e-07 with the gradient rule. From 15 degrees LM takes 5 iterations and GN 5; from 120 degrees LM succeeds in 100%."
 }

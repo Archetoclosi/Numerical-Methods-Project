@@ -107,6 +107,7 @@ def run(out=Path("results/A2")):
             fig.savefig(out / f"noise{suffix}.png", dpi=160, facecolor=face)
             plt.close(fig)
 
+    tmed = lambda sub, sg, v: float(np.median(tab[(sub, sg, v)][:, 2]))
     med = lambda sub, sg, v: float(np.median(tab[(sub, sg, v)][:, 1]))
     kap = lambda sub, v: float(np.median(tab[(sub, 1.0, v)][:, 0]))
     fail = lambda sub, sg, v: float(np.mean(tab[(sub, sg, v)][:, 1] > FAIL_DEG))
@@ -117,14 +118,16 @@ def run(out=Path("results/A2")):
     report.save(out, SEED, TRIALS,
         "Normalization lowers the condition number by orders of magnitude, so rounding errors shrink. "
         "A common expectation is that the pose also becomes less sensitive to noise.",
-        [("With 30 points Hartley lowers the condition number from {a:.1e} to {b:.1f}.",
+        [("With 30 points Hartley lowers sigma_1/sigma_11 from {a:.1e} to {b:.1f}.",
           {"a": kap("medium", P), "b": kap("medium", H)}, kap("medium", P) > 100 * kap("medium", H)),
-         ("Without noise, LAPACK errors fall from {a:.1e} to {b:.1e} degrees; our Jacobi SVD, which is insensitive "
-          "to column scaling, goes only from {c:.1e} to {d:.1e}.",
+         ("Without noise, LAPACK errors fall from {a:.1e} to {b:.1e} degrees; our Jacobi SVD, "
+          "less sensitive to column scaling in these cases, goes only from {c:.1e} to {d:.1e}.",
           {"a": lp, "b": lh, "c": jp, "d": jh}, lp > 50 * lh and jp < 10 * jh),
-         ("With noise there is no gain at 30 points ({a:.2f} and {b:.2f} degrees at 1 px).",
+         ("With noise the median rotation error does not improve at 30 points ({a:.2f} and {b:.2f} degrees at 1 px).",
           {"a": med("medium", 1.0, P), "b": med("medium", 1.0, H)},
           abs(med("medium", 1.0, P) / med("medium", 1.0, H) - 1) < 0.1),
+         ("The translation does: at 4 px, 30 points, its median error falls from {a:.3f} to {b:.3f} of the distance.",
+          {"a": tmed("medium", 4.0, P), "b": tmed("medium", 4.0, H)}, tmed("medium", 4.0, H) < 0.7 * tmed("medium", 4.0, P)),
          ("There is a clear gain at 100 points ({a:.1f} to {b:.1f} degrees at 2 px).",
           {"a": med("large", 2.0, P), "b": med("large", 2.0, H)},
           med("large", 2.0, H) < 0.75 * med("large", 2.0, P)),
@@ -132,7 +135,6 @@ def run(out=Path("results/A2")):
           {"a": med("large", 2.0, C)}, med("large", 2.0, C) > 0.95 * med("large", 2.0, P)),
          ("With 6 points at 1 px, {a:.0%} of the Hartley errors exceed 30 degrees, against {b:.0%} for SQPnP.",
           {"a": fail("small", 1.0, H), "b": fail("small", 1.0, "sqpnp")},
-          fail("small", 1.0, H) > 0.5 and fail("small", 1.0, "sqpnp") < 0.05),
-         ("Use Hartley because it is nearly free, but treat the linear pose as a starting point only.", {},
-          med("large", 1.0, "sqpnp") < 0.5 * med("large", 1.0, H))],
-        predicted_in_advance=False)
+          fail("small", 1.0, H) > 0.5 and fail("small", 1.0, "sqpnp") < 0.05)],
+        predicted_in_advance=False,
+        recommendation="Hartley costs little and helps conditioning; the linear pose is only a starting point.")

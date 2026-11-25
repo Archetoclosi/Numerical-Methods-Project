@@ -173,7 +173,7 @@ def a7(yaw: float = Query(0, ge=-90, le=90), distance: float = Query(60, ge=40, 
             s = reliability.scores(r.theta, J, res)
         except np.linalg.LinAlgError:
             return None
-        return r, p, J, s, rotation_error_deg(r.theta[:3], th[:3]), a7exp.eye_width(th, sigma, rng)
+        return r, p, J, s, rotation_error_deg(r.theta[:3], th[:3]), a7exp.eye_width(p, th, sigma, rng)
 
     rng = np.random.default_rng(seed)
     f = fit(yaw, rng)

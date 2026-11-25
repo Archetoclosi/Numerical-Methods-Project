@@ -1,13 +1,13 @@
 {
  "date": "2026-11-25",
- "seed": 20261201,
- "trials": 40,
- "prediction": "The covariance angle is the best score, because it uses geometry and residuals. Raw kappa is worse than scaled kappa. Eye width has an AUC near 0.5 to 0.6. Yaw alone hardly changes the scaled kappa; hidden points do. Inverse power needs under 20 iterations in most cases. Gershgorin's lower bound is positive in under 20% of cases.",
+ "seed": 20261215,
+ "trials": 30,
+ "prediction": "With Huber the covariance reaches AUC at least 0.85 with outliers. One threshold does not transfer: in at least one group it rejects over half of the good poses. With a face 10% wider than the model the AUC drops below 0.8. Off axis the inverse power has a median under 20 iterations, and it is less than 5 times faster than our SVD.",
  "predicted_in_advance": true,
  "figures": [
   {
-   "title": "Catching bad poses",
-   "note": "Higher and further left is better.",
+   "title": "Catching bad poses with the covariance angle",
+   "note": "Each fit is judged on its own errors.",
    "file": "roc_dark.png"
   },
   {
@@ -18,93 +18,315 @@
  ],
  "tables": [
   {
-   "title": "Area under the ROC curve (bad: error over 5\u00b0)",
-   "note": "1 is perfect, 0.5 is chance. Bad poses: 46% of all cases.",
+   "title": "Covariance angle, group by group",
+   "note": "Bad: error over 5\u00b0. The threshold catches 95% of the bad poses of a separate tuning set with equal shares of no, scattered and clustered outliers and no wrong face: 4.83\u00b0 for least squares, 2.76\u00b0 for Huber. Intervals resample whole trials and are left out with fewer than 10 bad or good poses.",
    "columns": [
-    "Score",
-    "all cases",
-    "no outliers",
-    "noise 2 px, no outliers",
-    "noise 4 px, no outliers",
-    "with outliers"
+    "Group",
+    "Fit",
+    "Bad poses",
+    "Median error",
+    "Median predicted",
+    "AUC",
+    "95% interval",
+    "Bad caught",
+    "Good rejected"
    ],
    "rows": [
     [
-     "Covariance angle",
-     "0.965",
-     "0.956",
-     "0.953",
-     "0.842",
-     "0.731"
+     "no outliers",
+     "Least squares",
+     "90 of 2400",
+     "0.89\u00b0",
+     "1.14\u00b0",
+     "0.954",
+     "0.94 to 0.97",
+     "41.1%",
+     "2.3%"
     ],
     [
-     "Residual scale",
-     "0.939",
-     "0.867",
-     "0.341",
-     "0.501",
-     "0.514"
+     "no outliers",
+     "Huber",
+     "99 of 2400",
+     "0.91\u00b0",
+     "1.11\u00b0",
+     "0.945",
+     "0.93 to 0.96",
+     "91.9%",
+     "13.6%"
     ],
     [
-     "Scaled kappa",
-     "0.545",
-     "0.762",
-     "0.933",
-     "0.775",
-     "0.655"
+     "20% scattered",
+     "Least squares",
+     "2130 of 2400",
+     "10.82\u00b0",
+     "12.84\u00b0",
+     "0.730",
+     "0.68 to 0.78",
+     "99.5%",
+     "98.5%"
     ],
     [
-     "Raw kappa",
-     "0.538",
-     "0.749",
-     "0.971",
-     "0.758",
-     "0.689"
+     "20% scattered",
+     "Huber",
+     "228 of 2400",
+     "1.32\u00b0",
+     "1.64\u00b0",
+     "0.947",
+     "0.94 to 0.96",
+     "99.1%",
+     "23.8%"
     ],
     [
-     "Eye width (current idea)",
-     "0.531",
-     "0.640",
-     "0.912",
-     "0.654",
-     "0.593"
+     "20% clustered",
+     "Least squares",
+     "2243 of 2400",
+     "14.12\u00b0",
+     "8.13\u00b0",
+     "0.722",
+     "0.65 to 0.79",
+     "89.1%",
+     "56.1%"
     ],
     [
-     "Sigma min, scaled",
-     "0.530",
-     "0.753",
-     "0.919",
-     "0.766",
-     "0.641"
+     "20% clustered",
+     "Huber",
+     "745 of 2400",
+     "2.59\u00b0",
+     "2.22\u00b0",
+     "0.938",
+     "0.93 to 0.95",
+     "93.0%",
+     "18.1%"
     ],
     [
-     "Bad poses in the group",
-     "2937 of 6400",
-     "119 of 3200",
-     "9 of 800",
-     "110 of 800",
-     "2818 of 3200"
+     "face 5% wider",
+     "Least squares",
+     "3 of 1800",
+     "1.43\u00b0",
+     "0.88\u00b0",
+     "0.972",
+     "\u2013 to \u2013",
+     "0.0%",
+     "0.2%"
+    ],
+    [
+     "face 5% wider",
+     "Huber",
+     "9 of 1800",
+     "1.46\u00b0",
+     "0.87\u00b0",
+     "0.979",
+     "\u2013 to \u2013",
+     "55.6%",
+     "2.3%"
+    ],
+    [
+     "face 10% wider",
+     "Least squares",
+     "25 of 1800",
+     "2.50\u00b0",
+     "1.20\u00b0",
+     "0.928",
+     "0.91 to 0.95",
+     "0.0%",
+     "0.2%"
+    ],
+    [
+     "face 10% wider",
+     "Huber",
+     "31 of 1800",
+     "2.61\u00b0",
+     "1.12\u00b0",
+     "0.897",
+     "0.85 to 0.93",
+     "41.9%",
+     "2.7%"
+    ],
+    [
+     "no outliers, 0.5 px",
+     "Least squares",
+     "0 of 600",
+     "0.33\u00b0",
+     "0.40\u00b0",
+     "\u2013",
+     "\u2013 to \u2013",
+     "\u2013",
+     "0.0%"
+    ],
+    [
+     "no outliers, 0.5 px",
+     "Huber",
+     "0 of 600",
+     "0.33\u00b0",
+     "0.38\u00b0",
+     "\u2013",
+     "\u2013 to \u2013",
+     "\u2013",
+     "0.0%"
+    ],
+    [
+     "no outliers, 1 px",
+     "Least squares",
+     "0 of 600",
+     "0.66\u00b0",
+     "0.79\u00b0",
+     "\u2013",
+     "\u2013 to \u2013",
+     "\u2013",
+     "0.0%"
+    ],
+    [
+     "no outliers, 1 px",
+     "Huber",
+     "0 of 600",
+     "0.67\u00b0",
+     "0.77\u00b0",
+     "\u2013",
+     "\u2013 to \u2013",
+     "\u2013",
+     "0.0%"
+    ],
+    [
+     "no outliers, 2 px",
+     "Least squares",
+     "2 of 600",
+     "1.32\u00b0",
+     "1.59\u00b0",
+     "0.894",
+     "\u2013 to \u2013",
+     "0.0%",
+     "0.5%"
+    ],
+    [
+     "no outliers, 2 px",
+     "Huber",
+     "5 of 600",
+     "1.34\u00b0",
+     "1.53\u00b0",
+     "0.948",
+     "\u2013 to \u2013",
+     "60.0%",
+     "7.1%"
+    ],
+    [
+     "no outliers, 4 px",
+     "Least squares",
+     "88 of 600",
+     "2.62\u00b0",
+     "3.17\u00b0",
+     "0.822",
+     "0.78 to 0.87",
+     "42.0%",
+     "10.0%"
+    ],
+    [
+     "no outliers, 4 px",
+     "Huber",
+     "94 of 600",
+     "2.71\u00b0",
+     "3.05\u00b0",
+     "0.786",
+     "0.74 to 0.83",
+     "93.6%",
+     "53.4%"
     ]
    ]
   },
   {
-   "title": "Two fixed thresholds",
-   "note": "2.5 degrees is half of the error called bad, a choice made before looking at the curve.",
+   "title": "Single scores, least squares, area under the ROC curve",
+   "note": "0.5 is chance. Outlier groups have few good poses for least squares.",
    "columns": [
-    "Rule",
-    "Bad poses caught",
-    "Good poses rejected"
+    "Score",
+    "no outliers",
+    "20% scattered",
+    "20% clustered",
+    "No outliers, 2 px",
+    "No outliers, 4 px"
    ],
    "rows": [
     [
-     "covariance angle > 2.5\u00b0",
-     "100%",
-     "29%"
+     "Covariance angle",
+     "0.954",
+     "0.730",
+     "0.722",
+     "0.894",
+     "0.822"
     ],
     [
-     "eye half width < 0.01 (Sigillum threshold)",
-     "30%",
-     "27%"
+     "Residual scale",
+     "0.882",
+     "0.597",
+     "0.511",
+     "0.038",
+     "0.503"
+    ],
+    [
+     "Scaled kappa",
+     "0.725",
+     "0.608",
+     "0.569",
+     "0.722",
+     "0.755"
+    ],
+    [
+     "Raw kappa",
+     "0.737",
+     "0.648",
+     "0.613",
+     "0.978",
+     "0.761"
+    ],
+    [
+     "Eye width",
+     "0.623",
+     "0.535",
+     "0.438",
+     "0.939",
+     "0.651"
+    ],
+    [
+     "Sigma min, scaled",
+     "0.708",
+     "0.588",
+     "0.538",
+     "0.681",
+     "0.737"
+    ]
+   ]
+  },
+  {
+   "title": "Smallest eigenvalue of the scaled J\u1d40J",
+   "note": "Times over 100 matrices like those of the experiment, with the cost of forming J\u1d40J.",
+   "columns": [
+    "Method",
+    "Accuracy",
+    "Iterations",
+    "Time"
+   ],
+   "rows": [
+    [
+     "Gershgorin",
+     "positive bound in 0.0% of cases",
+     "\u2013",
+     "5 \u00b5s"
+    ],
+    [
+     "Inverse power, 2 starts",
+     "relative error: median 6e-13, worst 2e-07; not converged 0.05%",
+     "median 23 per start",
+     "437 \u00b5s"
+    ],
+    [
+     "Our Jacobi SVD",
+     "reference for the error",
+     "\u2013",
+     "513 \u00b5s"
+    ],
+    [
+     "LAPACK eigvalsh (reference)",
+     "\u2013",
+     "\u2013",
+     "7 \u00b5s"
     ]
    ]
   },
@@ -115,8 +337,6 @@
     "Yaw",
     "Scaled kappa, all",
     "Scaled kappa, visible",
-    "Raw kappa, all",
-    "Raw kappa, visible",
     "Error at 2 px, all",
     "Error at 2 px, visible",
     "Visible points"
@@ -124,149 +344,101 @@
    "rows": [
     [
      "0",
-     "4.0",
-     "4.0",
-     "68",
-     "68",
-     "1.40\u00b0",
-     "1.40\u00b0",
+     "4.8",
+     "4.8",
+     "0.99\u00b0",
+     "0.94\u00b0",
      "30"
     ],
     [
      "10",
-     "4.1",
-     "4.5",
-     "76",
-     "76",
-     "1.31\u00b0",
-     "1.29\u00b0",
+     "5.2",
+     "5.4",
+     "1.25\u00b0",
+     "1.36\u00b0",
      "29"
     ],
     [
      "20",
-     "4.0",
-     "4.5",
-     "85",
-     "84",
-     "1.47\u00b0",
-     "1.43\u00b0",
+     "4.9",
+     "5.8",
+     "1.34\u00b0",
+     "1.51\u00b0",
      "28"
     ],
     [
      "30",
-     "3.7",
-     "5.7",
-     "86",
-     "84",
-     "1.29\u00b0",
-     "1.98\u00b0",
+     "4.7",
+     "6.7",
+     "1.18\u00b0",
+     "1.47\u00b0",
      "24"
     ],
     [
      "40",
-     "3.4",
-     "5.3",
-     "93",
-     "94",
-     "1.14\u00b0",
-     "1.67\u00b0",
+     "4.9",
+     "7.1",
+     "0.80\u00b0",
+     "1.84\u00b0",
      "24"
     ],
     [
      "50",
-     "3.3",
      "5.3",
-     "94",
-     "99",
-     "0.87\u00b0",
-     "1.50\u00b0",
+     "7.0",
+     "1.17\u00b0",
+     "1.90\u00b0",
      "23"
     ],
     [
      "60",
-     "3.1",
-     "5.4",
-     "99",
-     "108",
-     "1.23\u00b0",
-     "1.93\u00b0",
-     "20"
+     "4.8",
+     "7.1",
+     "0.80\u00b0",
+     "1.52\u00b0",
+     "21"
     ],
     [
      "70",
-     "3.0",
-     "6.6",
-     "108",
-     "134",
-     "1.16\u00b0",
-     "2.19\u00b0",
-     "19"
+     "4.7",
+     "7.6",
+     "0.98\u00b0",
+     "1.94\u00b0",
+     "18"
     ],
     [
      "80",
-     "2.9",
-     "7.0",
-     "98",
-     "132",
-     "0.70\u00b0",
-     "1.84\u00b0",
+     "5.8",
+     "9.1",
+     "0.97\u00b0",
+     "1.77\u00b0",
      "16"
     ],
     [
      "90",
-     "2.9",
-     "7.5",
-     "111",
-     "155",
-     "0.96\u00b0",
-     "2.34\u00b0",
-     "13"
-    ]
-   ]
-  },
-  {
-   "title": "Smallest eigenvalue of the scaled J\u1d40J",
-   "note": "Root mean square of actual over predicted error, without outliers: 0.98 (1 is perfectly calibrated).",
-   "columns": [
-    "Method",
-    "Accuracy",
-    "Iterations",
-    "Time"
-   ],
-   "rows": [
-    [
-     "Gershgorin",
-     "0.0% of cases give a positive bound",
-     "\u2013",
-     "2 \u00b5s"
-    ],
-    [
-     "Inverse power",
-     "median error 2.3e-08, 95% below 1.2e-07",
-     "median 41, 95% below 147",
-     "86 \u00b5s"
-    ],
-    [
-     "Jacobi SVD",
-     "reference",
-     "\u2013",
-     "542 \u00b5s"
+     "4.5",
+     "8.4",
+     "0.90\u00b0",
+     "2.79\u00b0",
+     "14"
     ]
    ]
   }
  ],
+ "recommendation": "Huber with the covariance angle is the better pair, to be read as a local uncertainty that assumes the right face, camera and noise. Its ranking of poses is good, but no fixed threshold is safe: it must be tuned on the conditions of use.",
  "valid": true,
  "failed": [],
  "claims": [
-  "The covariance angle is the best score over all cases (AUC 0.965); without outliers its average size matches the error (ratio 0.98).",
-  "It is weaker with outliers (AUC 0.731), where the model of independent noise is wrong.",
-  "Condition numbers alone are near chance over all cases (0.55 scaled, 0.54 raw): they see the geometry, not the noise.",
-  "At fixed noise they do work, and the predicted advantage of the scaled kappa is not clear: raw is ahead at 2 px (0.971 against 0.933, only 9 bad poses), scaled at 4 px (0.775 against 0.758).",
-  "Eye width, which Sigillum uses for gaze and not for pose, is near chance over all cases (0.53). Its threshold catches 30% of bad poses and rejects 27% of good ones; covariance above 2.5 degrees catches 100.0% and rejects 29%.",
-  "Yaw alone does not degrade the problem: with all points the scaled kappa goes from 4.0 at 0 to 2.9 at 90 degrees. Hidden points do: it reaches 7.5.",
-  "Inverse power needs a median of 41 iterations, against a prediction of under 20, and it is still 6 times faster than our SVD.",
-  "Gershgorin's lower bound is positive in 0% of cases: as a preliminary check it says nothing here.",
-  "Covariance angle for the reliability test, with a threshold in degrees."
+  "With outliers the covariance of a Huber fit ranks poses well (AUC 0.947 scattered, 0.938 clustered), that of least squares poorly (0.730, 0.722), as predicted.",
+  "Huber also leaves fewer bad poses: 228 against 2130 of 2400 (scattered), 745 against 2243 (clustered); without outliers it has slightly more, 99 against 90.",
+  "One threshold does not transfer, as predicted: tuned to catch 95% of bad poses, it rejects 99% of good least squares poses with scattered outliers, and 53% of good Huber poses at 4 px against 14% over all clean poses.",
+  "A wrong face breaks the threshold rather than the ranking, against the prediction: with a face 10% wider the AUC stays 0.928 (least squares) and 0.897 (Huber), but the threshold catches 0% and 42% of only 25 and 31 bad poses.",
+  "The median predicted angle barely reflects the wrong face: 1.12 degrees predicted against 2.61 actual (Huber, 10% wider).",
+  "Without outliers the covariance angle (AUC 0.954) is ahead of residual scale (0.882), scaled kappa (0.725), raw kappa (0.737) and eye width (0.623).",
+  "At 4 px raw and scaled kappa cannot be told apart (AUC difference 0.006, 95% interval -0.058 to 0.067); at 2 px only 2 poses are bad, too few to compare.",
+  "With all points the median scaled kappa stays near 4.8 (yaw 0) and 4.5 (yaw 90); with visible points only it reaches 8.4.",
+  "Inverse power takes a median of 23 iterations per start, slightly over the predicted 20, and is only 1.2 times faster than our SVD; LAPACK is far faster than both. Worst relative error 2e-07.",
+  "Gershgorin's lower bound is positive in 0% of cases."
  ],
- "verdict": "The covariance angle is the best score over all cases (AUC 0.965); without outliers its average size matches the error (ratio 0.98). It is weaker with outliers (AUC 0.731), where the model of independent noise is wrong. Condition numbers alone are near chance over all cases (0.55 scaled, 0.54 raw): they see the geometry, not the noise. At fixed noise they do work, and the predicted advantage of the scaled kappa is not clear: raw is ahead at 2 px (0.971 against 0.933, only 9 bad poses), scaled at 4 px (0.775 against 0.758). Eye width, which Sigillum uses for gaze and not for pose, is near chance over all cases (0.53). Its threshold catches 30% of bad poses and rejects 27% of good ones; covariance above 2.5 degrees catches 100.0% and rejects 29%. Yaw alone does not degrade the problem: with all points the scaled kappa goes from 4.0 at 0 to 2.9 at 90 degrees. Hidden points do: it reaches 7.5. Inverse power needs a median of 41 iterations, against a prediction of under 20, and it is still 6 times faster than our SVD. Gershgorin's lower bound is positive in 0% of cases: as a preliminary check it says nothing here. Covariance angle for the reliability test, with a threshold in degrees."
+ "verdict": "With outliers the covariance of a Huber fit ranks poses well (AUC 0.947 scattered, 0.938 clustered), that of least squares poorly (0.730, 0.722), as predicted. Huber also leaves fewer bad poses: 228 against 2130 of 2400 (scattered), 745 against 2243 (clustered); without outliers it has slightly more, 99 against 90. One threshold does not transfer, as predicted: tuned to catch 95% of bad poses, it rejects 99% of good least squares poses with scattered outliers, and 53% of good Huber poses at 4 px against 14% over all clean poses. A wrong face breaks the threshold rather than the ranking, against the prediction: with a face 10% wider the AUC stays 0.928 (least squares) and 0.897 (Huber), but the threshold catches 0% and 42% of only 25 and 31 bad poses. The median predicted angle barely reflects the wrong face: 1.12 degrees predicted against 2.61 actual (Huber, 10% wider). Without outliers the covariance angle (AUC 0.954) is ahead of residual scale (0.882), scaled kappa (0.725), raw kappa (0.737) and eye width (0.623). At 4 px raw and scaled kappa cannot be told apart (AUC difference 0.006, 95% interval -0.058 to 0.067); at 2 px only 2 poses are bad, too few to compare. With all points the median scaled kappa stays near 4.8 (yaw 0) and 4.5 (yaw 90); with visible points only it reaches 8.4. Inverse power takes a median of 23 iterations per start, slightly over the predicted 20, and is only 1.2 times faster than our SVD; LAPACK is far faster than both. Worst relative error 2e-07. Gershgorin's lower bound is positive in 0% of cases."
 }
