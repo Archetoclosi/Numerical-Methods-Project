@@ -14,6 +14,12 @@ opencv-python==4.13.0.92
 packaging==26.4
 pillow==13.0.0
 pycparser==3.12
+pyobjc-core==13.1
+pyobjc-framework-avfoundation==13.1
+pyobjc-framework-cocoa==13.1
+pyobjc-framework-coreaudio==13.1
+pyobjc-framework-coremedia==13.1
+pyobjc-framework-quartz==13.1
 pyparsing==3.3.3
 python-dateutil==4.0.0
 sounddevice==0.5.6

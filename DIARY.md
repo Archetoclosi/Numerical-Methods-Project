@@ -672,3 +672,5 @@ The recorder could not be tried with the camera from here; the landmark extracto
 Note on labels: a "phone_look" segment starts when the voice starts, so the head moves a second or two later; A8 will measure that lag rather than assume it.
 
 The Mac is a MacBook Pro (M5 Pro) whose camera has Center Stage. The recorder now asks to confirm (key E) that the macOS video effects are off before starting; whether they were off during the calibration photos is unknown, to be checked in A8.
+
+Read through AVFoundation from the capture environment (before the user changed anything): Center Stage, Portrait and Studio Light off, Reactions on. Reactions can add animations to the video on hand gestures; the user was told to turn them off.
