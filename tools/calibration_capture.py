@@ -2,7 +2,7 @@
 
 Usage:  .venv-capture/bin/python tools/calibration_capture.py [total photos, default 25]
         (.venv-capture has OpenCV with windows; create it with
-         uv venv --python 3.11 .venv-capture && uv pip install --python .venv-capture/bin/python opencv-python==4.12.0.88 numpy)
+         uv venv --python 3.11 .venv-capture && uv pip install --python .venv-capture/bin/python -r tools/requirements-capture.lock.txt)
 
 The window shows the found corners and, in green, the parts of the image already covered by saved photos.
 Space saves a photo when the board is found (or turn on automatic saving with a). q quits.

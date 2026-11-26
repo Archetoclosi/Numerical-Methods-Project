@@ -665,3 +665,8 @@ Two takes per person, people identified by a letter only. Videos stay in `record
 5. With the hand or the phone in front of the face, Huber or Tukey change the pose by more than 5 degrees from least squares in at least a third of the frames.
 6. The previous-pose start (A6) needs fewer LM iterations than the DLT start on these videos.
 7. On our own takes, adding the pitch separates the "look at the phone" cues from the rest with AUC over 0.8, while yaw alone stays under 0.7 (as in B7).
+
+Tools for A8 written: `tools/record_session.py` (guided recording) and `tools/extract_landmarks.py` (MediaPipe, offline). The capture environment now pins
+OpenCV and OpenCV-contrib at the same version, as Sigillum does, because MediaPipe pulls in the second one (`tools/requirements-capture.lock.txt`).
+The recorder could not be tried with the camera from here; the landmark extractor passed a smoke test on a video without a face.
+Note on labels: a "phone_look" segment starts when the voice starts, so the head moves a second or two later; A8 will measure that lag rather than assume it.

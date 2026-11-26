@@ -23,11 +23,10 @@
 - [x] Stampare `calibration/chessboard_A4.pdf` al 100% (senza "adatta alla pagina") e verificare che la linea misuri 100 mm
 - [x] Incollarla su cartoncino rigido o compensato, ben piatta
 - [x] Lanciare `.venv-capture/bin/python tools/calibration_capture.py`: finestra con anteprima, spazio per salvare, fino a 25 foto e copertura verde di tutta l'immagine
-- [ ] Registrare 3 video a testa, 1-2 minuti, con `record.py -rec` di Sigillum:
-  - [ ] yaw lento, sinistra-destra fino al profilo
-  - [ ] occlusioni: mano e telefono davanti al viso
-  - [ ] uso naturale, con sguardi al telefono
-- [ ] Annotare inizio e fine degli sguardi al telefono nei video di uso naturale
+- [ ] Registrare 2 riprese a testa con `.venv-capture/bin/python tools/record_session.py A 1` (poi `A 2`, `B 1`, `B 2`): circa 3 minuti, la voce guida tutto
+  - [ ] Center Stage spento, stesso Mac della calibrazione, luce uniforme, viso a circa 50 cm
+  - [ ] Avere il telefono a portata di mano (serve in due momenti)
+- [x] Annotare gli sguardi al telefono: lo fa la registrazione da sola
 - [ ] Tenere i video fuori dal repo
 
 ## Più avanti

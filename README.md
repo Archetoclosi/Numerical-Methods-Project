@@ -11,3 +11,12 @@ uv pip install --python .venv/bin/python -r requirements.lock.txt
 ```
 
 Third party: `nmproj/data/canonical_face_model.obj` (MediaPipe, Apache 2.0), Three.js 0.160.0 in `app/static/vendor` (MIT).
+
+Recording for A8 (separate environment, OpenCV with windows and MediaPipe):
+```
+uv venv --python 3.11 .venv-capture && uv pip install --python .venv-capture/bin/python -r tools/requirements-capture.lock.txt
+.venv-capture/bin/python tools/calibration_capture.py 35        # chessboard photos
+.venv-capture/bin/python tools/record_session.py A 1            # guided recording, person A, take 1
+.venv-capture/bin/python tools/extract_landmarks.py recordings/sessions/<folder>
+```
+Everything under `recordings/` shows faces: never commit or share it.
