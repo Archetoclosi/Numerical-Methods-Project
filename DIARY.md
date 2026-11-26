@@ -729,3 +729,8 @@ Landmark check (`tools/check_landmarks.py`) on A 1 and B 1: face found 97% and 9
 explain A's lower value), shape of the face while still varies by 4% and 2.5%. Sudden jumps of rigid landmarks (over 8% of the eye-corner distance in one frame):
 95 and 177 frames, almost all during fast yaw near the profile and with the hand or phone over the face, where landmark errors are expected and are what A5 needs.
 Both takes are usable. The check also writes pictures with landmarks for the user to look at; they show faces, stay in recordings/, and were not viewed by the agent.
+
+Takes A 2 and B 2 (both with glasses, script 2) checked: face found 97% and 96%, irises inside both eyes 93% and 98%, one frame gap of about 140 ms each.
+In B 2 the first "still" segment was not still (yaw -7 to 26, pitch -17 to 23 degrees, distance changing): the person was settling. The landmarks are right;
+the segment is excluded through `notes.json` in the take's folder, and the second "still" segment is used instead. All four takes are usable.
+Optional takes A 3 and B 3 without glasses were suggested, to isolate the effect of lenses on gaze; being recorded last, they carry more practice with the script.

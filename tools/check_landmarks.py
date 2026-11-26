@@ -6,6 +6,7 @@ These pictures show faces: they stay in recordings/, like the videos.
 """
 import csv
 import sys
+import warnings
 from pathlib import Path
 
 import cv2
@@ -103,6 +104,7 @@ def main(folder):
 
 
 if __name__ == "__main__":
+    warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN frames without a face
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     main(sys.argv[1])
