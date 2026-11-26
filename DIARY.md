@@ -705,3 +705,12 @@ contain the movements the script is meant to test.
 Script version 2 written (39 steps, about 4.3 minutes, full screen). The pilot take was renamed `pilot_A_1_...` so that analyses skip it.
 
 Person A wears glasses. Advice: keep them (realistic; all methods see the same frames), screen at half brightness, no lamps reflected in the lenses. Lenses scale the apparent iris movement by a constant factor, which the 9 screen targets measure per person; frames can hide the lower eye when looking down with the eyes only. The recorder now requires glasses or no-glasses as an argument and saves it. An optional take without glasses would isolate their effect on gaze.
+
+## 2026-11-26 - Take A 1 (script version 2) checked
+
+7813 frames at 30 fps, no gap over 100 ms, 39 instructions; face found in 97% of frames (pilot: 89%). The take was started before the glasses argument
+existed, so `glasses: true` was added to its meta.json afterwards, with a note, from the user's statement.
+The quality check looked at per-segment medians of MediaPipe's pose and of simple iris ratios. **Disclosure:** this touched gaze predictions 1 and 2 on this
+take before their evaluation (the horizontal iris ratio follows the targets closely, the vertical one less; in "phone with the eyes only" the head stays still).
+They will be judged in A8 on all takes; this take was not used to change any method or threshold.
+Content as intended: roll without turning (yaw within 13 degrees), phone with the head gives pitch about 20 degrees, natural phone cues move head and eyes.
