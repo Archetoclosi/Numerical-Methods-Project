@@ -717,3 +717,8 @@ Content as intended: roll without turning (yaw within 13 degrees), phone with th
 
 Correction: for take A 1 the user did pass `glasses` on the command line. The recorder read it but did not save it: an edit of mine meant to add it to
 meta.json did not apply, and I had not checked. Fixed, with a test that the meta data contain every command line choice; the note in A 1's meta.json now says so.
+
+Image quality of A 1: eye corners 230 px apart, no clipped pixels on the face, no glare on the glasses near the eyes, 5.3 Mbit/s. The face is darker than the
+background (mean gray 101 against 154) and 25% brighter on its left half: advised light in front for the next takes.
+Landmark jitter while still is only 0.16 px, suspiciously low: in VIDEO mode MediaPipe tracks and smooths landmarks over time, so single-frame noise is hidden
+and consecutive frames are correlated. A8 will also extract landmarks frame by frame (IMAGE mode) to measure this, since A7's covariance assumes independent errors.
