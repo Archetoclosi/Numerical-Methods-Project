@@ -674,3 +674,30 @@ Note on labels: a "phone_look" segment starts when the voice starts, so the head
 The Mac is a MacBook Pro (M5 Pro) whose camera has Center Stage. The recorder now asks to confirm (key E) that the macOS video effects are off before starting; whether they were off during the calibration photos is unknown, to be checked in A8.
 
 Read through AVFoundation from the capture environment (before the user changed anything): Center Stage, Portrait and Studio Light off, Reactions on. Reactions can add animations to the video on hand gestures; the user was told to turn them off.
+
+## 2026-11-26 - Why gaze enters the project now, and recording script version 2
+
+**What happened.** The first take (A 1, script version 1) is technically sound (5607 frames at 30 fps, 1920 x 1080, face found in 89%), but in the
+"look at the phone" cues the head moved only 6 to 16 degrees: the phone was held near the screen and the eyes did the work. A head-pose index cannot see that.
+B7 had already pointed the same way from the other side: on Sigillum's sessions yaw alone barely separates distracted from safe runs.
+The roll segment also contained turning (yaw up to 56 degrees), and the phone held in front of the face covered too little for MediaPipe to notice.
+
+**Why include gaze now, and how far.** The proposal mentions gaze, but the work so far only used head pose. The recordings are the one chance to capture
+gaze under control, and doing it costs little: MediaPipe already returns the 10 iris landmarks. So:
+- in the recordings, gaze is captured on purpose (targets on the screen with known positions; phone looked at with the eyes only and with the head);
+- in the analysis, a step B8 compares an index from head pose alone with one from head pose plus gaze, on our takes where the cue times are known;
+- an iris-based eye model (a least squares fit) would be a further numerical comparison, kept as an extension only if time allows, so as not to widen the project.
+Project A is unchanged: its subject stays head pose.
+
+**Script version 2.** Clearer roll ("without turning"), phone covering an eye and then the mouth, a 9-point target sequence followed with the eyes and the head
+still (at the start and at the end, to see drift), phone looked at with the eyes only and with the head, then natural use with cues that do not say how to look.
+About 4 minutes. Take A 1 of version 1 is kept as a pilot and will be recorded again with version 2, so that the four takes share one protocol.
+Changing the instructions after seeing one take does not tune any result: no method has been run on the recordings yet; the change only makes the takes
+contain the movements the script is meant to test.
+
+**Predictions for gaze and B8** (committed before the new script is written):
+1. A horizontal iris ratio (iris position between the eye corners) follows the horizontal target position with correlation above 0.9 per take;
+   the vertical one is weaker (0.5 to 0.8), because eyelids move with the eyes.
+2. In "phone with the eyes only" the head pitch from MediaPipe changes by under 10 degrees, while the vertical iris ratio moves by more than 3 standard deviations
+   of its value while looking at the screen; in "phone with the head" the pitch changes by over 20 degrees.
+3. On our takes, an index from head pose plus gaze separates the phone cues from natural use with an AUC at least 0.1 higher than head pose alone.
