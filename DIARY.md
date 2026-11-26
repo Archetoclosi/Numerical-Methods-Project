@@ -507,3 +507,7 @@ The delay is now the shift that best matches the samples to the shifted truth.
 **UI.** Pages B1 to B4 (B4 shows both B4a and B4b results). **Stop.** External review of B1 to B4 next, as agreed.
 
 **Random errors** in tridiag, interp, ode and smooth (seed 909): 85 of 100 caught. Survivors include the first AB2 step and a few defaults.
+
+## 2026-11-26 - External review of B1 to B4 prepared
+
+`REVIEW_BRIEF_B.md`; folder without the private sessions. Not yet run.
