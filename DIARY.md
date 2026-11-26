@@ -722,3 +722,5 @@ Image quality of A 1: eye corners 230 px apart, no clipped pixels on the face, n
 background (mean gray 101 against 154) and 25% brighter on its left half: advised light in front for the next takes.
 Landmark jitter while still is only 0.16 px, suspiciously low: in VIDEO mode MediaPipe tracks and smooths landmarks over time, so single-frame noise is hidden
 and consecutive frames are correlated. A8 will also extract landmarks frame by frame (IMAGE mode) to measure this, since A7's covariance assumes independent errors.
+
+Take B 1 (glasses, script 2): 7873 frames, face found in 97%; three frame gaps over 100 ms (sizes logged in A8); roll now clean (+-45 degrees, yaw within 10); eye corners 180 px apart (farther than A); face darker than the image (102 against 130), no clipping, no glare. Only pose ranges were looked at, no gaze numbers.
