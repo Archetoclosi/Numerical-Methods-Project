@@ -43,7 +43,8 @@ def main(index=0, target=TARGET):
         if f:
             keys.append(pose_key(c, w, h))
             cv2.fillConvexPoly(coverage, cv2.convexHull(c.reshape(-1, 2).astype(np.int32)), 255)
-    print(f"Camera gives {w} x {h}. Space: save, a: automatic saving on/off, q: quit.")
+    print(f"Camera gives {w} x {h}. First turn off Control Center > Video Effects (Center Stage, Portrait, Studio Light, Reactions).")
+    print("Space: save, a: automatic saving on/off, q: quit.")
     while True:
         ok, frame = cap.read()
         if not ok:

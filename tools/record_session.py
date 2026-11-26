@@ -1,7 +1,7 @@
 """Guided recording for A8: voice and on-screen instructions, raw video with the time of every frame, instruction times.
 
 Usage:  .venv-capture/bin/python tools/record_session.py A 1      (person letter, take number)
-Keys in the window: space starts after the camera check, q stops early (what was recorded is kept).
+Keys in the window: e confirms that macOS video effects are off, then space starts; q stops early (what was recorded is kept).
 
 Output in recordings/sessions/<person>_<take>_<date-time>/: video.mp4 (raw frames, no overlay), frames.csv (frame, seconds),
 events.csv (segment, label, instruction, start, end), meta.json. Faces: never commit or share this folder.
@@ -86,15 +86,23 @@ def main():
     if size.exists() and size.read_text().split() != [str(w), str(h)]:
         sys.exit(f"The camera gives {w} x {h}, but it was calibrated at {size.read_text().strip()}: stop and check.")
     # Camera check: the person sees themselves before starting.
+    confirmed = False
     while True:
         ok, frame = cap.read()
         view = cv2.flip(frame, 1)
-        overlay(view, [f"Persona {person}, ripresa {take}. Center Stage spento?", "Viso al centro, a circa 50 cm. Spazio per iniziare, q per uscire."])
+        if not confirmed:
+            lines = [f"Persona {person}, ripresa {take}.", "Centro di controllo > Effetti video: spegni Inquadratura automatica,",
+                     "Ritratto, Luce studio, Reazioni. Poi premi E per confermare."]
+        else:
+            lines = ["Effetti video spenti.", "Viso al centro, a circa 50 cm. Spazio per iniziare, q per uscire."]
+        overlay(view, lines, (80, 255, 80) if confirmed else (255, 255, 255))
         cv2.imshow("Recording", view)
         k = cv2.waitKey(1) & 0xFF
         if k == ord("q"):
             return
-        if k == ord(" "):
+        if k == ord("e"):
+            confirmed = True
+        if k == ord(" ") and confirmed:
             break
     out = ROOT / "recordings" / "sessions" / f"{person}_{take}_{datetime.now():%Y%m%d-%H%M%S}"
     out.mkdir(parents=True)
@@ -136,7 +144,7 @@ def main():
     with open(out / "events.csv", "w", newline="") as fh:
         csv.writer(fh).writerows([("segment", "label", "instruction", "start", "end"), *events])
     (out / "meta.json").write_text(json.dumps({"person": person, "take": take, "seed": seed, "script_version": VERSION, "width": w, "height": h,
-                                               "nominal_fps": round(fps, 2), "frames": len(frames), "stopped_early": stopped,
+                                               "nominal_fps": round(fps, 2), "video_effects_off_confirmed": True, "frames": len(frames), "stopped_early": stopped,
                                                "duration": frames[-1][1] if frames else 0}, indent=1) + "\n")
     print(f"Saved {len(frames)} frames ({frames[-1][1] if frames else 0:.0f} s) in {out}" + ("  (stopped early)" if stopped else ""))
 
