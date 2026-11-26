@@ -426,3 +426,40 @@ Correction before the code: the ideal recovered/stored ratio for second differen
 random in time, while real ones depend on behavior. The noise includes small head movements.
 
 **Random errors** in the two new files: 41 of 60 caught at first, then tests added and the tool fixed (it skipped the check of the constants). With a new seed: 51 of 60; the survivors are scenario values and harmless margins.
+
+## 2026-11-26 - B2 to B4 design and predictions (committed before any of their code)
+
+The user asked to continue alone up to B4, then stop for the external review.
+
+**B2, spline system.** Cubic spline on the sample times, moments M_i. Natural ends give a tridiagonal system with diagonal 2(h_(i-1)+h_i) and off-diagonals h.
+Not-a-knot ends, after eliminating M_0 and M_n, stay tridiagonal. Thomas, Jacobi, Gauss-Seidel, SOR (all ours) against SciPy `solve_banded` and `CubicSpline`.
+Stop: relative residual 1e-12. Nodes: uniform, measured jitter, and a long gap. Sizes 10 to 10^4.
+1. Natural ends: dividing each row by its diagonal gives off-diagonal sums of 1/2, so Gershgorin bounds the Jacobi radius by 1/2 for any spacing.
+   With uniform nodes rho_J = cos(pi/(n+1))/2, near 0.5; Gauss-Seidel rho_J^2, near 0.25; optimal omega = 2/(1+sqrt(1-rho_J^2)), about 1.07, rho = 0.07.
+   Iterations to 1e-12: about 40 (Jacobi), 20 (GS), 11 to 13 (SOR). Jitter and gaps lower the radius slightly.
+2. The note in PLAN ("SOR helps little") is revised: SOR should halve the iterations of GS. Thomas still wins, being exact in one O(n) pass.
+3. Not-a-knot: the first and last rows lose strict dominance when the end gap is much longer than its neighbour (ratio |h1-h0|/(h0+2h1) tends to 1),
+   so Jacobi slows down with a long gap next to an end; Thomas is not affected.
+4. All iterative methods reach the Thomas solution within 1e-11 relative error; Thomas agrees with SciPy within 1e-13.
+
+**B3, gap reconstruction.** Hold, linear, local polynomials through k samples on each side (degree 2k-1) in the Lagrange and Newton forms, natural and not-a-knot splines.
+Runge and Chebyshev on resampled windows. Error estimate from the next divided difference.
+1. Lagrange and Newton give the same values to rounding (1e-12 relative for up to 10 nodes); Newton adds a node in O(n), Lagrange restarts.
+2. Equally spaced high degree on a 4 s window shows Runge growth near the ends; Chebyshev nodes stay bounded.
+3. With 0.4 degrees of noise the cubic (k = 2) beats k = 3 and 4 on short gaps, and higher degrees amplify noise more.
+4. Splines and the local cubic are within 20% of each other up to 0.5 s. Beyond 1 s every method has errors of several degrees, and linear interpolation is
+   no worse than splines in the median.
+5. The divided-difference estimate has the right order of magnitude (within a factor 10) for short gaps without noise, and is useless with noise.
+
+**B4a, EMA as an ODE.** tau y' = x - y. Explicit and implicit Euler, Heun, RK4, AB2, exact exponential, and the stored EMA (fixed alpha 0.5).
+1. Orders 1, 1, 2, 4, 2 with the true x(t); with x known only at samples (linear between them) RK4 falls to order 2.
+2. Stability for h/tau: explicit Euler and Heun below 2, RK4 below about 2.79, AB2 below 1; implicit and exact always. A 1 s gap with tau = 92 ms
+   (the exact equivalent of alpha 0.5 at 64 ms) makes explicit methods blow up unless the gap is skipped.
+3. The fixed-alpha EMA is implicit Euler with tau = h; with jittered steps its effective time constant varies by about +-25%.
+4. With jitter the exact exponential with linear input has the smallest error against the continuous filter, implicit Euler the largest among stable ones.
+
+**B4b, local least squares (Savitzky-Golay type) against the EMA.** Windows of 0.2 to 1 s, degree 2 and 3, normal equations against our QR,
+centered and causal. Measures: noise left, delay by cross-correlation, error on the synthetic truth.
+1. With raw times (seconds since the start) the normal equations lose digits after a few minutes; centering and scaling time fixes it and QR does not need it.
+2. Centered windows have no delay but wait half a window; causal ones lag. At equal noise reduction a causal degree-2 fit lags less than the EMA.
+3. Degree 3 removes less noise than degree 2 at equal window, with less bias on fast transitions.
