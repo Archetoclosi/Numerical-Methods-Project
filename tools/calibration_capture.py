@@ -1,6 +1,6 @@
 """Photos of the printed chessboard with the Mac webcam, opened as Sigillum opens it, with a live window.
 
-Usage:  .venv-capture/bin/python tools/calibration_capture.py
+Usage:  .venv-capture/bin/python tools/calibration_capture.py [total photos, default 25]
         (.venv-capture has OpenCV with windows; create it with
          uv venv --python 3.11 .venv-capture && uv pip install --python .venv-capture/bin/python opencv-python==4.12.0.88 numpy)
 
@@ -27,7 +27,7 @@ def pose_key(corners, w, h):
     return np.r_[c.mean(axis=0) / [w, h], np.ptp(c, axis=0) / [w, h], top / bottom, left / right]
 
 
-def main(index=0):
+def main(index=0, target=TARGET):
     OUT.mkdir(parents=True, exist_ok=True)
     cap = cv2.VideoCapture(index)  # no size requested: same default as Sigillum
     ok, frame = cap.read()
@@ -71,10 +71,10 @@ def main(index=0):
             note = "blurred: hold the board still"
         if key == ord("a"):
             auto = not auto
-        if key == ord("q") or len(keys) >= TARGET:
+        if key == ord("q") or len(keys) >= target:
             break
         state = "no board" if not found else ("new position" if new else "position already taken")
-        lines = [f"photos {len(keys)}/{TARGET}   {state}   automatic {'on' if auto else 'off'} (a)",
+        lines = [f"photos {len(keys)}/{target}   {state}   automatic {'on' if auto else 'off'} (a)",
                  f"image covered: {np.mean(coverage > 0):.0%}   {note if time.time() - last < 1.5 else ''}",
                  "space: save   q: quit"]
         for i, text in enumerate(lines):
@@ -87,4 +87,4 @@ def main(index=0):
 
 
 if __name__ == "__main__":
-    main()
+    main(target=int(sys.argv[1]) if len(sys.argv) > 1 else TARGET)
