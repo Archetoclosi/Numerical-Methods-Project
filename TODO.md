@@ -20,8 +20,9 @@
 - [x] Deciso: riprese di entrambi sempre sul Mac
 - [ ] Disattivare l'inquadratura automatica (Center Stage) e altri effetti video
 - [ ] Usare sempre la stessa risoluzione per calibrazione e riprese, e annotarla
-- [ ] Stampare una scacchiera e incollarla su cartoncino rigido
-- [ ] Fotografarla da una ventina di angolazioni, per calibrare K (webcam del Mac, stessa risoluzione delle riprese)
+- [ ] Stampare `calibration/chessboard_A4.pdf` al 100% (senza "adatta alla pagina") e verificare che la linea misuri 100 mm
+- [ ] Incollarla su cartoncino rigido o compensato, ben piatta
+- [ ] Lanciare `.venv/bin/python tools/calibration_capture.py` e muovere la scacchiera finché salva 25 foto
 - [ ] Registrare 3 video a testa, 1-2 minuti, con `record.py -rec` di Sigillum:
   - [ ] yaw lento, sinistra-destra fino al profilo
   - [ ] occlusioni: mano e telefono davanti al viso

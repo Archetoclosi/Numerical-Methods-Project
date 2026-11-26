@@ -617,3 +617,9 @@ matter far more than any numerical method. This should be said plainly in the re
 **Stop.** B1 to B7 done. A8 still needs recordings. Final external review next, if the user agrees.
 
 Correction: the test count above is 294, not 293.
+
+## 2026-11-26 - Calibration material for A8
+
+A4 chessboard (`calibration/chessboard_A4.pdf`, from `tools/chessboard.py`): 10 x 7 squares of 25 mm, 9 x 6 inner corners, a 100 mm line to check the print scale.
+`tools/calibration_capture.py` takes the photos with the camera opened as Sigillum opens it (no size requested), without a window because our OpenCV
+is headless; photos stay out of git. The calibration itself is part of A8.
