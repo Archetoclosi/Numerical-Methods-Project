@@ -1,0 +1,157 @@
+{
+ "date": "2026-11-26",
+ "seed": 0,
+ "trials": 6,
+ "prediction": "From A8: adding pitch separates the phone cues from natural use with AUC over 0.8, yaw alone stays under 0.7. Gaze: the horizontal iris ratio follows the targets with correlation over 0.9, the vertical one 0.5 to 0.8; with the eyes only the head pitch changes by under 10 degrees while the vertical iris ratio moves by over 3 standard deviations, with the head it changes by over 20; head plus gaze gains at least 0.1 of AUC over head alone.",
+ "predicted_in_advance": true,
+ "figures": [],
+ "tables": [
+  {
+   "title": "Phone cues against natural use",
+   "note": "24 phone cues and 30 natural stretches in six takes; the first 1.5 s of each are skipped. Frames of one take are not independent.",
+   "columns": [
+    "Score",
+    "AUC over instructions",
+    "AUC over frames"
+   ],
+   "rows": [
+    [
+     "yaw only",
+     "0.8083",
+     "0.8077"
+    ],
+    [
+     "yaw and pitch",
+     "0.8792",
+     "0.8787"
+    ],
+    [
+     "head and eyes",
+     "0.9500",
+     "0.9277"
+    ]
+   ]
+  },
+  {
+   "title": "Eyes following the screen targets",
+   "note": "Iris ratios against target angles; 18 targets per take. Signs depend on the image not being mirrored, so magnitudes are shown.",
+   "columns": [
+    "Take",
+    "Glasses",
+    "Correlation, horizontal",
+    "Correlation, vertical",
+    "Degrees per unit, horizontal",
+    "Degrees per unit, vertical"
+   ],
+   "rows": [
+    [
+     "A_1",
+     "yes",
+     "0.974",
+     "0.426",
+     "236",
+     "-194"
+    ],
+    [
+     "A_2",
+     "yes",
+     "0.989",
+     "0.298",
+     "258",
+     "-131"
+    ],
+    [
+     "A_3",
+     "no",
+     "0.992",
+     "0.723",
+     "212",
+     "-250"
+    ],
+    [
+     "B_1",
+     "yes",
+     "0.951",
+     "0.468",
+     "173",
+     "-124"
+    ],
+    [
+     "B_2",
+     "yes",
+     "0.926",
+     "0.108",
+     "165",
+     "6"
+    ],
+    [
+     "B_3",
+     "no",
+     "0.980",
+     "0.266",
+     "163",
+     "-72"
+    ]
+   ]
+  },
+  {
+   "title": "Phone with the eyes only, and with the head",
+   "note": "Changes of the medians against the still segments (for B 2 only the second, the first being excluded).",
+   "columns": [
+    "Take",
+    "Pitch change, eyes only",
+    "Vertical iris change, eyes only (standard deviations while still)",
+    "Pitch change, head"
+   ],
+   "rows": [
+    [
+     "A_1",
+     "-0.3\u00b0",
+     "-0.7",
+     "+17.4\u00b0"
+    ],
+    [
+     "A_2",
+     "+0.1\u00b0",
+     "-0.3",
+     "+16.5\u00b0"
+    ],
+    [
+     "A_3",
+     "+2.7\u00b0",
+     "-0.5",
+     "+19.6\u00b0"
+    ],
+    [
+     "B_1",
+     "+10.7\u00b0",
+     "-0.6",
+     "+14.2\u00b0"
+    ],
+    [
+     "B_2",
+     "+13.9\u00b0",
+     "-18.2",
+     "+21.2\u00b0"
+    ],
+    [
+     "B_3",
+     "+9.6\u00b0",
+     "-2.1",
+     "+10.4\u00b0"
+    ]
+   ]
+  }
+ ],
+ "recommendation": "Use yaw, pitch and the horizontal eye direction; the vertical iris ratio needs a better eye model (an eyeball fit) before it can see eyes looking down. Two people and instructed cues: a demonstration, not a validation.",
+ "valid": true,
+ "failed": [],
+ "claims": [
+  "Adding pitch to yaw separates the phone cues from natural use with AUC 0.879, over the predicted 0.8; but yaw alone already reaches 0.808, against the predicted under 0.7. Here people turned the head towards the phone, unlike the Sigillum sessions of B7 (0.55); our cues were instructed, not spontaneous.",
+  "Adding the eyes raises the AUC to 0.950 over instructions and 0.928 over frames, a gain of 0.071 and 0.049 on head pose: less than the predicted 0.1.",
+  "The horizontal iris ratio follows the screen targets with correlation 0.926 to 0.992 in every take, as predicted. The vertical one is weaker than predicted: 0.11 to 0.72, under 0.5 in five takes of six, because the lids move with the eyes.",
+  "Asked to look at the phone with the eyes only, A keeps the head still (pitch change -0.3 to +2.7 degrees), B does not (+9.6 to +13.9). Even for A the vertical iris ratio barely moves (-0.7 to -0.3 standard deviations, not over 3): it does not see eyes looking down.",
+  "Looking at the phone with the head changes the pitch by +10.4 to +21.2 degrees, over 20 in only 1 take(s) of six, against the prediction."
+ ],
+ "verdict": "Adding pitch to yaw separates the phone cues from natural use with AUC 0.879, over the predicted 0.8; but yaw alone already reaches 0.808, against the predicted under 0.7. Here people turned the head towards the phone, unlike the Sigillum sessions of B7 (0.55); our cues were instructed, not spontaneous. Adding the eyes raises the AUC to 0.950 over instructions and 0.928 over frames, a gain of 0.071 and 0.049 on head pose: less than the predicted 0.1. The horizontal iris ratio follows the screen targets with correlation 0.926 to 0.992 in every take, as predicted. The vertical one is weaker than predicted: 0.11 to 0.72, under 0.5 in five takes of six, because the lids move with the eyes. Asked to look at the phone with the eyes only, A keeps the head still (pitch change -0.3 to +2.7 degrees), B does not (+9.6 to +13.9). Even for A the vertical iris ratio barely moves (-0.7 to -0.3 standard deviations, not over 3): it does not see eyes looking down. Looking at the phone with the head changes the pitch by +10.4 to +21.2 degrees, over 20 in only 1 take(s) of six, against the prediction."
+}

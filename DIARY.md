@@ -760,3 +760,16 @@ Also measured: VIDEO-mode tracking smooths landmarks about 7 times (0.05 against
 
 **What this means for the project.** The synthetic comparisons of A hold as numerical results, but two of their practical motivations (outliers from occlusion,
 reliability from the covariance) do not carry over to MediaPipe's output, which hides occlusions and errs systematically. This belongs in the report.
+
+## 2026-11-26 - B8 done: head pose and gaze on our recordings
+
+24 phone cues and 30 natural stretches in six takes (first 1.5 s of each skipped). Against the committed predictions (two of them partly seen while checking takes):
+- A8 prediction 7, partly: yaw and pitch reach AUC 0.879 (over 0.8, as predicted), but yaw alone already 0.808 (predicted under 0.7). Here people turned the head
+  towards the phone, unlike in Sigillum's sessions (B7, 0.55); our cues were instructed.
+- Gaze 1, partly: the horizontal iris ratio follows the targets in every take (0.926 to 0.992); the vertical one is weak (0.11 to 0.72, under 0.5 in five takes).
+- Gaze 2, refuted: with "eyes only" A keeps the head still but B does not; the vertical iris ratio barely moves when the eyes look down (under 1 standard deviation for A).
+  With the head, pitch changes by 10 to 21 degrees, over 20 in two takes only.
+- Gaze 3, refuted in size: head and eyes reach 0.950 (0.928 over frames), a gain of 0.07 (0.05) over head pose, less than 0.1.
+Exploratory, no prediction: without glasses A's vertical correlation is higher (0.72 against 0.43 and 0.30); B shows no such pattern. Two people: no conclusion.
+Limits: two people, instructed cues, segment-level AUC on 54 stretches, frames of a take not independent. A demonstration, not a validation.
+**Main lesson.** The vertical iris ratio between the lids is a poor measure of looking down; an eyeball model fitted by least squares would be the numerical next step.
