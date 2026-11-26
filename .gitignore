@@ -9,3 +9,4 @@ __pycache__/
 *.frames.csv
 recordings/
 sigillum_path.txt
+.venv-capture/

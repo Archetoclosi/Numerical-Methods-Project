@@ -623,3 +623,5 @@ Correction: the test count above is 294, not 293.
 A4 chessboard (`calibration/chessboard_A4.pdf`, from `tools/chessboard.py`): 10 x 7 squares of 25 mm, 9 x 6 inner corners, a 100 mm line to check the print scale.
 `tools/calibration_capture.py` takes the photos with the camera opened as Sigillum opens it (no size requested), without a window because our OpenCV
 is headless; photos stay out of git. The calibration itself is part of A8.
+
+The user found photographing without seeing too hard. The capture tool now shows a live window (OpenCV with windows in a separate `.venv-capture`), the corners found and the part of the image already covered.

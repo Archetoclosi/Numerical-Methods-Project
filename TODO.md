@@ -22,7 +22,7 @@
 - [ ] Usare sempre la stessa risoluzione per calibrazione e riprese, e annotarla
 - [ ] Stampare `calibration/chessboard_A4.pdf` al 100% (senza "adatta alla pagina") e verificare che la linea misuri 100 mm
 - [ ] Incollarla su cartoncino rigido o compensato, ben piatta
-- [ ] Lanciare `.venv/bin/python tools/calibration_capture.py` e muovere la scacchiera finché salva 25 foto
+- [ ] Lanciare `.venv-capture/bin/python tools/calibration_capture.py`: finestra con anteprima, spazio per salvare, fino a 25 foto e copertura verde di tutta l'immagine
 - [ ] Registrare 3 video a testa, 1-2 minuti, con `record.py -rec` di Sigillum:
   - [ ] yaw lento, sinistra-destra fino al profilo
   - [ ] occlusioni: mano e telefono davanti al viso
