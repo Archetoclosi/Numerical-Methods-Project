@@ -56,6 +56,7 @@ async function update() {
     const d = await r.json();
     if (me !== last) return;
     if (d.missing_data) throw new Error('The Sigillum sessions are not on this computer. Write their folder in sigillum_path.txt or set SIGILLUM_RESULTS.');
+    if (d.unreadable) throw new Error(`The ${d.unreadable}.`);
     if (d.empty) throw new Error(`This session has ${d.length.toFixed(0)} s: choose an earlier start.`);
     data = d; $('err').textContent = ''; draw();
   } catch (e) { if (me === last) $('err').textContent = serverError(e); }

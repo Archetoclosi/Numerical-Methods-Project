@@ -211,7 +211,10 @@ def b1(source: Literal["synthetic", "sigillum"] = "synthetic", duration: float =
     files = sigillum.session_files()
     if not files:
         return {"missing_data": True}
-    segs = sigillum.load(session % len(files))
+    try:
+        segs = sigillum.load(session % len(files))
+    except sigillum.SessionError as e:
+        return {"unreadable": str(e)}
     seg = max(segs, key=lambda g: len(g.t))
     m = (seg.t >= start) & (seg.t <= start + duration)
     if m.sum() < 2:
@@ -253,7 +256,7 @@ def b3(duration: float = Query(0.7, ge=0.05, le=5), sigma: float = Query(0.4, ge
     for meth in interp.METHODS:
         f = interp.fill(r.t, r.x, valid, meth)
         e = f[~valid] - truth(r.t[~valid])
-        out[meth] = {"values": [float(v) if not valid[i] else None for i, v in enumerate(f[m])], "rmse": float(np.sqrt(np.mean(e**2)))}
+        out[meth] = {"values": [float(v) if not ok else None for v, ok in zip(f[m], valid[m])], "rmse": float(np.sqrt(np.mean(e**2)))}
     return {"t": r.t[m].tolist(), "x": [float(v) if ok else None for v, ok in zip(r.x[m], valid[m])], "removed": [float(v) if not ok else None for v, ok in zip(r.x[m], valid[m])],
             "tt": tt.tolist(), "truth": truth(tt).tolist(), "methods": out}
 

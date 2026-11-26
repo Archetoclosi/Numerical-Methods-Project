@@ -31,7 +31,7 @@ def local_fit(t, x, t0, degree, solver="qr", center=True):
 def smooth(t, x, width, degree=2, causal=False, solver="qr", center=True):
     """Smoothed series: at each sample, the local fit over the samples within the window.
 
-    Centered windows use [t - w/2, t + w/2] and need to wait w/2; causal ones use [t - w, t].
+    Centered windows use [t - w/2, t + w/2] and need to wait w/2; causal ones use [t - w, t] and evaluate the fit at the edge of their data.
     Missing samples are skipped and get no value. Windows with too few samples give NaN.
     """
     t, x = np.asarray(t, float), np.asarray(x, float)
@@ -51,7 +51,9 @@ def smooth(t, x, width, degree=2, causal=False, solver="qr", center=True):
 def delay(t, truth, series, max_lag=0.4, step=0.001):
     """Shift d (s) that minimizes the RMS of series(t) - truth(t - d) over the samples; positive means series lags.
 
-    Uses only the samples of series, so the result is not tied to the sampling grid. NaN if fewer than 10 samples are finite.
+    Uses only the samples of series, so the result is not tied to the sampling grid. NaN if fewer than 10 samples are finite,
+    or if the best shift is at the edge of the search (the delay may be larger). A best alignment, which can confuse a change
+    of gain with a shift; not the waiting time of a centered window.
     """
     t, series = np.asarray(t, float), np.asarray(series, float)
     ok = np.isfinite(series) & (t > t[0] + max_lag)
@@ -59,4 +61,19 @@ def delay(t, truth, series, max_lag=0.4, step=0.001):
         return np.nan
     shifts = np.arange(-max_lag, max_lag + step / 2, step)
     cost = [np.mean((series[ok] - truth(t[ok] - d)) ** 2) for d in shifts]
-    return float(shifts[int(np.argmin(cost))])
+    k = int(np.argmin(cost))
+    return np.nan if k in (0, len(shifts) - 1) else float(shifts[k])
+
+
+def window_weights(t, width, degree=2, causal=False):
+    """Rows of the linear map x -> smoothed x: for each sample k with output, (indices, weights). Uses centered time."""
+    t = np.asarray(t, float)
+    out = {}
+    for k in range(len(t)):
+        lo, hi = (t[k] - width, t[k]) if causal else (t[k] - width / 2, t[k] + width / 2)
+        idx = np.flatnonzero((t >= lo) & (t <= hi))
+        if len(idx) > degree + 1:
+            u = (t[idx] - t[k]) / max(np.abs(t[idx] - t[k]).max(), 1e-12)
+            V = np.vander(u, degree + 1, increasing=True)
+            out[k] = (idx, np.linalg.pinv(V)[0])
+    return out

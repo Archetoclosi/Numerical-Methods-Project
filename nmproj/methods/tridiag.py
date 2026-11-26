@@ -54,7 +54,9 @@ def multiply(a, b, c, x):
 
 
 def thomas(a, b, c, d):
-    """LU for tridiagonal matrices, O(n), without pivoting (safe for diagonally dominant matrices)."""
+    """Direct solution: LU elimination and back substitution, two O(n) passes, without pivoting.
+
+    Safe for the spline system, which is strictly diagonally dominant; not for any tridiagonal matrix."""
     n = len(b)
     cp, dp = np.zeros(n), np.zeros(n)
     cp[0], dp[0] = c[0] / b[0], d[0] / b[0]
@@ -79,11 +81,16 @@ class Iterative:
 
 def _iterate(step, a, b, c, d, tol, max_iter, x0):
     x = np.zeros(len(b)) if x0 is None else np.array(x0, float)
-    nd, res = np.linalg.norm(d), []
+    # Relative to |d|, or to the size of the matrix times x when d = 0 (a constant or straight signal).
+    scale = lambda x: np.linalg.norm(d) or max(np.linalg.norm(multiply(np.abs(a), np.abs(b), np.abs(c), np.abs(x))), np.finfo(float).tiny)
+    r0 = np.linalg.norm(multiply(a, b, c, x) - d)
+    if r0 == 0 or r0 / scale(x) <= tol:
+        return Iterative(x, 0, True, [r0 / scale(x)])
+    res = []
     for k in range(1, max_iter + 1):
         x = step(x)
-        res.append(np.linalg.norm(multiply(a, b, c, x) - d) / nd)
-        if res[-1] <= tol:
+        res.append(np.linalg.norm(multiply(a, b, c, x) - d) / scale(x))
+        if res[-1] <= tol or not np.any(multiply(a, b, c, x) - d):
             return Iterative(x, k, True, res)
     return Iterative(x, max_iter, False, res)
 
@@ -132,7 +139,9 @@ def radii(a, b, c, omega=None):
 
 
 def optimal_omega(rho_jacobi):
-    """Young's formula, valid for consistently ordered matrices such as tridiagonal ones."""
+    """Young's formula. Optimal for the asymptotic rate when the matrix is consistently ordered and the Jacobi
+    eigenvalues are real with rho_J < 1, as for natural ends. Not-a-knot ends can give imaginary Jacobi eigenvalues:
+    there it is only a candidate."""
     return 2 / (1 + np.sqrt(1 - rho_jacobi**2))
 
 
@@ -142,10 +151,11 @@ def gershgorin_jacobi(a, b, c):
 
 
 def gauss_seidel_bound(a, b, c):
-    """Infinity-norm bound of the Gauss-Seidel iteration matrix, max beta_i / (1 - alpha_i).
+    """Upper bound on the infinity norm of the Gauss-Seidel iteration matrix, max beta_i / (1 - alpha_i).
 
-    alpha_i, beta_i: |sub-diagonal| and |super-diagonal| over |diagonal|. The matrix is not normal, so this
-    bound, not the spectral radius, sets the rate for the first iterations.
+    alpha_i, beta_i: |sub-diagonal| and |super-diagonal| over |diagonal|. It bounds the error reduction per step in the
+    infinity norm. How fast a given error actually shrinks early on depends on the error: the matrix is not normal,
+    so the radius describes only the long run.
     """
     al, be = np.abs(a) / np.abs(b), np.abs(c) / np.abs(b)
     return float((be / (1 - al)).max())

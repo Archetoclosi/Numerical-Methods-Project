@@ -71,3 +71,28 @@ def test_api(path):
     from fastapi.testclient import TestClient
     from app.server import app
     assert TestClient(app).get("/api/" + path).status_code == 200
+
+
+def test_window_weights_reproduce_the_fit():
+    rng = np.random.default_rng(3)
+    t = np.cumsum(rng.uniform(0.04, 0.09, 80))
+    x = np.sin(3 * t) + rng.normal(0, .3, 80)
+    W = smooth.window_weights(t, 0.4, 2)
+    y = smooth.smooth(t, x, 0.4, 2)
+    for k, (idx, w) in W.items():
+        assert np.isclose(w @ x[idx], y[k])
+    assert set(W) == set(np.flatnonzero(np.isfinite(y)))
+
+
+def test_delay_beyond_the_search_is_flagged():
+    t = np.arange(0, 20, 0.02)
+    f = lambda s: np.sin(0.7 * s) + 0.4 * np.sin(1.9 * s)
+    assert abs(smooth.delay(t, f, f(t - 0.25)) - 0.25) < 0.003
+    assert np.isnan(smooth.delay(t, f, f(t - 0.6)))
+
+
+def test_noise_from_weights_matches_theory_for_the_ema():
+    from nmproj.experiments import b4b
+    t = np.arange(400) * 0.064
+    v = b4b.noise_from_weights(t, None, t > 2)
+    assert abs(v - 1 / np.sqrt(3)) < 0.005

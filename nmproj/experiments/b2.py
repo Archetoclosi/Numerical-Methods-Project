@@ -64,7 +64,10 @@ def run(out=Path("results/B2")):
                     scan = {om: tri.sor(a, b, c, d, om).iterations for om in np.round(np.arange(0.9, 1.31, 0.02), 2)}
                     best = min(scan, key=lambda o: (scan[o], abs(o - 1)))
                     lap = solve_banded((1, 1), banded(a, b, c), d)
-                    rows.append(dict(kind=kind, ends=ends, n=n, rho_j=rad["jacobi"], rho_gs=rad["jacobi"] ** 2, rho_gs_numpy=rad["gauss_seidel"], omega=w, best_omega=best, best_it=scan[best],
+                    gr = np.array(tri.gauss_seidel(a, b, c, d, tol=1e-15, max_iter=200).residuals)
+                    kk = np.flatnonzero((gr < 1e-3) & (gr > 1e-13))
+                    gs_rate = float((gr[kk[-1]] / gr[kk[0]]) ** (1 / (kk[-1] - kk[0])))
+                    rows.append(dict(gs_rate=gs_rate, kind=kind, ends=ends, n=n, rho_j=rad["jacobi"], rho_gs=rad["jacobi"] ** 2, rho_gs_numpy=rad["gauss_seidel"], omega=w, best_omega=best, best_it=scan[best],
                                      gersh=tri.gershgorin_jacobi(a, b, c), gs_bound=tri.gauss_seidel_bound(a, b, c),
                                      thomas_vs_lapack=float(np.linalg.norm(ref - lap) / np.linalg.norm(lap)), **{f"{k}_{i}": v[j] for k, v in rec.items() for j, i in enumerate(("it", "ok", "err"))}))
     T = {}
@@ -81,9 +84,9 @@ def run(out=Path("results/B2")):
     def agg(kind, ends, n, key, fn=np.median):
         return float(fn([r[key] for r in rows if r["kind"] == kind and r["ends"] == ends and r["n"] == n]))
     cases = [(k, e) for k in ("uniform", "jitter", "gap in the middle", "gap at the end") for e in ("natural", "not-a-knot")]
-    t1 = [[k, e, n, f"{agg(k, e, n, 'rho_j'):.3f}", f"{agg(k, e, n, 'gersh'):.3f}", f"{agg(k, e, n, 'rho_gs'):.3f}", f"{agg(k, e, n, 'rho_gs_numpy'):.3f}", f"{agg(k, e, n, 'gs_bound'):.3f}",
-           f"{agg(k, e, n, 'omega'):.3f}", f"{agg(k, e, n, 'best_omega'):.2f}"] for k, e in cases for n in (30, 300)]
-    t2 = [[k, e, n, *(f"{agg(k, e, n, m + '_it'):.0f}" for m in ("jacobi", "gauss_seidel", "sor")), f"{agg(k, e, n, 'best_it'):.0f}",
+    t1 = [[k, e, n - 2, f"{agg(k, e, n, 'rho_j'):.3f}", f"{agg(k, e, n, 'gersh'):.3f}", f"{agg(k, e, n, 'rho_gs'):.3f}", f"{agg(k, e, n, 'rho_gs_numpy'):.3f}", f"{agg(k, e, n, 'gs_bound'):.3f}",
+           f"{agg(k, e, n, 'omega'):.3f}", f"{agg(k, e, n, 'best_omega'):.2f}", f"{agg(k, e, n, 'gs_rate'):.3f}"] for k, e in cases for n in (30, 300)]
+    t2 = [[k, e, n - 2, *(f"{agg(k, e, n, m + '_it'):.0f}" for m in ("jacobi", "gauss_seidel", "sor")), f"{agg(k, e, n, 'best_it'):.0f}",
            f"{max(agg(k, e, n, m + '_err', np.max) for m in ('jacobi', 'gauss_seidel', 'sor')):.0e}", f"{agg(k, e, n, 'thomas_vs_lapack', np.max):.0e}"] for k, e in cases for n in (30, 300)]
     t3 = [[n, *(("–" if not np.isfinite(T[n][m]) else f"{T[n][m]:.0f}") for m in ("thomas", "jacobi", "gauss_seidel", "sor", "lapack"))] for n in SIZES]
 
@@ -107,8 +110,8 @@ def run(out=Path("results/B2")):
         axs[1].legend(frameon=False, fontsize=8)
         return fig
 
-    tabs = [report.table("Spectral radii and their bounds", ["Nodes", "Ends", "Unknowns", "Jacobi radius", "Gershgorin bound", "Gauss-Seidel radius, rho_J²", "Same, NumPy eigenvalues", "Its infinity-norm bound", "Young's omega", "Best omega in a scan"], t1,
-                         "Medians over trials. For tridiagonal matrices the Gauss-Seidel radius is exactly the square of the Jacobi one; NumPy's eigenvalues of the non-normal iteration matrix drift from it. The scan tries omega from 0.90 to 1.30 in steps of 0.02."),
+    tabs = [report.table("Spectral radii and their bounds", ["Nodes", "Ends", "Unknowns", "Jacobi radius", "Gershgorin bound", "Gauss-Seidel radius, rho_J²", "Same, NumPy eigenvalues", "Its infinity-norm bound", "Young's omega (a candidate for not-a-knot ends)", "Best omega in a scan", "Gauss-Seidel residual ratio, measured"], t1,
+                         "Medians over trials. For tridiagonal matrices the Gauss-Seidel radius is exactly the square of the Jacobi one; NumPy's eigenvalues of the non-normal iteration matrix drift from it. The scan tries omega from 0.90 to 1.30 in steps of 0.02. Measured ratio: geometric mean of the residual reduction between 1e-3 and 1e-13, for the right sides of this experiment."),
             report.table("Iterations to a relative residual of 1e-12", ["Nodes", "Ends", "Unknowns", "Jacobi", "Gauss-Seidel", "SOR", "SOR, best omega", "Worst error against Thomas", "Thomas against LAPACK"], t2),
             report.table("Time per solve, jittered nodes", ["Unknowns", "Thomas", "Jacobi", "Gauss-Seidel", "SOR", "LAPACK solve_banded"], t3, "Microseconds. Our methods run in Python loops (Jacobi vectorized); LAPACK is compiled.")]
     for tb in tabs:
@@ -117,7 +120,7 @@ def run(out=Path("results/B2")):
             print("  ".join(map(str, r)))
     d = dict(agg=agg, T=T, rows=rows)
     report.save(out, SEED, TRIALS, PREDICTION, claims(d), tables=tabs,
-                recommendation="Thomas for the spline system: exact, O(n), and the system is always diagonally dominant. Iterative methods only as a lesson on non-normal convergence.",
+                recommendation="Thomas for the spline system: a direct O(n) solution, safe because the system is strictly diagonally dominant with both end conditions. Iterative methods only as a lesson on non-normal convergence.",
                 figures=[report.figure(out, "convergence", "Convergence and cost", "Left: one system with 300 jittered nodes, natural ends. Right: time against size.", draw)])
 
 
@@ -130,11 +133,12 @@ def claims(d):
         ("Gershgorin bounds the Jacobi radius by {a:.3f} with natural ends at any spacing, and the radius is {b:.3f} (uniform) to {c:.3f} (gap), as predicted.",
          {"a": max(a(k, N, n, "gersh", np.max) for k in ("uniform", "jitter", "gap in the middle") for n in (30, 300)), "b": a(U, N, 300, "rho_j"), "c": a("gap in the middle", N, 300, "rho_j")},
          max(a(k, N, n, "gersh", np.max) for k in ("uniform", "jitter", "gap in the middle") for n in (30, 300)) <= 0.5 + 1e-12),
-        ("Jacobi needs {a:.0f} iterations as predicted, but Gauss-Seidel {b:.0f} and SOR {c:.0f} instead of about 20 and 12 (300 nodes, uniform).",
+        ("Jacobi needs {a:.0f} iterations as predicted, but Gauss-Seidel {b:.0f} and SOR {c:.0f} instead of about 20 and 12 (300 nodes, 298 unknowns, uniform).",
          {"a": a(U, N, 300, "jacobi_it"), "b": a(U, N, 300, "gauss_seidel_it"), "c": a(U, N, 300, "sor_it")},
          abs(a(U, N, 300, "jacobi_it") - 40) <= 3 and a(U, N, 300, "gauss_seidel_it") > 22 and a(U, N, 300, "sor_it") > 15),
-        ("The reason: their iteration matrices are not normal. For about n steps Gauss-Seidel shrinks the residual by the infinity-norm bound 1/3, not by its radius {r:.3f}; NumPy itself reports {q:.3f} for that radius at 300 unknowns.",
-         {"r": a(U, E, 300, "rho_gs"), "q": a(U, E, 300, "rho_gs_numpy")}, abs(a(U, N, 300, "gs_bound") - 1 / 3) < 1e-9 and a(U, E, 300, "rho_gs_numpy") > 1.1 * a(U, E, 300, "rho_gs")),
+        ("On the right sides of this experiment Gauss-Seidel shrinks the residual by {m:.3f} per step, close to its infinity-norm bound 1/3 and above its radius {r:.3f}. How fast an error shrinks early on depends on the error: the iteration matrix is not normal, and NumPy itself reports {q:.3f} for that radius at 298 unknowns.",
+         {"m": a(U, N, 300, "gs_rate"), "r": a(U, N, 300, "rho_gs"), "q": a(U, E, 300, "rho_gs_numpy")},
+         0.3 < a(U, N, 300, "gs_rate") <= 1 / 3 + 0.01 and abs(a(U, N, 300, "gs_bound") - 1 / 3) < 1e-9 and a(U, E, 300, "rho_gs_numpy") > 1.1 * a(U, E, 300, "rho_gs")),
         ("So SOR saves {p:.0%} of the Gauss-Seidel iterations, not half; even the best omega of a scan gives {b:.0f} against {c:.0f} with Young's omega.",
          {"p": 1 - a(U, N, 300, "sor_it") / a(U, N, 300, "gauss_seidel_it"), "b": a(U, N, 300, "best_it"), "c": a(U, N, 300, "sor_it")},
          0.05 < 1 - a(U, N, 300, "sor_it") / a(U, N, 300, "gauss_seidel_it") < 0.3 and a(U, N, 300, "best_it") >= a(U, N, 300, "sor_it") - 1),
@@ -142,6 +146,6 @@ def claims(d):
          {"g": a("gap at the end", E, 300, "gersh"), "r": a("gap at the end", E, 300, "rho_j"), "j": a("gap at the end", E, 300, "jacobi_it"), "s": a("gap at the end", E, 300, "sor_it"), "t": a("gap at the end", N, 300, "sor_it")},
          a("gap at the end", E, 300, "gersh") > 0.8 and a("gap at the end", E, 300, "jacobi_it") <= 41 and a("gap at the end", E, 300, "sor_it") > a("gap at the end", N, 300, "sor_it") + 3),
         ("All iterative solutions are within {w:.0e} of Thomas, and Thomas within {l:.0e} of LAPACK.", {"w": worst, "l": lap}, worst < 1e-11 and lap < 1e-13),
-        ("Thomas is exact in one pass and the cheapest of our sequential codes; our vectorized Jacobi is faster in Python above a few hundred unknowns ({j:.0f} against {t:.0f} µs at 1000), and LAPACK beats both ({l:.0f} µs).",
+        ("Thomas gives the direct solution, to rounding, in two O(n) passes and is the cheapest of our sequential codes; our vectorized Jacobi is faster in Python above a few hundred unknowns ({j:.0f} against {t:.0f} µs at 1000), and LAPACK beats both ({l:.0f} µs).",
          {"j": T[1000]["jacobi"], "t": T[1000]["thomas"], "l": T[1000]["lapack"]},
          T[1000]["thomas"] < T[1000]["gauss_seidel"] and T[1000]["jacobi"] < T[1000]["thomas"] and T[1000]["lapack"] < T[1000]["jacobi"])]

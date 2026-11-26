@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
+LABELS = ("none", "safe", "distracted", "photographing", "multi_viewer")  # anything else becomes "unknown"
 ALPHA = 0.5          # EMA already applied to the stored angles
 MAX_STEP = 1.0       # s: a longer pause between records splits the segment
 
@@ -61,18 +62,25 @@ def split(records):
         valid = np.array([bool(x["head_present"]) for x in f])
         val = lambda k: np.where(valid, [float(x[k]) for x in f], np.nan)
         ts = np.array([d["timestamp"] for d in g]) / 1000
-        out.append(Segment(ts - ts[0], val("yaw"), val("pitch"), val("gaze_score"), valid, np.array([d["scenario_label"] for d in g])))
+        out.append(Segment(ts - ts[0], val("yaw"), val("pitch"), val("gaze_score"), valid, np.array([d["scenario_label"] if d.get("scenario_label") in LABELS else "unknown" for d in g])))
     return out
 
 
 def session_files():
     r = root()
-    return sorted(r.glob("**/SESS_*.jsonl")) if r is not None and r.is_dir() else []
+    return sorted(p for p in r.glob("**/SESS_*.jsonl") if p.is_file()) if r is not None and r.is_dir() else []
+
+
+class SessionError(Exception):
+    """A session could not be read. The message names the session number only, never its path or content."""
 
 
 def load(index):
-    with open(session_files()[index]) as fh:
-        return split(json.loads(line) for line in fh if line.strip())
+    try:
+        with open(session_files()[index]) as fh:
+            return split(json.loads(line) for line in fh if line.strip())
+    except (OSError, ValueError, KeyError, TypeError):
+        raise SessionError(f"session {index} could not be read") from None
 
 
 def gaps(seg):

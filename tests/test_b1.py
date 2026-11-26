@@ -66,7 +66,7 @@ def test_draw_matches_quantiles_and_correlation():
     assert np.allclose(np.quantile(d, signal.LEVELS[2:7]), signal.DT_QUANTILES[2:7], rtol=.02)
     assert d.min() >= signal.DT_QUANTILES[0] and d.max() <= signal.DT_QUANTILES[-1]
     z = np.argsort(np.argsort(d))
-    assert .38 < np.corrcoef(z[:-1], z[1:])[0, 1] < .48
+    assert .38 < np.corrcoef(z[:-1], z[1:])[0, 1] < .48  # rank correlation of the latent .45; Pearson is checked below
     i = signal.draw(signal.DT_QUANTILES, rng, 40000)
     assert abs(np.corrcoef(i[:-1], i[1:])[0, 1]) < .03
 
@@ -135,3 +135,37 @@ def test_no_default_location(monkeypatch, tmp_path):
     (tmp_path / "p.txt").write_text(str(tmp_path) + "\n")
     monkeypatch.setattr(sigillum, "CONFIG", tmp_path / "p.txt")
     assert sigillum.root() == tmp_path
+
+
+def test_labels_are_a_closed_list_and_errors_name_no_path(monkeypatch, tmp_path):
+    s, = sigillum.split([rec(0, label="safe"), rec(.1, label="NAME_OF_SOMEONE")])
+    assert list(s.label) == ["safe", "unknown"]
+    d = tmp_path / "PRIVATE_PERSON"
+    d.mkdir()
+    (d / "SESS_A.jsonl").mkdir()            # a folder with a session name is skipped
+    (d / "SESS_B.jsonl").write_text("{not json")
+    monkeypatch.setenv("SIGILLUM_RESULTS", str(tmp_path))
+    assert [p.name for p in sigillum.session_files()] == ["SESS_B.jsonl"]
+    with pytest.raises(sigillum.SessionError) as e:
+        sigillum.load(0)
+    assert "PRIVATE" not in str(e.value) and "SESS" not in str(e.value) and e.value.__cause__ is None
+    from fastapi.testclient import TestClient
+    from app.server import app
+    text = TestClient(app).get("/api/b1?source=sigillum").text
+    assert "PRIVATE" not in text and "unreadable" in text
+
+
+def test_latent_correlation_gives_the_measured_pearson():
+    d = signal.draw(signal.DT_QUANTILES, np.random.default_rng(8), 200000, signal.LATENT_CORRELATION)
+    assert abs(np.corrcoef(d[:-1], d[1:])[0, 1] - signal.DT_CORRELATION) < 0.01
+
+
+def test_generated_gaps_follow_the_measured_definition():
+    rng = np.random.default_rng(9)
+    L = []
+    for _ in range(80):
+        r = signal.record(rng, signal.make_truth(rng, 60), 60, 0, 0.2)
+        k = np.flatnonzero(r.valid)
+        j = np.flatnonzero(np.diff(k) > 1)
+        L += list(r.t[k[j + 1]] - r.t[k[j]])
+    assert abs(np.median(L) / signal.GAP_QUANTILES[4] - 1) < 0.1

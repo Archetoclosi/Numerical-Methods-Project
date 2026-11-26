@@ -85,5 +85,5 @@ def claims(d):
          {"a": d["raw"], "b": d["ratio"]}, d["raw"] < 0.5 and 2 < d["ratio"] < 4),
         ("Consecutive frame intervals are correlated ({a:.2f} in the median session), against the prediction: the jitter is not independent from frame to frame.",
          {"a": d["corr"]}, d["corr"] > 0.3),
-        ("Frames without head are {a:.1%} in distracted and {b:.1%} in safe: treating gaps as missing at random would bias any distraction index.",
+        ("Frames without head are {a:.1%} in distracted and {b:.1%} in safe: gaps depend on behavior, so an index that ignores them would undercount distraction unless its rule for gaps accounts for this.",
          {"a": rate("distracted"), "b": rate("safe")}, rate("distracted") > 2 * rate("safe"))]

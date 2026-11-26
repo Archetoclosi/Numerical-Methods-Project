@@ -9,7 +9,8 @@ from scipy.special import ndtr
 LEVELS = np.array([0, .01, .05, .25, .5, .75, .95, .99, 1.0])
 DT_QUANTILES = np.array([.030, .045, .048, .057, .064, .070, .079, .097, .267])
 GAP_QUANTILES = np.array([.09, .096, .111, .13, .19, .402, 3.147, 13.799, 70.506])
-DT_CORRELATION = 0.45
+DT_CORRELATION = 0.45   # Pearson correlation of consecutive intervals, as measured
+LATENT_CORRELATION = None  # normal-scale parameter that gives it, set below
 
 
 @dataclass(frozen=True)
@@ -59,7 +60,8 @@ def make_truth(rng, duration=30.0, spread=25.0, hold=(0.8, 3.0), width=(0.08, 0.
 def draw(quantiles, rng, n, correlation=0.0):
     """Samples from a distribution given by its quantiles at LEVELS (log interpolation).
 
-    correlation: of consecutive samples on the underlying normal scale (Gaussian copula).
+    correlation: of consecutive samples on the underlying normal scale (Gaussian copula). The Pearson
+    correlation of the samples is smaller; latent_for() finds the parameter for a wanted one.
     """
     z = rng.standard_normal(n)
     for k in range(1, n):
@@ -67,19 +69,38 @@ def draw(quantiles, rng, n, correlation=0.0):
     return np.exp(np.interp(ndtr(z), LEVELS, np.log(quantiles)))
 
 
+def latent_for(pearson, quantiles, n=200000, seed=0):
+    """Latent correlation whose samples have the given Pearson correlation of consecutive values (bisection)."""
+    lo, hi = 0.0, 0.999
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        d = draw(quantiles, np.random.default_rng(seed), n, mid)
+        lo, hi = (mid, hi) if np.corrcoef(d[:-1], d[1:])[0, 1] < pearson else (lo, mid)
+    return (lo + hi) / 2
+
+
+LATENT_CORRELATION = 0.576  # latent_for(DT_CORRELATION, DT_QUANTILES), checked by a test
+
+
 def record(rng, truth, duration=30.0, sigma=0.5, gap_rate=0.1, max_gap=None, jitter=True):
     """Sample a truth. gap_rate: gaps per second, with measured durations (capped at max_gap)."""
     if sigma < 0 or gap_rate < 0:
         raise ValueError("sigma and gap_rate must be >= 0")
     n = int(duration / np.min(DT_QUANTILES)) + 2
-    dt = draw(DT_QUANTILES, rng, n, DT_CORRELATION) if jitter else np.full(n, np.interp(0.5, LEVELS, DT_QUANTILES))
+    dt = draw(DT_QUANTILES, rng, n, LATENT_CORRELATION) if jitter else np.full(n, np.interp(0.5, LEVELS, DT_QUANTILES))
     t = np.r_[0.0, np.cumsum(dt)]
     t = t[t <= duration]
     x = truth(t) + sigma * rng.standard_normal(len(t))
     valid = np.ones(len(t), bool)
+    # A gap is measured from the last valid sample to the next one (as in B1): start at a sample, end at the sample
+    # nearest to start + duration, removing at least one sample in between.
     for s in rng.uniform(0, duration, rng.poisson(gap_rate * duration)):
         d = draw(GAP_QUANTILES, rng, 1)[0]
         d = min(d, max_gap) if max_gap else d
-        valid &= ~((t > s) & (t < s + d))
+        i = int(np.searchsorted(t, s))
+        if i >= len(t) - 2:
+            continue
+        e = max(int(np.argmin(np.abs(t - t[i] - d))), i + 2)
+        valid[i + 1:e] = False
     valid[[0, -1]] = True
     return Recording(t, np.where(valid, x, np.nan), truth, valid)

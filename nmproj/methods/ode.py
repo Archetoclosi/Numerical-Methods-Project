@@ -75,8 +75,11 @@ def run(method, t, x, tau, true_x=None, alpha=0.5, restart_after=None):
             elif method == "exact, held input":
                 y = xb + (y - xb) * np.exp(-h / tau)
             elif method == "exact, linear input":
-                s = (xb - xa) / h
-                y = xb - s * tau + (y - xa + s * tau) * np.exp(-h / tau)
+                # Same as x_b - s tau + (y - x_a + s tau) e^(-z), rewritten without cancellation for small z = h / tau.
+                z = h / tau
+                e = np.exp(-z)
+                phi = z * z / 2 * (1 - z / 3 * (1 - z / 4 * (1 - z / 5))) if z < 1e-2 else z + np.expm1(-z)
+                y = y * e + xa * (1 - e) + (xb - xa) / h * tau * phi
             else:
                 y = y + alpha * (xb - y)
         out[k], last = y, k

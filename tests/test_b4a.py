@@ -74,3 +74,26 @@ def test_missing_samples_and_restart():
 def test_rejects_unknown_method():
     with pytest.raises(ValueError):
         ode.run("RK5", [0, 1], [0, 1], 1)
+
+
+def test_ab2_with_variable_steps_and_heun_start():
+    t, x, tau = np.array([0, .04, .2, .25]), np.array([0, 1, -1, 2.0]), .2
+    y = ode.run("AB2", t, x, tau)
+    f = lambda yy, xx: (xx - yy) / tau
+    p = 0 + .04 * f(0, 0)
+    y1 = 0 + .02 * (f(0, 0) + f(p, 1))
+    r = .16 / .04
+    y2 = y1 + .16 * ((1 + r / 2) * f(y1, 1) - r / 2 * f(0, 0))
+    r = .05 / .16
+    y3 = y2 + .05 * ((1 + r / 2) * f(y2, -1) - r / 2 * f(y1, 1))
+    assert np.allclose(y, [0, y1, y2, y3])
+
+
+def test_exact_linear_formula_for_tiny_steps():
+    y = ode.run("exact, linear input", [0, 1e-10], [0, 1], 1.0)
+    assert np.isclose(y[1], 1e-10 / 2, rtol=1e-6)
+    for z in (1e-3, 0.5, 5.0):  # both branches against the textbook form; the filter starts at y = x_a
+        h, tau, xa, xb = z, 1.0, -0.2, 0.7
+        s = (xb - xa) / h
+        ref = xb - s * tau + (xa - xa + s * tau) * np.exp(-h / tau)
+        assert np.isclose(ode.run("exact, linear input", [0, h], [xa, xb], tau)[1], ref, rtol=1e-12)

@@ -68,154 +68,232 @@
   },
   {
    "title": "Noise, delay and error",
-   "note": "Medians over 40 synthetic signals with 0.4\u00b0 noise. Centered windows have no delay in the output but are known only half a window later. No output (too few samples per window): centered, degree 3, 0.2 s, causal, degree 3, 0.2 s.",
+   "note": "Medians over 40 synthetic signals with 0.4\u00b0 noise. Centered windows have no delay in the output but are known only half a window later. No output (too few samples per window): centered, degree 3, 0.2 s, causal, degree 3, 0.2 s. Noise left: RMS output for unit white noise, fresh in every trial; 'from the weights' is its expected value, median over the trials (5 trials for the recursive filters). Common samples: those where every method with output on over 90% of samples has a value.",
    "columns": [
     "Method",
     "RMS error against the truth",
+    "Same, on samples common to all",
     "Noise left (1\u00b0 in)",
+    "5% to 95%",
+    "From the weights",
     "Delay",
-    "Largest error"
+    "Largest error",
+    "Output on"
    ],
    "rows": [
     [
      "EMA, fixed alpha 0.5",
-     "0.95\u00b0",
-     "0.47\u00b0",
+     "0.98\u00b0",
+     "0.96\u00b0",
+     "0.584",
+     "0.540 to 0.631",
+     "0.577",
      "58 ms",
-     "4.7\u00b0"
+     "5.1\u00b0",
+     "100%"
     ],
     [
      "exact filter, tau 92 ms",
-     "1.33\u00b0",
-     "0.38\u00b0",
+     "1.39\u00b0",
+     "1.39\u00b0",
+     "0.507",
+     "0.459 to 0.561",
+     "0.502",
      "87 ms",
-     "6.6\u00b0"
+     "7.0\u00b0",
+     "100%"
     ],
     [
      "exact filter, tau 184 ms",
-     "2.32\u00b0",
-     "0.28\u00b0",
+     "2.43\u00b0",
+     "2.43\u00b0",
+     "0.396",
+     "0.340 to 0.432",
+     "0.386",
      "161 ms",
-     "10.1\u00b0"
+     "10.4\u00b0",
+     "100%"
     ],
     [
      "exact filter, tau 369 ms",
-     "3.75\u00b0",
-     "0.20\u00b0",
-     "288 ms",
-     "13.5\u00b0"
+     "3.83\u00b0",
+     "3.83\u00b0",
+     "0.293",
+     "0.235 to 0.331",
+     "0.286",
+     "289 ms",
+     "13.8\u00b0",
+     "100%"
     ],
     [
      "centered, degree 2, 0.2 s",
      "0.30\u00b0",
-     "0.61\u00b0",
-     "0 ms",
-     "0.7\u00b0"
+     "\u2013",
+     "0.765",
+     "0.601 to 0.926",
+     "0.758",
+     "-1 ms",
+     "0.7\u00b0",
+     "11%"
     ],
     [
      "centered, degree 2, 0.4 s",
      "0.26\u00b0",
-     "0.47\u00b0",
+     "0.26\u00b0",
+     "0.617",
+     "0.566 to 0.673",
+     "0.615",
      "0 ms",
-     "1.0\u00b0"
+     "1.0\u00b0",
+     "99%"
     ],
     [
      "centered, degree 2, 0.6 s",
-     "0.29\u00b0",
-     "0.36\u00b0",
+     "0.30\u00b0",
+     "0.31\u00b0",
+     "0.502",
+     "0.448 to 0.557",
+     "0.497",
      "0 ms",
-     "1.8\u00b0"
+     "1.9\u00b0",
+     "100%"
     ],
     [
      "centered, degree 2, 1 s",
+     "0.63\u00b0",
      "0.64\u00b0",
-     "0.28\u00b0",
-     "0 ms",
-     "3.4\u00b0"
+     "0.397",
+     "0.334 to 0.439",
+     "0.383",
+     "1 ms",
+     "3.6\u00b0",
+     "100%"
     ],
     [
      "centered, degree 3, 0.4 s",
      "0.26\u00b0",
-     "0.49\u00b0",
+     "0.26\u00b0",
+     "0.633",
+     "0.576 to 0.693",
+     "0.632",
      "0 ms",
-     "0.9\u00b0"
+     "0.9\u00b0",
+     "98%"
     ],
     [
      "centered, degree 3, 0.6 s",
-     "0.28\u00b0",
-     "0.37\u00b0",
+     "0.30\u00b0",
+     "0.30\u00b0",
+     "0.509",
+     "0.455 to 0.579",
+     "0.508",
      "0 ms",
-     "1.6\u00b0"
+     "1.6\u00b0",
+     "100%"
     ],
     [
      "centered, degree 3, 1 s",
-     "0.61\u00b0",
-     "0.28\u00b0",
+     "0.62\u00b0",
+     "0.62\u00b0",
+     "0.401",
+     "0.337 to 0.441",
+     "0.387",
      "0 ms",
-     "3.1\u00b0"
+     "3.4\u00b0",
+     "100%"
     ],
     [
      "causal, degree 2, 0.2 s",
      "0.39\u00b0",
-     "0.88\u00b0",
+     "\u2013",
+     "0.975",
+     "0.883 to 1.048",
+     "0.972",
      "0 ms",
-     "1.2\u00b0"
+     "1.2\u00b0",
+     "63%"
     ],
     [
      "causal, degree 2, 0.4 s",
-     "0.39\u00b0",
-     "0.74\u00b0",
-     "0 ms",
-     "1.5\u00b0"
+     "0.40\u00b0",
+     "0.40\u00b0",
+     "0.884",
+     "0.820 to 0.953",
+     "0.879",
+     "1 ms",
+     "1.6\u00b0",
+     "100%"
     ],
     [
      "causal, degree 2, 0.6 s",
      "0.57\u00b0",
-     "0.63\u00b0",
-     "6 ms",
-     "2.9\u00b0"
+     "0.57\u00b0",
+     "0.795",
+     "0.739 to 0.875",
+     "0.790",
+     "7 ms",
+     "3.0\u00b0",
+     "100%"
     ],
     [
      "causal, degree 2, 1 s",
+     "1.26\u00b0",
      "1.25\u00b0",
-     "0.53\u00b0",
-     "27 ms",
-     "5.0\u00b0"
+     "0.672",
+     "0.601 to 0.739",
+     "0.666",
+     "28 ms",
+     "4.9\u00b0",
+     "100%"
     ],
     [
      "causal, degree 3, 0.4 s",
-     "0.38\u00b0",
-     "0.87\u00b0",
+     "0.39\u00b0",
+     "0.39\u00b0",
+     "0.970",
+     "0.898 to 1.031",
+     "0.965",
      "0 ms",
-     "1.2\u00b0"
+     "1.2\u00b0",
+     "98%"
     ],
     [
      "causal, degree 3, 0.6 s",
-     "0.40\u00b0",
-     "0.77\u00b0",
-     "-1 ms",
-     "1.5\u00b0"
+     "0.41\u00b0",
+     "0.41\u00b0",
+     "0.906",
+     "0.852 to 0.985",
+     "0.909",
+     "0 ms",
+     "1.5\u00b0",
+     "100%"
     ],
     [
      "causal, degree 3, 1 s",
      "0.71\u00b0",
-     "0.65\u00b0",
-     "3 ms",
-     "3.1\u00b0"
+     "0.71\u00b0",
+     "0.799",
+     "0.744 to 0.877",
+     "0.803",
+     "4 ms",
+     "3.0\u00b0",
+     "100%"
     ]
    ]
   }
  ],
- "recommendation": "Offline (computing the index after the fact): centered degree-2 fits of about 0.4 s. Online: a short exponential filter; causal polynomial fits only if low lag matters more than noise.",
+ "recommendation": "A candidate, not validated on real data: offline, centered degree-2 fits of about 0.4 s; online, a short exponential filter.",
  "valid": true,
  "failed": [],
  "claims": [
-  "With raw time the normal equations break down from 60 s on and already lose digits at 10 s (2e-05); with centered time they are exact to 5e-16.",
-  "Against the prediction, QR needs centering too: with raw time it reaches 3e-04 after an hour, because the Vandermonde matrix itself has condition number 1e+24. QR loses digits like cond(V), the normal equations like its square.",
-  "The fixed-alpha EMA lags 58 ms and leaves 0.47 of 1 degree of noise; a centered degree-2 fit over 0.4 s leaves 0.47 with no lag in its output, but it is known 0.2 s later. Its error against the truth is 0.26 degrees against 0.95.",
-  "Causal fits lag little (degree 2 over 1 s: 27 ms) but extrapolate, and no causal setting tried removes as much noise as the EMA (best 0.53 against 0.47). The predicted comparison at equal noise could not be made.",
-  "Degree 3 leaves more noise than degree 2 in causal windows (0.87 against 0.74 over 0.4 s), as predicted; centered, the two are within 0.02.",
-  "Longer exact filters trade noise for delay as the theory says: tau 92, 184 and 369 ms lag 87, 161 and 288 ms."
+  "With raw time the normal equations break down from 60 s on and already lose digits at 10 s (2e-05); with centered time they agree with NumPy to 5e-16.",
+  "Against the prediction, QR needs centering too: with raw time it reaches 3e-04 after an hour, where the Vandermonde matrix has condition number 1e+24.",
+  "With fresh noise in every trial the noise left matches the value expected from the weights within 3.6% for every method, slightly more than the 3% predicted; the median of a root mean square sits a little below its expected value.",
+  "The EMA leaves 0.58 of the noise (theory 0.577) and the centered degree-2 fit over 0.4 s leaves 0.62: the EMA removes more noise. Earlier figures of 0.47 for both came from one lucky noise realization reused in every trial.",
+  "Yet the fit is much closer to the truth: 0.26 degrees against 0.98, also on the samples where every method has an output (0.26 against 0.96). The EMA lags 58 ms; the fit has no lag but is known 0.2 s later.",
+  "Causal fits lag little (degree 2 over 1 s: 28 ms) because they fit up to the newest sample, and none of those tried removes as much noise as the EMA (best 0.67). The comparison at equal noise could not be made.",
+  "Degree 3 leaves more noise than degree 2 at equal window in every setting with output (6 of 6).",
+  "Longer exact filters trade noise for delay: tau 92, 184 and 369 ms lag 87, 161 and 289 ms and leave 0.51, 0.40 and 0.29 of the noise."
  ],
- "verdict": "With raw time the normal equations break down from 60 s on and already lose digits at 10 s (2e-05); with centered time they are exact to 5e-16. Against the prediction, QR needs centering too: with raw time it reaches 3e-04 after an hour, because the Vandermonde matrix itself has condition number 1e+24. QR loses digits like cond(V), the normal equations like its square. The fixed-alpha EMA lags 58 ms and leaves 0.47 of 1 degree of noise; a centered degree-2 fit over 0.4 s leaves 0.47 with no lag in its output, but it is known 0.2 s later. Its error against the truth is 0.26 degrees against 0.95. Causal fits lag little (degree 2 over 1 s: 27 ms) but extrapolate, and no causal setting tried removes as much noise as the EMA (best 0.53 against 0.47). The predicted comparison at equal noise could not be made. Degree 3 leaves more noise than degree 2 in causal windows (0.87 against 0.74 over 0.4 s), as predicted; centered, the two are within 0.02. Longer exact filters trade noise for delay as the theory says: tau 92, 184 and 369 ms lag 87, 161 and 288 ms."
+ "verdict": "With raw time the normal equations break down from 60 s on and already lose digits at 10 s (2e-05); with centered time they agree with NumPy to 5e-16. Against the prediction, QR needs centering too: with raw time it reaches 3e-04 after an hour, where the Vandermonde matrix has condition number 1e+24. With fresh noise in every trial the noise left matches the value expected from the weights within 3.6% for every method, slightly more than the 3% predicted; the median of a root mean square sits a little below its expected value. The EMA leaves 0.58 of the noise (theory 0.577) and the centered degree-2 fit over 0.4 s leaves 0.62: the EMA removes more noise. Earlier figures of 0.47 for both came from one lucky noise realization reused in every trial. Yet the fit is much closer to the truth: 0.26 degrees against 0.98, also on the samples where every method has an output (0.26 against 0.96). The EMA lags 58 ms; the fit has no lag but is known 0.2 s later. Causal fits lag little (degree 2 over 1 s: 28 ms) because they fit up to the newest sample, and none of those tried removes as much noise as the EMA (best 0.67). The comparison at equal noise could not be made. Degree 3 leaves more noise than degree 2 at equal window in every setting with output (6 of 6). Longer exact filters trade noise for delay: tau 92, 184 and 369 ms lag 87, 161 and 289 ms and leave 0.51, 0.40 and 0.29 of the noise."
 }

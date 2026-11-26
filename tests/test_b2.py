@@ -108,3 +108,44 @@ def test_gauss_seidel_infinity_norm_bound():
     G = np.linalg.solve(np.tril(A), -np.triu(A, 1))
     assert np.abs(G).sum(axis=1).max() <= 1 / 3 + 1e-12
     assert np.isclose(tri.gauss_seidel_bound(a, b, c), 1 / 3)
+
+
+@pytest.mark.parametrize("method", ["jacobi", "gauss_seidel", "sor"])
+def test_zero_right_side(method):
+    t = np.arange(12) * .064
+    for y in (np.full(12, 3.0), 2 * t - 1):
+        a, b, c, d = tri.spline_system(t, y)
+        assert np.allclose(d, 0)
+        r = getattr(tri, method)(a, b, c, d, max_iter=10)
+        assert r.converged and r.iterations == 0 and np.allclose(r.x, 0)
+        r = getattr(tri, method)(a, b, c, d, x0=np.ones(len(b)), max_iter=2000)
+        assert r.converged and np.abs(r.x).max() < 1e-10
+
+
+def test_gauss_seidel_early_rate_depends_on_the_error():
+    t = np.arange(62) * .064
+    a, b, c, _ = tri.spline_system(t, np.zeros(62))
+    A = tri.dense(a, b, c)
+    G = np.linalg.solve(np.tril(A), -np.triu(A, 1))
+    rate = lambda e: np.linalg.norm(G @ G @ G @ e, np.inf) / np.linalg.norm(G @ G @ e, np.inf)
+    smooth_e, wiggly = np.ones(60), (-1.0) ** np.arange(60)
+    assert rate(smooth_e) < 0.25 < rate(wiggly) <= 1 / 3 + 1e-9
+
+
+def test_young_is_only_a_candidate_with_imaginary_jacobi_eigenvalues():
+    t = np.cumsum([0, 100, 1, .01, .01, 1])
+    a, b, c, _ = tri.spline_system(t, np.zeros(6), "not-a-knot")
+    A = tri.dense(a, b, c)
+    ev = np.linalg.eigvals(np.linalg.solve(np.diag(np.diag(A)), -(A - np.diag(np.diag(A)))))
+    assert np.abs(ev.imag).max() > 0.1
+    w = tri.optimal_omega(tri.radii(a, b, c)["jacobi"])
+    assert tri.radii(a, b, c, w)["sor"] > tri.radii(a, b, c, 1.0)["gauss_seidel"]
+
+
+def test_young_holds_for_natural_ends():
+    t = np.cumsum(np.random.default_rng(4).uniform(.04, .09, 40))
+    a, b, c, _ = tri.spline_system(t, np.zeros(40))
+    rj = tri.radii(a, b, c)["jacobi"]
+    w = tri.optimal_omega(rj)
+    scan = min(tri.radii(a, b, c, o)["sor"] for o in np.linspace(1.0, 1.2, 81))
+    assert tri.radii(a, b, c, w)["sor"] <= scan + 1e-3

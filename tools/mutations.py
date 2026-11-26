@@ -1,6 +1,6 @@
 """Put known errors into a copy of the code and check that the tests notice.
 
-Usage: python tools/mutations.py. Errors from reviews 1, 2 and 3 (R3), adapted to the current code.
+Usage: python tools/mutations.py. Errors from reviews 1, 2, 3 (R3) and the review of B (RB), adapted to the current code.
 """
 import shutil
 import subprocess
@@ -86,6 +86,30 @@ MUTATIONS = [
     ('R3 C02', 'experiments/a4.py', 'np.abs(np.diff(F)) / F[:-1]', 'np.abs(np.diff(F)) / F[0]'),
     ('R3 R01', 'methods/robust.py', 'd / (factor * TUKEY_C * s)', 'd / (TUKEY_C * s)'),
     ('R3 D01', 'methods/dlt.py', 'P = np.linalg.solve(T, Vt[-1].reshape(3, 4) @ S)', 'P = T @ Vt[-1].reshape(3, 4) @ S'),
+    ('RB M01 segmentazione prematura', 'problems/sigillum.py', 'MAX_STEP = 1.0', 'MAX_STEP = 0.2'),
+    ('RB M02 inversione EMA errata', 'problems/sigillum.py', 'ALPHA = 0.5', 'ALPHA = 0.25'),
+    ('RB M03 normalizzazione rumore errata', 'problems/sigillum.py', '/ np.sqrt(6)', '/ np.sqrt(4)'),
+    ('RB M04 jitter senza memoria', 'problems/signal.py', 'correlation * z[k - 1]', '0.0 * z[k - 1]'),
+    ('RB M05 RHS spline dimezzato', 'methods/tridiag.py', 'd = 6 * np.diff(s)', 'd = 3 * np.diff(s)'),
+    ('RB M06 condizione not-a-knot errata', 'methods/tridiag.py', 'b[0] += h[0]', 'b[0] -= h[0]'),
+    ('RB M07 eliminazione Thomas segno errato', 'methods/tridiag.py', 'b[i] - a[i] * cp[i - 1]', 'b[i] + a[i] * cp[i - 1]'),
+    ('RB M08 Jacobi segno errato', 'methods/tridiag.py', 's[1:] -= a[1:] * x[:-1]', 's[1:] += a[1:] * x[:-1]'),
+    ('RB M09 SOR ignora omega', 'methods/tridiag.py', 'x[i] += omega *', 'x[i] += 1.0 *'),
+    ('RB M10 arresto prematuro', 'methods/tridiag.py', 'res[-1] <= tol', 'res[-1] <= np.sqrt(tol)'),
+    ('RB M11 limite GS usa minimo', 'methods/tridiag.py', 'return float((be / (1 - al)).max())', 'return float((be / (1 - al)).min())'),
+    ('RB M12 differenze divise denominatore errato', 'methods/interp.py', 'xn[k:] - xn[:-k]', 'xn[k:] + xn[:-k]'),
+    ('RB M13 nuovo nodo denominatore errato', 'methods/interp.py', 'w = np.prod(x_new - np.asarray(xn, float))', 'w = np.sum(x_new - np.asarray(xn, float))'),
+    ('RB M14 hold prende il futuro', 'methods/interp.py', 'out[lo + 1:hi] = x[lo]\n', 'out[lo + 1:hi] = x[hi]\n'),
+    ('RB M15 lineare inverte il tempo', 'methods/interp.py', '(tq - t[lo]) / (t[hi] - t[lo])', '(t[hi] - tq) / (t[hi] - t[lo])'),
+    ('RB M16 stima errore raddoppiata', 'methods/interp.py', 'np.abs(c2[-1] * np.prod', 'np.abs(2 * c2[-1] * np.prod'),
+    ('RB M17 AB2 assume passo costante', 'methods/ode.py', 'r = h / (a - prev[0])', 'r = 1.0'),
+    ('RB M18 AB2 avvio Euler anziche Heun', 'methods/ode.py', 'y_new = y + h / 2 * (fa + f(p, xb))', 'y_new = y + h * fa'),
+    ('RB M19 held usa estremo opposto', 'methods/ode.py', 'y = xb + (y - xb) * np.exp(-h / tau)', 'y = xa + (y - xa) * np.exp(-h / tau)'),
+    ('RB M20 slope sign in the linear-input formula', 'methods/ode.py', '(xb - xa) / h * tau * phi', '(xa - xb) / h * tau * phi'),
+    ('RB M21 finestra causale vede futuro', 'methods/smooth.py', '(t[k] - width, t[k]) if causal', '(t[k] - width / 2, t[k] + width / 2) if causal'),
+    ('RB M22 ritardo segno errato', 'methods/smooth.py', 'truth(t[ok] - d)', 'truth(t[ok] + d)'),
+    ('RB M23 ricerca ritardi troncata', 'methods/smooth.py', 'max_lag=0.4', 'max_lag=0.15'),
+    ('RB M24 Young ignorato', 'methods/tridiag.py', 'return 2 / (1 + np.sqrt(1 - rho_jacobi**2))', 'return 1.0'),
 ]
 
 

@@ -71,3 +71,20 @@ def test_ends_stay_missing():
     t, valid = np.arange(10.0), np.r_[False, [True] * 8, False]
     out = interp.fill(t, t, valid, "linear")
     assert np.isnan(out[0]) and np.isnan(out[-1])
+
+
+def test_hold_uses_the_last_sample_before_the_gap():
+    t = np.arange(10.0)
+    valid = np.ones(10, bool)
+    valid[4:6] = False
+    assert np.allclose(interp.fill(t, t, valid, "hold")[4:6], [3, 3])
+
+
+def test_api_values_sit_exactly_on_the_removed_samples():
+    from fastapi.testclient import TestClient
+    from app.server import app
+    for dur in (0.4, 2.0):
+        d = TestClient(app).get("/api/b3", params=dict(duration=dur, seed=0)).json()
+        removed = [v is not None for v in d["removed"]]
+        for m in d["methods"].values():
+            assert [v is not None for v in m["values"]] == removed
