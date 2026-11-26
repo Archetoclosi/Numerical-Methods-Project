@@ -55,7 +55,7 @@ async function update() {
     if (!r.ok) throw new Error('Check the parameters: the seed must be a whole number, 0 or more.');
     const d = await r.json();
     if (me !== last) return;
-    if (d.missing_data) throw new Error('The Sigillum sessions are not on this computer. Set SIGILLUM_RESULTS to their folder.');
+    if (d.missing_data) throw new Error('The Sigillum sessions are not on this computer. Write their folder in sigillum_path.txt or set SIGILLUM_RESULTS.');
     if (d.empty) throw new Error(`This session has ${d.length.toFixed(0)} s: choose an earlier start.`);
     data = d; $('err').textContent = ''; draw();
   } catch (e) { if (me === last) $('err').textContent = serverError(e); }

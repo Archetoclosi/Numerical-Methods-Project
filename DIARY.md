@@ -511,3 +511,5 @@ The delay is now the shift that best matches the samples to the shifted truth.
 ## 2026-11-26 - External review of B1 to B4 prepared
 
 `REVIEW_BRIEF_B.md`; folder without the private sessions. Not yet run.
+
+**Privacy fix before the review.** The session folder had a default location next to the project, so a copy on the Desktop would have found it. Now it must be given explicitly (local `sigillum_path.txt`, gitignored, or an environment variable).

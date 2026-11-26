@@ -126,3 +126,12 @@ def test_gap_lengths_and_fixations():
     assert L.min() < -20 and L.max() > 20 and np.abs(L).max() <= 25
     tr = signal.make_truth(rng)
     assert tr.levels[0] == 0 and tr.centers[-1] > 24 and 0.2 <= tr.sway[1] <= 0.5 and signal.DT_CORRELATION == 0.45
+
+
+def test_no_default_location(monkeypatch, tmp_path):
+    monkeypatch.delenv("SIGILLUM_RESULTS", raising=False)
+    monkeypatch.setattr(sigillum, "CONFIG", tmp_path / "missing.txt")
+    assert sigillum.root() is None and sigillum.session_files() == []
+    (tmp_path / "p.txt").write_text(str(tmp_path) + "\n")
+    monkeypatch.setattr(sigillum, "CONFIG", tmp_path / "p.txt")
+    assert sigillum.root() == tmp_path

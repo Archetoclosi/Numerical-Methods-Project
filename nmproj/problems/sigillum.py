@@ -13,8 +13,19 @@ ALPHA = 0.5          # EMA already applied to the stored angles
 MAX_STEP = 1.0       # s: a longer pause between records splits the segment
 
 
+CONFIG = Path(__file__).parents[2] / "sigillum_path.txt"  # local, never committed or copied
+
+
 def root():
-    return Path(os.environ.get("SIGILLUM_RESULTS", Path(__file__).parents[2].parent / "adaptive-visual-privacy" / "results"))
+    """Folder of the sessions: SIGILLUM_RESULTS, else the path written in sigillum_path.txt, else none.
+
+    There is no default location, so a copy of the project cannot find the private sessions by accident.
+    """
+    if os.environ.get("SIGILLUM_RESULTS"):
+        return Path(os.environ["SIGILLUM_RESULTS"])
+    if CONFIG.exists():
+        return Path(CONFIG.read_text().strip())
+    return None
 
 
 @dataclass(frozen=True)
@@ -55,7 +66,8 @@ def split(records):
 
 
 def session_files():
-    return sorted(root().glob("**/SESS_*.jsonl"))
+    r = root()
+    return sorted(r.glob("**/SESS_*.jsonl")) if r is not None and r.is_dir() else []
 
 
 def load(index):

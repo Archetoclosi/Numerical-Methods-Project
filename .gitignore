@@ -8,3 +8,4 @@ __pycache__/
 *.mov
 *.frames.csv
 recordings/
+sigillum_path.txt

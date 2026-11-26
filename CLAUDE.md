@@ -53,7 +53,7 @@ Never rewrite past entries; correct them with a new one. Slides will be decided 
 - **Own recordings** (A, planned): 6 minimum (2 people, 3 each: slow yaw, occlusions, natural use).
   Both people on the Mac webcam, one calibrated K.
   Automatic framing off (it changes K). Both people consented.
-- **Sigillum** (B): sibling repo `../adaptive-visual-privacy`, **read-only**. 97 JSONL sessions.
+- **Sigillum** (B): sibling repo `../adaptive-visual-privacy`, **read-only**, 97 JSONL sessions. Its path is in the local `sigillum_path.txt` (gitignored); never copy that file to reviewers.
 - **BIWI**: not available, do not rely on it.
 
 Never commit face videos or images.

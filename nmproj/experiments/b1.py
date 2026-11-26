@@ -16,7 +16,7 @@ def run(out=Path("results/B1")):
     out.mkdir(parents=True, exist_ok=True)
     files = sigillum.session_files()
     if not files:
-        raise SystemExit(f"No Sigillum sessions under {sigillum.root()} (set SIGILLUM_RESULTS)")
+        raise SystemExit("No Sigillum sessions: set SIGILLUM_RESULTS or write their folder in sigillum_path.txt")
     dts, gaps, corr, stored, raw, nseg, total, invalid = [], [], [], [], [], 0, 0, {}
     for i in range(len(files)):
         s_dt, s_y, s_x = [], [], []
