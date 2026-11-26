@@ -190,7 +190,7 @@ def main():
         csv.writer(fh).writerows([("frame", "seconds"), *frames])
     with open(out / "events.csv", "w", newline="") as fh:
         csv.writer(fh).writerows([("segment", "label", "instruction", "start", "end", "target_x", "target_y"), *events])
-    (out / "meta.json").write_text(json.dumps({"person": person, "take": take, "seed": seed, "script_version": VERSION, "width": w, "height": h,
+    (out / "meta.json").write_text(json.dumps({"person": person, "take": take, "glasses": glasses, "seed": seed, "script_version": VERSION, "width": w, "height": h,
                                                "nominal_fps": round(fps, 2), "video_effects_off_confirmed": True,
                                                "screen_points": [W, H], "screen_mm": [mm_w, mm_h], "targets_in": "fractions of the screen, from the top left", "frames": len(frames), "stopped_early": stopped,
                                                "duration": frames[-1][1] if frames else 0}, indent=1) + "\n")

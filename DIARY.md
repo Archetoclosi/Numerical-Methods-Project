@@ -714,3 +714,6 @@ The quality check looked at per-segment medians of MediaPipe's pose and of simpl
 take before their evaluation (the horizontal iris ratio follows the targets closely, the vertical one less; in "phone with the eyes only" the head stays still).
 They will be judged in A8 on all takes; this take was not used to change any method or threshold.
 Content as intended: roll without turning (yaw within 13 degrees), phone with the head gives pitch about 20 degrees, natural phone cues move head and eyes.
+
+Correction: for take A 1 the user did pass `glasses` on the command line. The recorder read it but did not save it: an edit of mine meant to add it to
+meta.json did not apply, and I had not checked. Fixed, with a test that the meta data contain every command line choice; the note in A 1's meta.json now says so.
