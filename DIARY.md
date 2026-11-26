@@ -644,3 +644,24 @@ Our own calibration and the comparison with OpenCV belong to A8.
 `REVIEW_BRIEF_FINAL.md`: B5 to B7 in depth, then the whole project. Folder without private data, calibration photos or earlier reviews.
 
 **Privacy slip found while preparing the folder.** `tests/test_b7.py` listed the three subject names to check that they never leave the API. Now the names are read from the folders at test time. They remain in the local git history of commit e171383 and later; nothing was pushed.
+
+## 2026-11-26 - A8 design and predictions (committed before any recording)
+
+The user agreed to a guided recording of our own instead of Sigillum's recorder, and to keep the videos this time.
+
+**Recording.** `tools/record_session.py`: the Mac webcam at its default 1920 x 1080 (the calibrated size), an Italian voice (macOS `say`) and on-screen text
+give the instructions; every frame is saved with its time, and every instruction with its start and end. Script, about 3 minutes: still 15 s; slow yaw to
+both profiles; pitch up and down; roll; hand in front of the face; phone in front of the face; natural use with "look at the phone" cues at random times.
+Two takes per person, people identified by a letter only. Videos stay in `recordings/` (ignored by git, never copied to reviewers), deleted after the exam.
+**Landmarks.** MediaPipe FaceLandmarker (the model file of Sigillum) run offline on the saved videos; landmarks and its own transformation matrix per frame.
+
+**Predictions for A8** (no ground truth: we compare methods with each other, with the MediaPipe matrix and with the instructions):
+1. Our calibration (Zhang, ours) agrees with OpenCV within 1% on the focal length; on photos left out it reprojects within 1 px RMS.
+2. On frames with a face and no occlusion, LM with 30 landmarks and the calibrated K agrees with the MediaPipe matrix within 5 degrees in yaw for |yaw| under 45.
+   The difference grows near the profile.
+3. The default K (focal 600 at 640 px, scaled) instead of the calibrated one changes the estimated yaw by under 2 degrees but the distance by over 20%.
+4. Residuals are larger than the 1 px of the synthetic tests (3 to 10 px at 1920 x 1080), because MediaPipe landmarks are not a rigid face; the covariance angle of A7
+   is then too small, as A7 found for a wrong face.
+5. With the hand or the phone in front of the face, Huber or Tukey change the pose by more than 5 degrees from least squares in at least a third of the frames.
+6. The previous-pose start (A6) needs fewer LM iterations than the DLT start on these videos.
+7. On our own takes, adding the pitch separates the "look at the phone" cues from the rest with AUC over 0.8, while yaw alone stays under 0.7 (as in B7).
