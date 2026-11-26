@@ -742,3 +742,21 @@ targets the head stays within 5 to 8 degrees, except B 2 (15). A separates "phon
 not from the instruction. **Disclosure:** answering the user's question about compliance looked at eye movement during targets and at head pitch in the phone
 segments, which touches gaze prediction 2 before its evaluation.
 Usable takes: A 1, A 2, A 3, B 1, B 2 (first still excluded), B 3; the pilot is kept out.
+
+## 2026-11-26 - A8 done: the methods of A on our recordings
+
+Six takes, 45,655 frames with a face. Our calibration (Zhang, ours) on the 35 photos. Against the predictions committed before the recordings:
+1. Confirmed: our calibration equals OpenCV's to the digits shown (focal 1449.7 px, RMS 0.734). Held-out photos: median 0.54 px, worst 1.51, so the 1 px bound holds for most.
+2. Confirmed in numbers, but weaker than it looks: LM agrees with MediaPipe's matrix within 5 degrees in yaw on 100% of clean frames under 45 degrees (median 0.8),
+   1.5 near the profile. Not a validation: both fit the same landmarks to the same canonical face; they differ only in the camera model.
+3. Confirmed: the default camera changes yaw by 0.41 degrees but distance by 23%.
+4. Half refuted. Residuals 5.9 px, inside 3 to 10. But the covariance angle (about 1.5 degrees) is far larger than the frame-to-frame yaw jitter of landmarks
+   processed one by one (0.11 degrees): the residual is mostly a systematic misfit between MediaPipe's landmarks and the rigid canonical face, which the covariance
+   treats as noise. The true error of a pose is this bias, which no repetition can show.
+5. Refuted: Huber and Tukey move the pose by over 5 degrees in 0% of occluded frames; checked further, Huber moves it about 0.5 degrees in every segment, occluded
+   or not. MediaPipe draws a plausible whole face even when the hand covers part of it, so it does not produce the outliers simulated in A5.
+6. Confirmed: 6.18 iterations from the previous frame against 7.47 from the DLT, same final pose.
+Also measured: VIDEO-mode tracking smooths landmarks about 7 times (0.05 against 0.34 px jitter while still).
+
+**What this means for the project.** The synthetic comparisons of A hold as numerical results, but two of their practical motivations (outliers from occlusion,
+reliability from the covariance) do not carry over to MediaPipe's output, which hides occlusions and errs systematically. This belongs in the report.

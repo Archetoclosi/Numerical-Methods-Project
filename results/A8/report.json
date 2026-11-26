@@ -1,0 +1,255 @@
+{
+ "date": "2026-11-26",
+ "seed": 0,
+ "trials": 45655,
+ "prediction": "Our calibration agrees with OpenCV within 1% on the focal length and reprojects held-out photos within 1 px RMS. LM with 30 landmarks and the calibrated camera agrees with the MediaPipe matrix within 5 degrees in yaw for |yaw| under 45, worse near the profile. The default camera changes yaw by under 2 degrees but distance by over 20%. Residuals are 3 to 10 px and the covariance angle is too small. With the hand or phone over the face, Huber or Tukey move the pose by over 5 degrees from least squares in at least a third of the frames. The previous-pose start needs fewer iterations than the DLT start.",
+ "predicted_in_advance": true,
+ "figures": [],
+ "tables": [
+  {
+   "title": "Calibration of the Mac webcam",
+   "note": "35 photos at 1920 x 1080, 9 x 6 corners of 25 mm. Held out: 7 folds; each photo's pose is fitted with the camera of the other folds.",
+   "columns": [
+    "Quantity",
+    "Ours",
+    "OpenCV"
+   ],
+   "rows": [
+    [
+     "fx, fy (px)",
+     "1449.7, 1445.0",
+     "1449.7, 1445.0"
+    ],
+    [
+     "cx, cy (px)",
+     "966.8, 537.7",
+     "966.8, 537.7"
+    ],
+    [
+     "k1, k2, p1, p2, k3",
+     "-0.0231, 0.0508, -0.0014, -0.0001, -0.0636",
+     "-0.0231, 0.0508, -0.0014, -0.0001, -0.0636"
+    ],
+    [
+     "RMS reprojection error (px)",
+     "0.734",
+     "0.734"
+    ],
+    [
+     "Closed-form start, fx (px)",
+     "1459.1",
+     "\u2013"
+    ],
+    [
+     "Held-out photos, RMS error (px)",
+     "median 0.54, worst 1.51",
+     "\u2013"
+    ],
+    [
+     "fx over 7 folds (px)",
+     "1445.5 to 1458.7",
+     "\u2013"
+    ]
+   ]
+  },
+  {
+   "title": "Our pose against MediaPipe's, frames without occlusion",
+   "note": "LM, 30 landmarks, calibrated camera. Within 5\u00b0 in yaw for |yaw| under 45: 100% of frames.",
+   "columns": [
+    "|yaw| (MediaPipe)",
+    "Frames",
+    "Median |yaw difference|",
+    "Median angle between the rotations"
+   ],
+   "rows": [
+    [
+     "0 to 15\u00b0",
+     "34286",
+     "0.8\u00b0",
+     "1.7\u00b0"
+    ],
+    [
+     "15 to 30\u00b0",
+     "1005",
+     "1.1\u00b0",
+     "2.2\u00b0"
+    ],
+    [
+     "30 to 45\u00b0",
+     "306",
+     "0.8\u00b0",
+     "2.3\u00b0"
+    ],
+    [
+     "45 to 90\u00b0",
+     "406",
+     "1.5\u00b0",
+     "3.7\u00b0"
+    ]
+   ]
+  },
+  {
+   "title": "Each take",
+   "note": "",
+   "columns": [
+    "Take",
+    "Frames with a face",
+    "Median residual (px)",
+    "Median |yaw difference| from MediaPipe, |yaw| < 45"
+   ],
+   "rows": [
+    [
+     "A_1",
+     "7542",
+     "5.8",
+     "0.7\u00b0"
+    ],
+    [
+     "A_2",
+     "7627",
+     "5.7",
+     "1.3\u00b0"
+    ],
+    [
+     "A_3",
+     "7728",
+     "5.7",
+     "0.4\u00b0"
+    ],
+    [
+     "B_1",
+     "7671",
+     "5.6",
+     "0.3\u00b0"
+    ],
+    [
+     "B_2",
+     "7560",
+     "6.6",
+     "1.4\u00b0"
+    ],
+    [
+     "B_3",
+     "7527",
+     "6.3",
+     "1.8\u00b0"
+    ]
+   ]
+  },
+  {
+   "title": "Default camera instead of the calibrated one",
+   "note": "Default: focal 600 px at 640 px wide, scaled to 1920 (1800 px), principal point at the center, no distortion. Every tenth frame.",
+   "columns": [
+    "Quantity",
+    "Median",
+    "5% to 95%"
+   ],
+   "rows": [
+    [
+     "|yaw change|",
+     "0.41\u00b0",
+     "0.07 to 1.19\u00b0"
+    ],
+    [
+     "Distance, default over calibrated",
+     "1.231",
+     "1.226 to 1.234"
+    ]
+   ]
+  },
+  {
+   "title": "Residuals and the predicted error",
+   "note": "Jitter: noise from second differences while the person is still; head micro-movements add to it, so it is an upper bound on the landmark noise.",
+   "columns": [
+    "Quantity",
+    "Value"
+   ],
+   "rows": [
+    [
+     "Median residual per landmark, clean frames",
+     "5.9 px"
+    ],
+    [
+     "Same, with hand or phone over the face",
+     "6.4 px"
+    ],
+    [
+     "Median covariance angle, clean frames",
+     "1.35\u00b0"
+    ],
+    [
+     "Landmark jitter while still, VIDEO mode (tracking)",
+     "0.05 px"
+    ],
+    [
+     "Same, IMAGE mode (frame by frame)",
+     "0.34 px"
+    ],
+    [
+     "Yaw jitter while still, VIDEO / IMAGE mode",
+     "0.02\u00b0 / 0.11\u00b0"
+    ],
+    [
+     "Covariance angle while still, VIDEO / IMAGE mode",
+     "1.31\u00b0 / 1.49\u00b0"
+    ]
+   ]
+  },
+  {
+   "title": "Robust fits with the hand or phone over the face",
+   "note": "",
+   "columns": [
+    "Fit",
+    "Frames over 5\u00b0 from least squares, occluded",
+    "Same, other frames (every tenth)"
+   ],
+   "rows": [
+    [
+     "Huber",
+     "0%",
+     "0.0%"
+    ],
+    [
+     "Tukey",
+     "0%",
+     "0.0%"
+    ]
+   ]
+  },
+  {
+   "title": "Where LM starts",
+   "note": "Same frames (every tenth). Both reach the same pose within 0.01\u00b0 in 100.0% of them.",
+   "columns": [
+    "Start",
+    "Median iterations",
+    "Mean iterations"
+   ],
+   "rows": [
+    [
+     "Previous frame",
+     "6",
+     "6.18"
+    ],
+    [
+     "DLT of the frame",
+     "7",
+     "7.47"
+    ]
+   ]
+  }
+ ],
+ "recommendation": "On real MediaPipe landmarks: LM from the previous frame with the calibrated camera. The calibration matters for distance, hardly for angles. Robust losses and the covariance angle, useful on the synthetic problems, do little here: the error is a systematic misfit of the face model, not noise or outliers.",
+ "valid": true,
+ "failed": [],
+ "claims": [
+  "Our calibration matches OpenCV (focal 1449.7 against 1449.7 px, RMS 0.734 px both), as predicted; held-out photos reproject with median 0.54 px but up to 1.51, so the 1 px bound holds for most photos, not all.",
+  "LM agrees with MediaPipe's matrix within 5 degrees in yaw on 100% of clean frames with |yaw| under 45 (median difference 0.8 degrees), and a little less near the profile (1.5). This is not a validation: both fit the same landmarks to the same canonical face, and differ only in the camera.",
+  "The default camera changes yaw by only 0.41 degrees in the median, but puts the head 23% farther away, as predicted.",
+  "Residuals are 5.9 px per landmark, inside the predicted 3 to 10, because MediaPipe's landmarks do not follow a rigid canonical face.",
+  "But the covariance angle is not too small, against the prediction, it is too large for the random part: 1.49 degrees predicted, while the yaw of frames processed one by one jitters by only 0.11. The residuals are mostly a systematic misfit, which the covariance treats as noise and which no repetition reveals.",
+  "MediaPipe's tracking smooths its landmarks: while still they jitter by 0.05 px in VIDEO mode and 0.34 px frame by frame, so consecutive frames are not independent.",
+  "With the hand or the phone over the face, Huber and Tukey move the pose by over 5 degrees in 0% and 0% of frames, against the prediction of a third. MediaPipe draws a plausible whole face even when part of it is covered, so the outliers simulated in A5 do not appear in its output.",
+  "Starting from the previous frame takes 6.18 LM iterations on average against 7.47 from the DLT, as predicted."
+ ],
+ "verdict": "Our calibration matches OpenCV (focal 1449.7 against 1449.7 px, RMS 0.734 px both), as predicted; held-out photos reproject with median 0.54 px but up to 1.51, so the 1 px bound holds for most photos, not all. LM agrees with MediaPipe's matrix within 5 degrees in yaw on 100% of clean frames with |yaw| under 45 (median difference 0.8 degrees), and a little less near the profile (1.5). This is not a validation: both fit the same landmarks to the same canonical face, and differ only in the camera. The default camera changes yaw by only 0.41 degrees in the median, but puts the head 23% farther away, as predicted. Residuals are 5.9 px per landmark, inside the predicted 3 to 10, because MediaPipe's landmarks do not follow a rigid canonical face. But the covariance angle is not too small, against the prediction, it is too large for the random part: 1.49 degrees predicted, while the yaw of frames processed one by one jitters by only 0.11. The residuals are mostly a systematic misfit, which the covariance treats as noise and which no repetition reveals. MediaPipe's tracking smooths its landmarks: while still they jitter by 0.05 px in VIDEO mode and 0.34 px frame by frame, so consecutive frames are not independent. With the hand or the phone over the face, Huber and Tukey move the pose by over 5 degrees in 0% and 0% of frames, against the prediction of a third. MediaPipe draws a plausible whole face even when part of it is covered, so the outliers simulated in A5 do not appear in its output. Starting from the previous frame takes 6.18 LM iterations on average against 7.47 from the DLT, as predicted."
+}
