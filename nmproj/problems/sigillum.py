@@ -107,3 +107,24 @@ def noise(x):
     d = x[2:] - 2 * x[1:-1] + x[:-2]
     d = d[np.isfinite(d)]
     return 1.4826 * float(np.median(np.abs(d))) / np.sqrt(6) if len(d) > 20 else np.nan
+
+
+def subjects():
+    """Subject number of every session (0, 1, ...), from the first folder under the root. Names never leave this function."""
+    r = root()
+    names = [p.relative_to(r).parts[0] for p in session_files()]
+    order = {n: i for i, n in enumerate(sorted(set(names)))}
+    return [order[n] for n in names]
+
+
+def label_runs(seg, labels=("safe", "distracted"), min_duration=5.0):
+    """(label, start index, end index) of contiguous runs of one label lasting at least min_duration seconds."""
+    out, k = [], 0
+    while k < len(seg.label):
+        j = k
+        while j + 1 < len(seg.label) and seg.label[j + 1] == seg.label[k]:
+            j += 1
+        if seg.label[k] in labels and seg.t[j] - seg.t[k] >= min_duration:
+            out.append((str(seg.label[k]), k, j + 1))
+        k = j + 1
+    return out

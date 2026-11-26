@@ -577,3 +577,41 @@ for the mean of D and for the probability that D crosses a threshold (false alar
 1. With yaw alone the AUC is modest (0.6 to 0.75), because many distracted frames have no head at all.
 2. Counting missing frames as looking away (d) raises the AUC above 0.8.
 3. The quadrature rule changes D/T by under 1% and the AUC by under 0.01: on real data the modeling choices matter, the numerics do not.
+
+## 2026-11-26 - B5 done: the distraction index as an integral
+
+1. Partly, and instructive. On a generic interval the trapezoid has order 2.00 and Simpson 4.00 (last halving); the h^2 term of Euler-Maclaurin predicts the
+   trapezoid error within 3%. On 0 to 10 s, where the integrand is flat at both ends, the trapezoid first behaves like order 4 and reaches 2 only on fine grids.
+   Random irregular steps: Simpson about 3.3 (noisy fits), trapezoid about 2.3 to 2.6.
+   Found while testing: with the plain |yaw| Simpson stalls at 2e-8, because |yaw| has a corner where the yaw crosses zero. The index now uses
+   sqrt(yaw^2 + 1) (1 degree of rounding, irrelevant for distraction) and Simpson then goes on to 2e-13.
+2. Partly. Romberg on the spline gains order about 4 to 5 per level, not more (C2 knots). Adaptive Simpson needs fewer evaluations, but only slightly.
+3. Partly. All rules agree within 0.02 points of D/T. But noise of 0.4 degrees also barely moves D/T: the prediction that it matters more than 1% was wrong.
+4. Partly. Ignoring gaps that depend on behavior makes D/T 7 points too small (37% of it), as predicted; linear filling removes 86% of that bias, not at most half.
+   Counting gaps as looking away overshoots by 7 points.
+
+## 2026-11-26 - B6 done: Monte Carlo
+
+1. Confirmed: plain Monte Carlo slopes -0.50 and -0.49.
+2. Partly: antithetic variates reduce the variance of the mean by about 290 times (far more than 2, D is almost linear in small noise), and by 1.2 for the probability.
+   A first run showed a slope of -0.33 for them: the reference mean, from plain samples, was less accurate than the antithetic estimates. Now it comes from antithetic pairs.
+3. Confirmed in slope (-0.78 for the mean) but randomized Halton starts far behind plain Monte Carlo in 148 dimensions.
+   A test found a bug first: the radical inverse divided its input array in place, so all dimensions after the first were zero.
+4. Refuted mildly: Project A gives 0.35 to 0.43 degrees of yaw noise, at or below the low end of the prediction; 0.4 is not optimistic.
+The spread of D/T over noise is 0.1 points for a 10 s window: angle noise is a minor source of false alarms next to gaps.
+
+## 2026-11-26 - B7 done: the index on the Sigillum sessions
+
+266 safe and 120 distracted runs of at least 5 s, three subjects (numbered, never named).
+1. Refuted: yaw alone gives AUC 0.53 (stored) and 0.55 (recovered), below the predicted 0.6 to 0.75. In distracted runs the median share of time beyond 20 degrees is 0.5%.
+2. Refuted: counting missing frames as looking away reaches 0.59, not over 0.8; the share of missing frames alone gives 0.665.
+3. Confirmed: Simpson or Romberg instead of the trapezoid change D/T by 0.24% in the median run and the AUC by 0.0004.
+Exploratory, not predicted: adding the pitch gives AUC 0.65 and a median D/T of 54% in distracted runs: people here look down at the phone more than aside.
+Thresholds from two subjects applied to the third: balanced accuracy 0.58 to 0.66. The index as defined in the proposal is not a reliable alarm on these data.
+
+**Main lesson of B.** The numerical comparisons are clean on synthetic data, but on the recordings the choices of what to measure (pitch, missing frames)
+matter far more than any numerical method. This should be said plainly in the report.
+
+**Random errors** in quadrature, index and montecarlo: 47 of 60 at first, 54 of 60 with a new seed after adding tests. Tests: 293.
+
+**Stop.** B1 to B7 done. A8 still needs recordings. Final external review next, if the user agrees.

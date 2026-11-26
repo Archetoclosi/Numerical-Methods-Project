@@ -7,7 +7,7 @@ from fastapi import FastAPI, Query
 from fastapi.staticfiles import StaticFiles
 
 from nmproj.experiments import a6 as a6exp, a7 as a7exp
-from nmproj.methods import dlt, interp, lsq, ode, reliability, robust, smooth, solvers, tridiag
+from nmproj.methods import dlt, index, interp, lsq, montecarlo, ode, reliability, robust, smooth, solvers, tridiag
 from nmproj.problems import camera, face_model, motion, sigillum, signal, synthetic
 from nmproj.problems.metrics import rotation_error_deg, translation_error
 
@@ -281,6 +281,58 @@ def b4(tau: float = Query(0.092, ge=0.01, le=1), sigma: float = Query(0.4, ge=0,
     return {"t": r.t.tolist(), "x": clip(x), "truth": truth(r.t).tolist(), "y": {k: clip(v) for k, v in ys.items()}, "stats": stats,
             "z": [float(v) for v in np.linspace(0, 4, 200)], "R": {m: ode.stability(m, -np.linspace(0, 4, 200)).tolist() for m in ode.METHODS[:-1]},
             "h_over_tau": float(np.median(np.diff(r.t)) / tau)}
+
+
+@app.get("/api/b5")
+def b5(sigma: float = Query(0.4, ge=0, le=4), lost: float = Query(0.15, ge=0, le=0.5), seed: int = Query(0, ge=0)):
+    from nmproj.experiments.b5 import behavior_gaps, truth_rate
+    rng = np.random.default_rng(seed)
+    truth = signal.make_truth(rng, 30, spread=35)
+    r = signal.record(rng, truth, 30, 0.0, 0)
+    gaps = behavior_gaps(rng, truth(r.t), p_on=lost) if lost > 0 else np.zeros(len(r.t), bool)
+    x = truth(r.t) + sigma * rng.standard_normal(len(r.t))
+    xg = np.where(gaps, np.nan, x)
+    rates = {f"{rule}": index.rate(r.t, x, rule) for rule in ("trapezoid", "simpson", "romberg", "adaptive")}
+    rates.update({f"gaps {g}": index.rate(r.t, xg, "trapezoid", g) for g in ("ignore", "linear", "away")})
+    return {"t": r.t.tolist(), "x": [None if not np.isfinite(v) else float(v) for v in xg], "truth": truth(r.t).tolist(),
+            "away": index.away(truth(r.t)).tolist(), "true_rate": truth_rate(truth, r.t[0], r.t[-1]), "rates": rates, "missing": float(gaps.mean())}
+
+
+@app.get("/api/b6")
+def b6(sigma: float = Query(0.4, ge=0.05, le=4), n: int = Query(1024, ge=16, le=16384), kind: Literal["plain", "antithetic", "halton"] = "plain",
+       seed: int = Query(0, ge=0)):
+    from nmproj.experiments.b6 import rates
+    rng = np.random.default_rng(seed)
+    truth = signal.make_truth(np.random.default_rng(7), 10, spread=30)
+    r = signal.record(np.random.default_rng(7), truth, 10, 0.0, 0)
+    v = rates(r.t, truth(r.t), montecarlo.normals(kind, n, len(r.t), rng), sigma)
+    ref = rates(r.t, truth(r.t), montecarlo.normals("antithetic", 2**15, len(r.t), np.random.default_rng(1)), sigma)
+    hist, edges = np.histogram(100 * v, bins=30)
+    return {"estimate": float(v.mean()), "reference": float(ref.mean()), "sd": float(v.std()), "dimension": len(r.t),
+            "hist": hist.tolist(), "edges": edges.tolist(), "noise_free": float(rates(r.t, truth(r.t), np.zeros((1, len(r.t))), 0)[0])}
+
+
+@app.get("/api/b7")
+def b7(session: int = Query(0, ge=0, le=500)):
+    from nmproj.experiments import b7 as b7exp
+    files = sigillum.session_files()
+    if not files:
+        return {"missing_data": True}
+    try:
+        segs = sigillum.load(session % len(files))
+    except sigillum.SessionError as e:
+        return {"unreadable": str(e)}
+    seg = max(segs, key=lambda g: len(g.t))
+    rest = float(np.nanmedian(np.concatenate([g.pitch for g in segs])))
+    raw, pdev = sigillum.undo_ema(seg), sigillum.undo_ema(seg, "pitch") - rest
+    runs = []
+    for lab, a, b in sigillum.label_runs(seg):
+        t = seg.t[a:b]
+        s = b7exp.scores(t, seg.yaw[a:b], raw[a:b], pdev[a:b]) if np.isfinite(seg.yaw[a:b]).sum() >= 4 else {k: None for k in ("a", "b", "c", "d", "e")}
+        runs.append({"label": lab, "start": float(t[0]), "end": float(t[-1]), **{k: (None if s[k] is None or not np.isfinite(s[k]) else float(s[k])) for k in ("a", "b", "c", "d", "e")}})
+    step = max(1, len(seg.t) // 3000)
+    sl = slice(None, None, step)
+    return {"sessions": len(files), "t": seg.t[sl].tolist(), "yaw": _series(raw[sl]), "pitch": _series(pdev[sl]), "labels": seg.label[sl].tolist(), "runs": runs}
 
 
 app.mount("/results", StaticFiles(directory=ROOT / "results"), name="results")

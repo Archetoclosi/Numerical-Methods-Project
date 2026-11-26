@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monte Carlo</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body><div class="app">
+<nav aria-label="Steps"><h2>Head pose</h2><ol id="na"></ol><h2>Time series</h2><ol id="nb"></ol></nav>
+<main><header><h1>How sure is the index of one window?</h1>
+<div class="tabs"><button id="te" aria-pressed="true">Explore</button><button id="tr" aria-pressed="false">Results</button></div></header>
+<p class="note">Noise on the angles makes the index of a 10 s window uncertain. Sampling the noise many times shows its distribution; the methods differ in how fast the average settles.</p>
+<section id="explore"><p class="err" id="err" role="alert"></p><h2>D/T of the window over the noise samples, %</h2><canvas class="chart tall" id="hist" role="img" aria-label="Histogram of the index"></canvas>
+<div class="facts"><span>Estimate <b id="f_e"></b></span><span>Reference <b id="f_r"></b></span><span>Error <b id="f_x"></b></span><span>Spread <b id="f_s"></b></span><span>Without noise <b id="f_0"></b></span><span>Dimension <b id="f_d"></b></span></div></section>
+<section id="results" hidden></section></main>
+<aside><h2>Sampling</h2><label class="f">Method<select id="kind"><option value="plain">Plain Monte Carlo</option><option value="antithetic">Antithetic variates</option><option value="halton">Randomized Halton</option></select></label><div id="prob"></div><label class="f">Random seed<input class="seed" id="seed" type="number" min="0" value="0"></label></aside></div>
+<script type="module" src="b6.js"></script></body></html>
