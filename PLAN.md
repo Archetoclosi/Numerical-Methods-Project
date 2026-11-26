@@ -1,6 +1,6 @@
 # Plan
 
-Status: A1 to A7 done and reviewed, A8 needs the recordings. B1 done, B2 next. Rules and data notes are in `CLAUDE.md`, history in `DIARY.md`,
+Status: A1 to A7 done and reviewed, A8 needs the recordings. B1 to B4 done (B4 = B4a ODE filters and B4b local fits), external review next. Rules and data notes are in `CLAUDE.md`, history in `DIARY.md`,
 the user's manual tasks in `TODO.md`. Expected outcomes are predictions to test, not results.
 
 ## Project A
@@ -29,7 +29,7 @@ Order: B1 to B7.
 | Step | Comparison | Measures | Expected |
 |---|---|---|---|
 | B1 | none: synthetic generator, JSONL reader, segmentation | dt and gap statistics from Sigillum | - |
-| B2 | Thomas / Jacobi / Gauss-Seidel / SOR | iterations, time, theoretical vs observed spectral radius | Thomas wins; SOR helps little |
+| B2 | Thomas / Jacobi / Gauss-Seidel / SOR | iterations, time, theoretical vs observed spectral radius | Thomas wins; SOR saves about 15% (non-normal iteration matrices) |
 | B3 | Lagrange / Newton / Chebyshev / cubic splines (natural, not-a-knot) | error vs gap length, cost, Runge phenomenon | splines safer on long gaps |
 | B4a | explicit Euler / implicit Euler / Heun / RK4 / exact, for the EMA as ODE | order, stability, variable step | explicit Euler stable only for h < 2 tau |
 | B4b | Savitzky-Golay (normal equations vs QR) vs EMA | residual noise vs delay | trade-off, to be measured |

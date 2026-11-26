@@ -1,0 +1,214 @@
+{
+ "date": "2026-11-26",
+ "seed": 20261203,
+ "trials": 100,
+ "prediction": "Orders 1, 1, 2, 4, 2 with the true input; RK4 falls to 2 with sampled input. Explicit Euler and Heun are stable for h/tau below 2, RK4 below 2.79, AB2 below 1, implicit and exact always; a 1 s hole with tau = 92 ms makes explicit methods blow up unless the filter restarts. The fixed-alpha EMA is implicit Euler with tau = h, so its time constant varies by about 25% with the jitter. With jitter the exact solution with linear input is closest to the continuous filter, implicit Euler the furthest among stable ones.",
+ "predicted_in_advance": true,
+ "figures": [
+  {
+   "title": "Stability and a hole in the data",
+   "note": "Left: amplification for y' = -y / tau. Right: one signal with a 1 s hole.",
+   "file": "stability_dark.png"
+  }
+ ],
+ "tables": [
+  {
+   "title": "Observed order, x = sin(2 pi t), tau = 0.1 s",
+   "note": "From the last halving of the step. Exact methods always use the samples.",
+   "columns": [
+    "Method",
+    "True input between samples",
+    "Linear input between samples"
+   ],
+   "rows": [
+    [
+     "explicit Euler",
+     "1.00",
+     "1.00"
+    ],
+    [
+     "implicit Euler",
+     "1.00",
+     "1.00"
+    ],
+    [
+     "Heun",
+     "2.01",
+     "2.01"
+    ],
+    [
+     "RK4",
+     "4.01",
+     "2.00"
+    ],
+    [
+     "AB2",
+     "2.00",
+     "2.00"
+    ],
+    [
+     "exact, held input",
+     "1.00",
+     "1.00"
+    ],
+    [
+     "exact, linear input",
+     "2.00",
+     "2.00"
+    ]
+   ]
+  },
+  {
+   "title": "Stability on the negative real axis",
+   "note": "",
+   "columns": [
+    "Method",
+    "Stable for h/tau up to"
+   ],
+   "rows": [
+    [
+     "explicit Euler",
+     "2"
+    ],
+    [
+     "implicit Euler",
+     "inf"
+    ],
+    [
+     "Heun",
+     "2"
+    ],
+    [
+     "RK4",
+     "2.79"
+    ],
+    [
+     "AB2",
+     "1"
+    ],
+    [
+     "exact, held input",
+     "inf"
+    ],
+    [
+     "exact, linear input",
+     "inf"
+    ]
+   ]
+  },
+  {
+   "title": "Error against the continuous filter, jittered steps",
+   "note": "Median RMS (degrees) over 100 noise-free synthetic signals, tau = 92 ms. With a hole the RMS covers the time from 1 s after it, against a filter that never stopped; the last two columns show the first output after the hole.",
+   "columns": [
+    "Method",
+    "No hole",
+    "1 s hole",
+    "1 s hole, restart after 0.5 s",
+    "First sample after the hole, against the signal",
+    "Same, with restart"
+   ],
+   "rows": [
+    [
+     "explicit Euler",
+     "0.2",
+     "0.198",
+     "0.198",
+     "6.07",
+     "0"
+    ],
+    [
+     "implicit Euler",
+     "0.151",
+     "0.151",
+     "0.151",
+     "0.298",
+     "0"
+    ],
+    [
+     "Heun",
+     "0.108",
+     "0.104",
+     "0.104",
+     "33.4",
+     "0"
+    ],
+    [
+     "RK4",
+     "0.0333",
+     "0.0306",
+     "0.0304",
+     "299",
+     "0"
+    ],
+    [
+     "AB2",
+     "0.0931",
+     "0.0805",
+     "0.0805",
+     "9.15",
+     "0"
+    ],
+    [
+     "exact, held input",
+     "0.405",
+     "0.392",
+     "0.392",
+     "4.16e-05",
+     "0"
+    ],
+    [
+     "exact, linear input",
+     "0.0288",
+     "0.0264",
+     "0.0264",
+     "0.305",
+     "0"
+    ],
+    [
+     "fixed alpha",
+     "0.405",
+     "0.408",
+     "0.408",
+     "2.03",
+     "0"
+    ]
+   ]
+  },
+  {
+   "title": "Time constant hidden in the fixed alpha = 0.5",
+   "note": "From the measured frame intervals.",
+   "columns": [
+    "Reading",
+    "5%",
+    "Median",
+    "95%"
+   ],
+   "rows": [
+    [
+     "implicit Euler reading, tau = h",
+     "48 ms",
+     "64 ms",
+     "79 ms"
+    ],
+    [
+     "exact reading, tau = -h / ln(1 - alpha)",
+     "69 ms",
+     "92 ms",
+     "114 ms"
+    ]
+   ]
+  }
+ ],
+ "recommendation": "Replace the fixed alpha with the exact formula for linear input and a chosen tau, restarting after long holes: stable at any step and second order.",
+ "valid": true,
+ "failed": [],
+ "claims": [
+  "Orders with the true input are 1.00, 1.00, 2.01, 4.01 and 2.00 (explicit and implicit Euler, Heun, RK4, AB2), as predicted; with x linear between samples RK4 falls to 2.00.",
+  "Stability limits for h/tau: 2.00 (explicit Euler), 2.00 (Heun), 2.79 (RK4), 1.00 (AB2); implicit Euler and the exact formulas have none.",
+  "A 1 s hole is one step with h/tau near 11, not a sequence: explicit Euler errs by 6 degrees on the first sample after it, Heun by 33 and RK4 by 299, as their amplification at that h/tau predicts (implicit Euler 0.3); the error then decays. Restarting the filter avoids it (0.0).",
+  "The prediction that explicit methods blow up was wrong: one second later their error is back to 0.20 degrees (explicit Euler).",
+  "The fixed alpha = 0.5 hides a time constant that follows the step: 48 to 79 ms (5% to 95%) read as implicit Euler, as predicted.",
+  "With jitter the exact solution with linear input is closest to the continuous filter (0.029 degrees), then RK4 (0.033). The worst are not implicit Euler (0.151) but the held input and the fixed alpha (0.405 and 0.405), against the prediction."
+ ],
+ "verdict": "Orders with the true input are 1.00, 1.00, 2.01, 4.01 and 2.00 (explicit and implicit Euler, Heun, RK4, AB2), as predicted; with x linear between samples RK4 falls to 2.00. Stability limits for h/tau: 2.00 (explicit Euler), 2.00 (Heun), 2.79 (RK4), 1.00 (AB2); implicit Euler and the exact formulas have none. A 1 s hole is one step with h/tau near 11, not a sequence: explicit Euler errs by 6 degrees on the first sample after it, Heun by 33 and RK4 by 299, as their amplification at that h/tau predicts (implicit Euler 0.3); the error then decays. Restarting the filter avoids it (0.0). The prediction that explicit methods blow up was wrong: one second later their error is back to 0.20 degrees (explicit Euler). The fixed alpha = 0.5 hides a time constant that follows the step: 48 to 79 ms (5% to 95%) read as implicit Euler, as predicted. With jitter the exact solution with linear input is closest to the continuous filter (0.029 degrees), then RK4 (0.033). The worst are not implicit Euler (0.151) but the held input and the fixed alpha (0.405 and 0.405), against the prediction."
+}

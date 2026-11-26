@@ -7,7 +7,7 @@ from fastapi import FastAPI, Query
 from fastapi.staticfiles import StaticFiles
 
 from nmproj.experiments import a6 as a6exp, a7 as a7exp
-from nmproj.methods import dlt, lsq, reliability, robust, solvers
+from nmproj.methods import dlt, interp, lsq, ode, reliability, robust, smooth, solvers, tridiag
 from nmproj.problems import camera, face_model, motion, sigillum, signal, synthetic
 from nmproj.problems.metrics import rotation_error_deg, translation_error
 
@@ -218,6 +218,66 @@ def b1(source: Literal["synthetic", "sigillum"] = "synthetic", duration: float =
         return {"empty": True, "length": float(seg.t[-1]), "sessions": len(files)}
     return {"t": seg.t[m].tolist(), "x": _series(sigillum.undo_ema(seg)[m]), "truth": None, "stored": _series(seg.yaw[m]),
             "missing": float(1 - seg.valid[m].mean()), "labels": seg.label[m].tolist(), "length": float(seg.t[-1]), "sessions": len(files)}
+
+
+@app.get("/api/b2")
+def b2(nodes: Literal["uniform", "jitter", "gap in the middle", "gap at the end"] = "jitter", ends: Literal["natural", "not-a-knot"] = "natural",
+       n: int = Query(100, ge=6, le=400), omega: float = Query(1.07, gt=0, lt=2), seed: int = Query(0, ge=0)):
+    from nmproj.experiments.b2 import times
+    rng = np.random.default_rng(seed)
+    t = times(nodes, n, rng)
+    y = signal.make_truth(rng, t[-1])(t) + 0.4 * rng.standard_normal(n)
+    a, b, c, d = tridiag.spline_system(t, y, ends)
+    M = tridiag.moments(t, tridiag.thomas(a, b, c, d), ends)
+    tt = np.linspace(t[0], t[-1], 800)
+    res = {k: f(a, b, c, d, tol=1e-15, max_iter=200).residuals for k, f in (("jacobi", tridiag.jacobi), ("gauss_seidel", tridiag.gauss_seidel),
+                                                                          ("sor", lambda *z, **kw: tridiag.sor(*z, omega=omega, **kw)))}
+    rad = tridiag.radii(a, b, c, omega) if len(b) <= 400 else {}
+    return {"t": t.tolist(), "y": y.tolist(), "tt": tt.tolist(), "spline": tridiag.evaluate(t, y, M, tt).tolist(), "residuals": res,
+            "rho_jacobi": rad.get("jacobi"), "rho_sor_numpy": rad.get("sor"), "young": float(tridiag.optimal_omega(rad["jacobi"])) if rad else None,
+            "gershgorin": tridiag.gershgorin_jacobi(a, b, c), "gs_bound": tridiag.gauss_seidel_bound(a, b, c)}
+
+
+@app.get("/api/b3")
+def b3(duration: float = Query(0.7, ge=0.05, le=5), sigma: float = Query(0.4, ge=0, le=4), seed: int = Query(0, ge=0)):
+    rng = np.random.default_rng(seed)
+    truth = signal.make_truth(rng, 12)
+    r = signal.record(rng, truth, 12, sigma, 0)
+    s = 6 - duration / 2
+    valid = ~((r.t > s) & (r.t < s + duration))
+    if valid.all():
+        valid[np.argmin(np.abs(r.t - 6))] = False
+    m = (r.t > s - 1.5) & (r.t < s + duration + 1.5)
+    tt = np.linspace(r.t[m][0], r.t[m][-1], 600)
+    out = {}
+    for meth in interp.METHODS:
+        f = interp.fill(r.t, r.x, valid, meth)
+        e = f[~valid] - truth(r.t[~valid])
+        out[meth] = {"values": [float(v) if not valid[i] else None for i, v in enumerate(f[m])], "rmse": float(np.sqrt(np.mean(e**2)))}
+    return {"t": r.t[m].tolist(), "x": [float(v) if ok else None for v, ok in zip(r.x[m], valid[m])], "removed": [float(v) if not ok else None for v, ok in zip(r.x[m], valid[m])],
+            "tt": tt.tolist(), "truth": truth(tt).tolist(), "methods": out}
+
+
+@app.get("/api/b4")
+def b4(tau: float = Query(0.092, ge=0.01, le=1), sigma: float = Query(0.4, ge=0, le=4), hole: bool = False, restart: bool = False,
+       width: float = Query(0.4, ge=0.15, le=2), degree: int = Query(2, ge=1, le=4), causal: bool = False, seed: int = Query(0, ge=0)):
+    rng = np.random.default_rng(seed)
+    truth = signal.make_truth(rng, 12)
+    r = signal.record(rng, truth, 12, sigma, 0)
+    x = r.x.copy()
+    if hole:
+        x[(r.t > 5.5) & (r.t < 6.5)] = np.nan
+    ys = {m: ode.run(m, r.t, x, tau, restart_after=0.5 if restart else None) for m in ode.METHODS}
+    ys["smoothing"] = smooth.smooth(r.t, x, width, degree, causal)
+    clip = lambda a: [None if not np.isfinite(v) else float(np.clip(v, -90, 90)) for v in a]
+    stats = {}
+    for k, y in ys.items():
+        ok = np.isfinite(y) & (r.t > 1)
+        stats[k] = {"rmse": float(np.sqrt(np.mean((y[ok] - truth(r.t[ok])) ** 2))) if ok.any() else None,
+                    "delay": smooth.delay(r.t, truth, np.where(r.t > 1, y, np.nan)) if ok.sum() > 10 else None}
+    return {"t": r.t.tolist(), "x": clip(x), "truth": truth(r.t).tolist(), "y": {k: clip(v) for k, v in ys.items()}, "stats": stats,
+            "z": [float(v) for v in np.linspace(0, 4, 200)], "R": {m: ode.stability(m, -np.linspace(0, 4, 200)).tolist() for m in ode.METHODS[:-1]},
+            "h_over_tau": float(np.median(np.diff(r.t)) / tau)}
 
 
 app.mount("/results", StaticFiles(directory=ROOT / "results"), name="results")

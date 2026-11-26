@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spline system</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body><div class="app">
+<nav aria-label="Steps"><h2>Head pose</h2><ol id="na"></ol><h2>Time series</h2><ol id="nb"></ol></nav>
+<main><header><h1>How fast do the iterative solvers reach the spline?</h1>
+<div class="tabs"><button id="te" aria-pressed="true">Explore</button><button id="tr" aria-pressed="false">Results</button></div></header>
+<p class="note">A cubic spline through the samples needs a tridiagonal system. Thomas solves it exactly in one pass; the iterative methods approach the same solution step by step.</p>
+<section id="explore"><p class="err" id="err" role="alert"></p><h2>Spline through the samples</h2><canvas class="chart" id="spline" role="img" aria-label="Spline and samples"></canvas>
+<h2 class="gap">Relative residual per iteration, log scale</h2><div class="legend" id="legend"></div><canvas class="chart tall" id="res" role="img" aria-label="Residual per iteration"></canvas>
+<div class="facts"><span>Jacobi radius <b id="f_rj"></b></span><span>Gershgorin bound <b id="f_g"></b></span><span>Gauss-Seidel radius, rho_J² <b id="f_rg"></b></span><span>Gauss-Seidel infinity-norm bound <b id="f_b"></b></span><span>Young's omega <b id="f_w"></b></span><span>SOR radius, NumPy <b id="f_rs"></b></span></div>
+<p class="note">Gray lines: 0.5^k, (1/3)^k and 0.25^k. Gauss-Seidel follows 1/3, its norm bound, for many steps before its radius 1/4: its iteration matrix is not normal.</p></section>
+<section id="results" hidden></section></main>
+<aside><h2>System</h2><label class="f">Nodes<select id="nodes"><option>uniform</option><option selected>jitter</option><option>gap in the middle</option><option>gap at the end</option></select></label><label class="f">Ends<select id="ends"><option>natural</option><option>not-a-knot</option></select></label><div id="prob"></div><label class="f">Random seed<input class="seed" id="seed" type="number" min="0" value="0"></label></aside></div>
+<script type="module" src="b2.js"></script></body></html>

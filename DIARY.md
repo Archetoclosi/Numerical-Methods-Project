@@ -463,3 +463,47 @@ centered and causal. Measures: noise left, delay by cross-correlation, error on 
 1. With raw times (seconds since the start) the normal equations lose digits after a few minutes; centering and scaling time fixes it and QR does not need it.
 2. Centered windows have no delay but wait half a window; causal ones lag. At equal noise reduction a causal degree-2 fit lags less than the EMA.
 3. Degree 3 removes less noise than degree 2 at equal window, with less bias on fast transitions.
+
+## 2026-11-26 - B2 done: spline system
+
+1. Partly. Gershgorin bounds the Jacobi radius by 1/2 at any spacing and the radius is 0.500; Jacobi needs 39 iterations as predicted.
+   Gauss-Seidel needs 25 and SOR 21, not about 20 and 12.
+2. Refuted: SOR saves about 15% of the Gauss-Seidel iterations, not half; the best omega of a scan does no better.
+   Reason, found while testing: the Gauss-Seidel and SOR iteration matrices are not normal. For about n steps Gauss-Seidel shrinks the residual by its
+   infinity-norm bound max beta/(1 - alpha) = 1/3, not by its radius 1/4; the radius takes over only later. NumPy's eigenvalues of these matrices
+   also drift (0.309 instead of 0.250 at 300 unknowns), so the radius is taken as rho_J^2, exact for tridiagonal matrices.
+3. Refuted: a long gap next to a not-a-knot end raises the Gershgorin bound to 0.91, but the Jacobi radius stays 0.500 and Jacobi is not slower. SOR is (27 against 21).
+4. Confirmed: iterative solutions within 1e-12 of Thomas, Thomas within 2e-16 of LAPACK.
+Timing: our vectorized Jacobi beats our Python-loop Thomas above a few hundred unknowns; LAPACK beats both. Implementation, not algorithm.
+
+## 2026-11-26 - B3 done: gap reconstruction
+
+1. Partly. Lagrange and Newton agree to 1e-14 with 8 nodes, 2e-4 with 64 (both unstable at high degree on equally spaced nodes). Adding a node is cheap in Newton form.
+2. Confirmed: Runge growth (error 60 with 21 equally spaced nodes on the Runge function) and Chebyshev nodes bounded (0.015).
+3. Confirmed: with noise the cubic beats degree 5 and 7; degree 7 reaches 78 degrees of error on 2 s gaps.
+4. Partly, and the main surprise: with 0.4 degrees of noise linear interpolation is the best method at every duration tried. Without noise higher order wins
+   on short gaps, and the spline is not within 20% of the cubic. Beyond 1 s every method errs by degrees.
+5. Confirmed without noise: the divided-difference estimate is within a factor 10 in 96% of short gaps. Not tested with noise.
+A test failure found a bug in the experiment: a 0.1 s window can contain no sample. Now the nearest sample is removed.
+
+## 2026-11-26 - B4a done: the exponential filter as an ODE
+
+1. Confirmed: orders 1.00, 1.00, 2.01, 4.01, 2.00; RK4 falls to 2.00 with linear input between samples.
+2. Partly. Stability limits as predicted (2, 2, 2.79, 1). But a 1 s hole does not make explicit methods blow up: it is one large step, amplified once
+   (first sample after the hole: explicit Euler 6, Heun 33, RK4 299 degrees), then the error decays. Restarting after holes removes it.
+3. Confirmed: the fixed alpha hides a time constant of 48 to 79 ms (implicit Euler reading).
+4. Partly. The exact formula with linear input is closest to the continuous filter (0.029 degrees); the worst are the held input and the fixed alpha, not implicit Euler.
+
+## 2026-11-26 - B4b done: local least squares against the EMA
+
+1. Partly. Raw time breaks the normal equations from 60 s and costs digits already at 10 s; centering fixes it. But QR needs centering too:
+   the Vandermonde matrix in raw time has condition 1e24 after an hour, and QR loses digits like cond(V), the normal equations like its square.
+2. Partly. A centered degree-2 fit over 0.4 s has error 0.26 degrees against 0.95 for the stored EMA, with no lag in its output but a 0.2 s wait.
+   No causal fit tried removes as much noise as the EMA, so the comparison at equal noise could not be made.
+3. Confirmed for causal windows; for centered ones degree 2 and 3 are within 0.02.
+A test exposed a biased delay estimate: cross-correlating series interpolated from the samples pulled the result towards multiples of the sample step.
+The delay is now the shift that best matches the samples to the shifted truth.
+
+**UI.** Pages B1 to B4 (B4 shows both B4a and B4b results). **Stop.** External review of B1 to B4 next, as agreed.
+
+**Random errors** in tridiag, interp, ode and smooth (seed 909): 85 of 100 caught. Survivors include the first AB2 step and a few defaults.

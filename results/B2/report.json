@@ -1,0 +1,502 @@
+{
+ "date": "2026-11-26",
+ "seed": 20261201,
+ "trials": 5,
+ "prediction": "Gershgorin bounds the Jacobi radius by 1/2 for any spacing; with uniform nodes Gauss-Seidel has radius 1/4 and SOR with omega near 1.07 about 0.07. Iterations to 1e-12: about 40, 20 and 11 to 13. SOR halves the iterations of Gauss-Seidel; Thomas wins. Not-a-knot ends with a long end gap lose dominance and slow Jacobi down. Iterative solutions agree with Thomas within 1e-11.",
+ "predicted_in_advance": true,
+ "figures": [
+  {
+   "title": "Convergence and cost",
+   "note": "Left: one system with 300 jittered nodes, natural ends. Right: time against size.",
+   "file": "convergence_dark.png"
+  }
+ ],
+ "tables": [
+  {
+   "title": "Spectral radii and their bounds",
+   "note": "Medians over trials. For tridiagonal matrices the Gauss-Seidel radius is exactly the square of the Jacobi one; NumPy's eigenvalues of the non-normal iteration matrix drift from it. The scan tries omega from 0.90 to 1.30 in steps of 0.02.",
+   "columns": [
+    "Nodes",
+    "Ends",
+    "Unknowns",
+    "Jacobi radius",
+    "Gershgorin bound",
+    "Gauss-Seidel radius, rho_J\u00b2",
+    "Same, NumPy eigenvalues",
+    "Its infinity-norm bound",
+    "Young's omega",
+    "Best omega in a scan"
+   ],
+   "rows": [
+    [
+     "uniform",
+     "natural",
+     "30",
+     "0.497",
+     "0.500",
+     "0.247",
+     "0.247",
+     "0.333",
+     "1.071",
+     "1.06"
+    ],
+    [
+     "uniform",
+     "natural",
+     "300",
+     "0.500",
+     "0.500",
+     "0.250",
+     "0.251",
+     "0.333",
+     "1.072",
+     "1.06"
+    ],
+    [
+     "uniform",
+     "not-a-knot",
+     "30",
+     "0.497",
+     "0.500",
+     "0.247",
+     "0.247",
+     "0.333",
+     "1.071",
+     "1.06"
+    ],
+    [
+     "uniform",
+     "not-a-knot",
+     "300",
+     "0.500",
+     "0.500",
+     "0.250",
+     "0.309",
+     "0.333",
+     "1.072",
+     "1.08"
+    ],
+    [
+     "jitter",
+     "natural",
+     "30",
+     "0.497",
+     "0.500",
+     "0.247",
+     "0.247",
+     "0.370",
+     "1.071",
+     "1.06"
+    ],
+    [
+     "jitter",
+     "natural",
+     "300",
+     "0.500",
+     "0.500",
+     "0.250",
+     "0.250",
+     "0.433",
+     "1.072",
+     "1.08"
+    ],
+    [
+     "jitter",
+     "not-a-knot",
+     "30",
+     "0.497",
+     "0.500",
+     "0.247",
+     "0.247",
+     "0.370",
+     "1.071",
+     "1.06"
+    ],
+    [
+     "jitter",
+     "not-a-knot",
+     "300",
+     "0.500",
+     "0.500",
+     "0.250",
+     "0.250",
+     "0.410",
+     "1.072",
+     "1.08"
+    ],
+    [
+     "gap in the middle",
+     "natural",
+     "30",
+     "0.499",
+     "0.500",
+     "0.249",
+     "0.249",
+     "0.493",
+     "1.072",
+     "1.08"
+    ],
+    [
+     "gap in the middle",
+     "natural",
+     "300",
+     "0.500",
+     "0.500",
+     "0.250",
+     "0.251",
+     "0.492",
+     "1.072",
+     "1.08"
+    ],
+    [
+     "gap in the middle",
+     "not-a-knot",
+     "30",
+     "0.499",
+     "0.500",
+     "0.249",
+     "0.249",
+     "0.491",
+     "1.071",
+     "1.08"
+    ],
+    [
+     "gap in the middle",
+     "not-a-knot",
+     "300",
+     "0.500",
+     "0.500",
+     "0.250",
+     "0.251",
+     "0.493",
+     "1.072",
+     "1.08"
+    ],
+    [
+     "gap at the end",
+     "natural",
+     "30",
+     "0.497",
+     "0.500",
+     "0.247",
+     "0.247",
+     "0.387",
+     "1.071",
+     "1.06"
+    ],
+    [
+     "gap at the end",
+     "natural",
+     "300",
+     "0.500",
+     "0.500",
+     "0.250",
+     "0.251",
+     "0.426",
+     "1.072",
+     "1.08"
+    ],
+    [
+     "gap at the end",
+     "not-a-knot",
+     "30",
+     "0.496",
+     "0.910",
+     "0.246",
+     "0.246",
+     "0.371",
+     "1.071",
+     "1.02"
+    ],
+    [
+     "gap at the end",
+     "not-a-knot",
+     "300",
+     "0.500",
+     "0.909",
+     "0.250",
+     "0.251",
+     "0.428",
+     "1.072",
+     "1.04"
+    ]
+   ]
+  },
+  {
+   "title": "Iterations to a relative residual of 1e-12",
+   "note": "",
+   "columns": [
+    "Nodes",
+    "Ends",
+    "Unknowns",
+    "Jacobi",
+    "Gauss-Seidel",
+    "SOR",
+    "SOR, best omega",
+    "Worst error against Thomas",
+    "Thomas against LAPACK"
+   ],
+   "rows": [
+    [
+     "uniform",
+     "natural",
+     "30",
+     "39",
+     "25",
+     "21",
+     "21",
+     "1e-12",
+     "1e-16"
+    ],
+    [
+     "uniform",
+     "natural",
+     "300",
+     "39",
+     "25",
+     "21",
+     "22",
+     "1e-12",
+     "1e-16"
+    ],
+    [
+     "uniform",
+     "not-a-knot",
+     "30",
+     "38",
+     "24",
+     "21",
+     "21",
+     "1e-12",
+     "1e-16"
+    ],
+    [
+     "uniform",
+     "not-a-knot",
+     "300",
+     "39",
+     "25",
+     "21",
+     "21",
+     "1e-12",
+     "1e-16"
+    ],
+    [
+     "jitter",
+     "natural",
+     "30",
+     "38",
+     "24",
+     "21",
+     "21",
+     "1e-12",
+     "1e-16"
+    ],
+    [
+     "jitter",
+     "natural",
+     "300",
+     "39",
+     "25",
+     "21",
+     "21",
+     "9e-13",
+     "1e-16"
+    ],
+    [
+     "jitter",
+     "not-a-knot",
+     "30",
+     "38",
+     "24",
+     "21",
+     "21",
+     "1e-12",
+     "1e-16"
+    ],
+    [
+     "jitter",
+     "not-a-knot",
+     "300",
+     "39",
+     "25",
+     "21",
+     "21",
+     "1e-12",
+     "1e-16"
+    ],
+    [
+     "gap in the middle",
+     "natural",
+     "30",
+     "39",
+     "23",
+     "19",
+     "19",
+     "1e-12",
+     "1e-16"
+    ],
+    [
+     "gap in the middle",
+     "natural",
+     "300",
+     "39",
+     "25",
+     "21",
+     "21",
+     "1e-12",
+     "1e-16"
+    ],
+    [
+     "gap in the middle",
+     "not-a-knot",
+     "30",
+     "39",
+     "24",
+     "20",
+     "19",
+     "7e-13",
+     "1e-16"
+    ],
+    [
+     "gap in the middle",
+     "not-a-knot",
+     "300",
+     "39",
+     "25",
+     "21",
+     "21",
+     "1e-12",
+     "1e-16"
+    ],
+    [
+     "gap at the end",
+     "natural",
+     "30",
+     "38",
+     "24",
+     "21",
+     "21",
+     "1e-12",
+     "2e-16"
+    ],
+    [
+     "gap at the end",
+     "natural",
+     "300",
+     "39",
+     "25",
+     "21",
+     "21",
+     "1e-12",
+     "1e-16"
+    ],
+    [
+     "gap at the end",
+     "not-a-knot",
+     "30",
+     "40",
+     "24",
+     "28",
+     "23",
+     "1e-12",
+     "1e-16"
+    ],
+    [
+     "gap at the end",
+     "not-a-knot",
+     "300",
+     "39",
+     "25",
+     "27",
+     "23",
+     "8e-13",
+     "1e-16"
+    ]
+   ]
+  },
+  {
+   "title": "Time per solve, jittered nodes",
+   "note": "Microseconds. Our methods run in Python loops (Jacobi vectorized); LAPACK is compiled.",
+   "columns": [
+    "Unknowns",
+    "Thomas",
+    "Jacobi",
+    "Gauss-Seidel",
+    "SOR",
+    "LAPACK solve_banded"
+   ],
+   "rows": [
+    [
+     "10",
+     "5",
+     "98",
+     "91",
+     "65",
+     "12"
+    ],
+    [
+     "30",
+     "12",
+     "118",
+     "285",
+     "269",
+     "12"
+    ],
+    [
+     "100",
+     "41",
+     "108",
+     "859",
+     "791",
+     "12"
+    ],
+    [
+     "300",
+     "121",
+     "116",
+     "2563",
+     "2466",
+     "13"
+    ],
+    [
+     "1000",
+     "419",
+     "229",
+     "9220",
+     "8304",
+     "23"
+    ],
+    [
+     "3000",
+     "1378",
+     "876",
+     "28093",
+     "25961",
+     "44"
+    ],
+    [
+     "10000",
+     "4002",
+     "2924",
+     "\u2013",
+     "\u2013",
+     "140"
+    ]
+   ]
+  }
+ ],
+ "recommendation": "Thomas for the spline system: exact, O(n), and the system is always diagonally dominant. Iterative methods only as a lesson on non-normal convergence.",
+ "valid": true,
+ "failed": [],
+ "claims": [
+  "Gershgorin bounds the Jacobi radius by 0.500 with natural ends at any spacing, and the radius is 0.500 (uniform) to 0.500 (gap), as predicted.",
+  "Jacobi needs 39 iterations as predicted, but Gauss-Seidel 25 and SOR 21 instead of about 20 and 12 (300 nodes, uniform).",
+  "The reason: their iteration matrices are not normal. For about n steps Gauss-Seidel shrinks the residual by the infinity-norm bound 1/3, not by its radius 0.250; NumPy itself reports 0.309 for that radius at 300 unknowns.",
+  "So SOR saves 16% of the Gauss-Seidel iterations, not half; even the best omega of a scan gives 22 against 21 with Young's omega.",
+  "A long gap next to a not-a-knot end raises the Gershgorin bound to 0.91, yet the Jacobi radius stays 0.500 and Jacobi takes 39 iterations; SOR suffers instead, 27 against 21.",
+  "All iterative solutions are within 1e-12 of Thomas, and Thomas within 2e-16 of LAPACK.",
+  "Thomas is exact in one pass and the cheapest of our sequential codes; our vectorized Jacobi is faster in Python above a few hundred unknowns (229 against 419 \u00b5s at 1000), and LAPACK beats both (23 \u00b5s)."
+ ],
+ "verdict": "Gershgorin bounds the Jacobi radius by 0.500 with natural ends at any spacing, and the radius is 0.500 (uniform) to 0.500 (gap), as predicted. Jacobi needs 39 iterations as predicted, but Gauss-Seidel 25 and SOR 21 instead of about 20 and 12 (300 nodes, uniform). The reason: their iteration matrices are not normal. For about n steps Gauss-Seidel shrinks the residual by the infinity-norm bound 1/3, not by its radius 0.250; NumPy itself reports 0.309 for that radius at 300 unknowns. So SOR saves 16% of the Gauss-Seidel iterations, not half; even the best omega of a scan gives 22 against 21 with Young's omega. A long gap next to a not-a-knot end raises the Gershgorin bound to 0.91, yet the Jacobi radius stays 0.500 and Jacobi takes 39 iterations; SOR suffers instead, 27 against 21. All iterative solutions are within 1e-12 of Thomas, and Thomas within 2e-16 of LAPACK. Thomas is exact in one pass and the cheapest of our sequential codes; our vectorized Jacobi is faster in Python above a few hundred unknowns (229 against 419 \u00b5s at 1000), and LAPACK beats both (23 \u00b5s)."
+}

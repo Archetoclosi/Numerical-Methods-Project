@@ -2,7 +2,7 @@
 export const $ = id => document.getElementById(id);
 const A = ['Projection', 'Linear start', 'Inner step', 'Solvers', 'Outliers', 'Warm start', 'Reliability', 'Recordings'];
 const B = ['Signal', 'Spline system', 'Gaps', 'Filters', 'Distraction index', 'Monte Carlo', 'Sessions'];
-const PAGES = { A1: './', A2: 'a2.html', A3: 'a3.html', A4: 'a4.html', A5: 'a5.html', A6: 'a6.html', A7: 'a7.html', B1: 'b1.html' };
+const PAGES = { A1: './', A2: 'a2.html', A3: 'a3.html', A4: 'a4.html', A5: 'a5.html', A6: 'a6.html', A7: 'a7.html', B1: 'b1.html', B2: 'b2.html', B3: 'b3.html', B4: 'b4.html' };
 export function nav(current) {
   for (const [id, p, t] of [['na', 'A', A], ['nb', 'B', B]])
     $(id).innerHTML = t.map((x, i) => {
@@ -58,11 +58,11 @@ export async function report(step) {
 }
 
 // Results tab built from report.json: figures, tables, prediction, verdict.
-export async function autoResults(step) {
+export async function autoResults(step, before = '') {
   const r = await fetch(`/results/${step}/report.json`);
   if (!r.ok) { $('results').innerHTML = `<p class="note">No saved experiment yet. Run: python -m nmproj run ${step}</p>`; return; }
   const d = await r.json(), esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-  $('results').innerHTML = '<p class="note" id="meta"></p><div class="pv first" id="report"></div>' +
+  $('results').innerHTML = before + '<p class="note" id="meta"></p><div class="pv first" id="report"></div>' +
     d.figures.map(f => `<h2 class="gap">${esc(f.title)}</h2><p class="note">${esc(f.note)}</p><img class="figure" src="/results/${step}/${f.file}" alt="${esc(f.title)}">`).join('') +
     d.tables.map(t => `<h2 class="gap">${esc(t.title)}</h2><p class="note">${esc(t.note)}</p><div class="scroll"><table><thead><tr>${t.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
   await report(step);

@@ -83,4 +83,4 @@ Spec in `PLAN.md`. Official numbers, especially timings, come from CLI experimen
 
 - The EMA uses `x_k`; textbook explicit Euler uses `x_{k-1}`. The EMA is also implicit Euler with `alpha = h/(tau+h)`.
 - The Gershgorin lower bound on J^T J can be <= 0, hence uninformative; apply it after scaling.
-- The spline matrix is strongly diagonally dominant: expect Thomas to win and SOR to help little.
+- The spline matrix is strongly diagonally dominant. Gauss-Seidel and SOR iteration matrices are not normal: early rates follow norm bounds, not radii.
