@@ -701,3 +701,5 @@ contain the movements the script is meant to test.
 2. In "phone with the eyes only" the head pitch from MediaPipe changes by under 10 degrees, while the vertical iris ratio moves by more than 3 standard deviations
    of its value while looking at the screen; in "phone with the head" the pitch changes by over 20 degrees.
 3. On our takes, an index from head pose plus gaze separates the phone cues from natural use with an AUC at least 0.1 higher than head pose alone.
+
+Script version 2 written (39 steps, about 4.3 minutes, full screen). The pilot take was renamed `pilot_A_1_...` so that analyses skip it.
