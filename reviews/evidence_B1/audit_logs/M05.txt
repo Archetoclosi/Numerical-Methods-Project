@@ -1,0 +1,92 @@
+...............FF....................FF.........................         [100%]
+=================================== FAILURES ===================================
+______________________ test_spline_matches_scipy[natural] ______________________
+
+ends = 'natural'
+
+    @pytest.mark.parametrize("ends", ["natural", "not-a-knot"])
+    def test_spline_matches_scipy(ends):
+        t, y = nodes(0)
+        a, b, c, d = tri.spline_system(t, y, ends)
+        M = tri.moments(t, tri.thomas(a, b, c, d), ends)
+        x = np.linspace(t[0], t[-1], 777)
+        ref = CubicSpline(t, y, bc_type=ends)
+>       assert np.allclose(tri.evaluate(t, y, M, x), ref(x), atol=1e-11)
+E       assert False
+E        +  where False = <function allclose at 0x10aef7130>(array([ 0.13308661,  0.16758657,  0.20197986,  0.23615984,  0.27001986,\n        0.30345325,  0.33635336,  0.36861353, ...  0.2151597 ,\n        0.21661389,  0.21829951,  0.22017801,  0.2222108 ,  0.22435931,\n        0.22658496,  0.22884919]), array([ 0.13308661,  0.17097094,  0.20864196,  0.24588636,  0.28249081,\n        0.31824202,  0.35292666,  0.38633143, ...  0.20605477,\n        0.20830821,  0.21102453,  0.21412658,  0.21753722,  0.2211793 ,\n        0.22497567,  0.22884919]), atol=1e-11)
+E        +    where <function allclose at 0x10aef7130> = np.allclose
+E        +    and   array([ 0.13308661,  0.16758657,  0.20197986,  0.23615984,  0.27001986,\n        0.30345325,  0.33635336,  0.36861353, ...  0.2151597 ,\n        0.21661389,  0.21829951,  0.22017801,  0.2222108 ,  0.22435931,\n        0.22658496,  0.22884919]) = <function evaluate at 0x10ded2340>(array([0.08732655, 0.14160736, 0.17529497, 0.20678246, 0.30997678,\n       0.42212478, 0.506722  , 0.60237669, 0.681302...91, 2.49971384, 2.54187253, 2.63680648, 2.71408837,\n       2.77201014, 2.84573532, 2.95578922, 3.06985314, 3.13205471]), array([ 1.33086613e-01,  5.63551050e-01,  6.36566093e-01,  6.59448992e-01,\n        8.28023860e-01,  9.22628089e-01,  1...7105e-01,  1.14093445e+00,  7.63097970e-01,\n        7.09388446e-01,  6.22495272e-01,  2.18466392e-01,  2.28849190e-01]), array([   0.        ,  -95.84562459,  -12.64425305,   17.62404218,\n        -15.782146  ,   23.25875293,  -24.16238002,...92934,   87.3171126 , -148.61334289,  102.50139383,\n        -13.50843906,  -25.2141911 ,   39.7218318 ,    0.        ]), array([0.08732655, 0.09125017, 0.09517379, 0.09909741, 0.10302103,\n       0.10694465, 0.11086826, 0.11479188, 0.118715...0066576, 3.10458938,\n       3.108513  , 3.11243661, 3.11636023, 3.12028385, 3.12420747,\n       3.12813109, 3.13205471]))
+E        +      where <function evaluate at 0x10ded2340> = tri.evaluate
+E        +    and   array([ 0.13308661,  0.17097094,  0.20864196,  0.24588636,  0.28249081,\n        0.31824202,  0.35292666,  0.38633143, ...  0.20605477,\n        0.20830821,  0.21102453,  0.21412658,  0.21753722,  0.2211793 ,\n        0.22497567,  0.22884919]) = <scipy.interpolate._cubic.CubicSpline object at 0x11a1f53d0>(array([0.08732655, 0.09125017, 0.09517379, 0.09909741, 0.10302103,\n       0.10694465, 0.11086826, 0.11479188, 0.118715...0066576, 3.10458938,\n       3.108513  , 3.11243661, 3.11636023, 3.12028385, 3.12420747,\n       3.12813109, 3.13205471]))
+
+tests/test_b2.py:26: AssertionError
+____________________ test_spline_matches_scipy[not-a-knot] _____________________
+
+ends = 'not-a-knot'
+
+    @pytest.mark.parametrize("ends", ["natural", "not-a-knot"])
+    def test_spline_matches_scipy(ends):
+        t, y = nodes(0)
+        a, b, c, d = tri.spline_system(t, y, ends)
+        M = tri.moments(t, tri.thomas(a, b, c, d), ends)
+        x = np.linspace(t[0], t[-1], 777)
+        ref = CubicSpline(t, y, bc_type=ends)
+>       assert np.allclose(tri.evaluate(t, y, M, x), ref(x), atol=1e-11)
+E       assert False
+E        +  where False = <function allclose at 0x10aef7130>(array([ 0.13308661,  0.1735978 ,  0.21239314,  0.24953644,  0.28509152,\n        0.31912217,  0.35169221,  0.38286546, ...  0.20365742,\n        0.20499522,  0.20704173,  0.20982391,  0.21336877,  0.21770328,\n        0.22285443,  0.22884919]), array([ 0.13308661,  0.18299342,  0.22946852,  0.27263955,  0.31263413,\n        0.34957986,  0.38360438,  0.41483529, ...  0.18305022,\n        0.18507088,  0.18850895,  0.19341839,  0.19985316,  0.20786725,\n        0.2175146 ,  0.22884919]), atol=1e-11)
+E        +    where <function allclose at 0x10aef7130> = np.allclose
+E        +    and   array([ 0.13308661,  0.1735978 ,  0.21239314,  0.24953644,  0.28509152,\n        0.31912217,  0.35169221,  0.38286546, ...  0.20365742,\n        0.20499522,  0.20704173,  0.20982391,  0.21336877,  0.21770328,\n        0.22285443,  0.22884919]) = <function evaluate at 0x10ded2340>(array([0.08732655, 0.14160736, 0.17529497, 0.20678246, 0.30997678,\n       0.42212478, 0.506722  , 0.60237669, 0.681302...91, 2.49971384, 2.54187253, 2.63680648, 2.71408837,\n       2.77201014, 2.84573532, 2.95578922, 3.06985314, 3.13205471]), array([ 1.33086613e-01,  5.63551050e-01,  6.36566093e-01,  6.59448992e-01,\n        8.28023860e-01,  9.22628089e-01,  1...7105e-01,  1.14093445e+00,  7.63097970e-01,\n        7.09388446e-01,  6.22495272e-01,  2.18466392e-01,  2.28849190e-01]), array([-115.6012809 ,  -58.25965785,  -22.67244297,   18.92598766,\n        -16.12067474,   23.36081224,  -24.1883152 ,...76202,   87.33341154, -148.67881944,  102.7853238 ,\n        -14.47099367,  -22.18965486,   28.7650622 ,   56.5517925 ]), array([0.08732655, 0.09125017, 0.09517379, 0.09909741, 0.10302103,\n       0.10694465, 0.11086826, 0.11479188, 0.118715...0066576, 3.10458938,\n       3.108513  , 3.11243661, 3.11636023, 3.12028385, 3.12420747,\n       3.12813109, 3.13205471]))
+E        +      where <function evaluate at 0x10ded2340> = tri.evaluate
+E        +    and   array([ 0.13308661,  0.18299342,  0.22946852,  0.27263955,  0.31263413,\n        0.34957986,  0.38360438,  0.41483529, ...  0.18305022,\n        0.18507088,  0.18850895,  0.19341839,  0.19985316,  0.20786725,\n        0.2175146 ,  0.22884919]) = <scipy.interpolate._cubic.CubicSpline object at 0x11a1f5610>(array([0.08732655, 0.09125017, 0.09517379, 0.09909741, 0.10302103,\n       0.10694465, 0.11086826, 0.11479188, 0.118715...0066576, 3.10458938,\n       3.108513  , 3.11243661, 3.11636023, 3.12028385, 3.12420747,\n       3.12813109, 3.13205471]))
+
+tests/test_b2.py:26: AssertionError
+_ test_fill_keeps_valid_samples_and_is_exact_where_it_should_be[not-a-knot spline] _
+
+method = 'not-a-knot spline'
+
+    @pytest.mark.parametrize("method", interp.METHODS)
+    def test_fill_keeps_valid_samples_and_is_exact_where_it_should_be(method):
+        t = np.cumsum(np.random.default_rng(1).uniform(0.04, 0.09, 80))
+        valid = np.ones(80, bool)
+        valid[30:36] = valid[60:62] = False
+        for f, exact in ((lambda s: 2 + 0 * s, ("hold", "linear", "cubic", "quintic", "septic", "natural spline", "not-a-knot spline")),
+                         (lambda s: 3 * s - 1, ("linear", "cubic", "quintic", "septic", "natural spline", "not-a-knot spline")),
+                         (lambda s: s**3 - s, ("cubic", "quintic", "septic", "not-a-knot spline"))):
+            x = np.where(valid, f(t), 99.0)
+            out = interp.fill(t, x, valid, method)
+            assert np.array_equal(out[valid], f(t)[valid])
+            if method in exact:
+>               assert np.allclose(out[~valid], f(t)[~valid], atol=1e-9), (method, f(1.0))
+E               AssertionError: ('not-a-knot spline', 0.0)
+E               assert False
+E                +  where False = <function allclose at 0x10aef7130>(array([ 6.48827162,  7.06746458,  7.99378225,  9.05802614, 10.04710144,\n       11.2956954 , 62.08481683, 64.04797345]), array([ 6.40476756,  6.94140578,  7.82768595,  8.8858212 ,  9.90473551,\n       11.23611277, 62.04795307, 64.00640232]), atol=1e-09)
+E                +    where <function allclose at 0x10aef7130> = np.allclose
+
+tests/test_b3.py:57: AssertionError
+_______________ test_fill_spline_matches_scipy_inside_its_window _______________
+
+    def test_fill_spline_matches_scipy_inside_its_window():
+        t = np.cumsum(np.random.default_rng(2).uniform(0.04, 0.09, 200))
+        x = np.sin(2 * t)
+        valid = np.ones(200, bool)
+        valid[100:110] = False
+        idx = np.flatnonzero(valid & (t >= t[99] - 2) & (t <= t[110] + 2))
+        ref = CubicSpline(t[idx], x[idx], bc_type="not-a-knot")(t[100:110])
+>       assert np.allclose(interp.fill(t, x, valid, "not-a-knot spline")[100:110], ref, atol=1e-10)
+E       assert False
+E        +  where False = <function allclose at 0x10aef7130>(array([0.32008619, 0.40018301, 0.49867068, 0.57063523, 0.67655893,\n       0.77489392, 0.81841184, 0.86545783, 0.92156965, 0.9747692 ]), array([0.34469536, 0.44406203, 0.56304754, 0.64708063, 0.76458758,\n       0.86403458, 0.90364535, 0.94205571, 0.97906541, 0.99879281]), atol=1e-10)
+E        +    where <function allclose at 0x10aef7130> = np.allclose
+
+tests/test_b3.py:67: AssertionError
+=============================== warnings summary ===============================
+tests/test_b1.py::test_api[]
+  /Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_b2.py::test_spline_matches_scipy[natural] - assert False
+FAILED tests/test_b2.py::test_spline_matches_scipy[not-a-knot] - assert False
+FAILED tests/test_b3.py::test_fill_keeps_valid_samples_and_is_exact_where_it_should_be[not-a-knot spline]
+FAILED tests/test_b3.py::test_fill_spline_matches_scipy_inside_its_window - a...
+4 failed, 60 passed, 1 warning in 0.74s

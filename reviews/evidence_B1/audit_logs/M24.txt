@@ -1,0 +1,27 @@
+......................F.........................................         [100%]
+=================================== FAILURES ===================================
+_____________________________ test_radii_and_young _____________________________
+
+    def test_radii_and_young():
+        t = np.arange(30) * .064
+        a, b, c, _ = tri.spline_system(t, np.zeros(30))
+        r = tri.radii(a, b, c)
+        n = len(b)
+        assert np.isclose(r["jacobi"], np.cos(np.pi / (n + 1)) / 2, rtol=1e-6)
+        assert np.isclose(r["gauss_seidel"], r["jacobi"] ** 2, rtol=1e-6)
+        w = tri.optimal_omega(r["jacobi"])
+>       assert np.isclose(tri.radii(a, b, c, w)["sor"], w - 1, rtol=1e-3)
+E       assert np.False_
+E        +  where np.False_ = <function isclose at 0x108d765b0>(0.24707756946376114, (1.0 - 1), rtol=0.001)
+E        +    where <function isclose at 0x108d765b0> = np.isclose
+
+tests/test_b2.py:73: AssertionError
+=============================== warnings summary ===============================
+tests/test_b1.py::test_api[]
+  /Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_b2.py::test_radii_and_young - assert np.False_
+1 failed, 63 passed, 1 warning in 0.74s

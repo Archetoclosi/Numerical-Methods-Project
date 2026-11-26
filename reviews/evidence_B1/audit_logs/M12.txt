@@ -1,0 +1,152 @@
+..........................FFF.F..FFF............................         [100%]
+=================================== FAILURES ===================================
+__________________ test_lagrange_and_newton_agree_with_scipy ___________________
+
+    def test_lagrange_and_newton_agree_with_scipy():
+        rng = np.random.default_rng(0)
+        xn = np.sort(rng.uniform(-1, 1, 8))
+        yn = np.cos(3 * xn)
+        x = np.linspace(-1, 1, 101)
+        ref = BarycentricInterpolator(xn, yn)(x)
+        assert np.allclose(interp.lagrange(xn, yn, x), ref, atol=1e-10)
+>       assert np.allclose(interp.newton(xn, interp.divided_differences(xn, yn), x), ref, atol=1e-10)
+E       assert False
+E        +  where False = <function allclose at 0x10b1976f0>(array([ 3.76095616e+03,  1.02182922e+03, -3.35699110e+02, -6.16822345e+02,\n       -8.70217374e+01,  1.02467530e+03,  2...4, -2.17524167e+04,\n       -3.29424402e+04, -4.71495501e+04, -6.48888423e+04, -8.67335973e+04,\n       -1.13319533e+05]), array([-0.99121233, -0.98007729, -0.96587294, -0.94853955, -0.92804594,\n       -0.90438773, -0.87758564, -0.84768379, ... -0.84707027, -0.87813239,\n       -0.90630506, -0.93155791, -0.95388367, -0.9732998 , -0.98985   ,\n       -1.00360591]), atol=1e-10)
+E        +    where <function allclose at 0x10b1976f0> = np.allclose
+E        +    and   array([ 3.76095616e+03,  1.02182922e+03, -3.35699110e+02, -6.16822345e+02,\n       -8.70217374e+01,  1.02467530e+03,  2...4, -2.17524167e+04,\n       -3.29424402e+04, -4.71495501e+04, -6.48888423e+04, -8.67335973e+04,\n       -1.13319533e+05]) = <function newton at 0x10e138360>(array([-0.96694473, -0.91805295, -0.46042657,  0.21327155,  0.27392337,\n        0.45899312,  0.62654048,  0.82551115]), array([-9.71157406e-01, -2.40189961e-02,  5.49479051e-01, -2.42473717e+00,\n       -3.56643996e+01, -3.41546870e+04,  2.06060008e+05, -5.60656346e+05]), array([-1.  , -0.98, -0.96, -0.94, -0.92, -0.9 , -0.88, -0.86, -0.84,\n       -0.82, -0.8 , -0.78, -0.76, -0.74, -0.72,... 0.72,  0.74,  0.76,  0.78,\n        0.8 ,  0.82,  0.84,  0.86,  0.88,  0.9 ,  0.92,  0.94,  0.96,\n        0.98,  1.  ]))
+E        +      where <function newton at 0x10e138360> = interp.newton
+E        +      and   array([-9.71157406e-01, -2.40189961e-02,  5.49479051e-01, -2.42473717e+00,\n       -3.56643996e+01, -3.41546870e+04,  2.06060008e+05, -5.60656346e+05]) = <function divided_differences at 0x10e1382c0>(array([-0.96694473, -0.91805295, -0.46042657,  0.21327155,  0.27392337,\n        0.45899312,  0.62654048,  0.82551115]), array([-0.97115741, -0.92588165,  0.18838418,  0.80220643,  0.68092592,\n        0.19260578, -0.30393954, -0.78688026]))
+E        +        where <function divided_differences at 0x10e1382c0> = interp.divided_differences
+
+tests/test_b3.py:15: AssertionError
+_______________________ test_divided_differences_by_hand _______________________
+
+    def test_divided_differences_by_hand():
+>       assert np.allclose(interp.divided_differences([0, 1, 3], [1, 3, 13]), [1, 2, 1])  # x^2 + x + 1
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert False
+E        +  where False = <function allclose at 0x10b1976f0>(array([1.        , 2.        , 0.16666667]), [1, 2, 1])
+E        +    where <function allclose at 0x10b1976f0> = np.allclose
+E        +    and   array([1.        , 2.        , 0.16666667]) = <function divided_differences at 0x10e1382c0>([0, 1, 3], [1, 3, 13])
+E        +      where <function divided_differences at 0x10e1382c0> = interp.divided_differences
+
+tests/test_b3.py:20: AssertionError
+_______________________ test_add_node_equals_recomputing _______________________
+
+    def test_add_node_equals_recomputing():
+        xn, yn = np.array([0.0, 0.4, 1.1, 1.5]), np.array([1.0, -2, 0.5, 3])
+        x2, c2 = interp.add_node(xn, interp.divided_differences(xn, yn), 0.7, 2.0)
+>       assert np.allclose(c2, interp.divided_differences(x2, np.r_[yn, 2.0]))
+E       assert False
+E        +  where False = <function allclose at 0x10b1976f0>(array([ 1.        , -7.5       ,  8.33333333, -5.80296896, 59.71057451]), array([ 1.        , -7.5       ,  8.33333333, -5.80296896,  7.75022426]))
+E        +    where <function allclose at 0x10b1976f0> = np.allclose
+E        +    and   array([ 1.        , -7.5       ,  8.33333333, -5.80296896,  7.75022426]) = <function divided_differences at 0x10e1382c0>(array([0. , 0.4, 1.1, 1.5, 0.7]), array([ 1. , -2. ,  0.5,  3. ,  2. ]))
+E        +      where <function divided_differences at 0x10e1382c0> = interp.divided_differences
+
+tests/test_b3.py:27: AssertionError
+_____________________ test_error_estimate_on_a_polynomial ______________________
+
+    def test_error_estimate_on_a_polynomial():
+        xn = np.array([0.0, 1, 2, 3])
+        f = lambda x: x**4
+        c = interp.divided_differences(xn, f(xn))
+        x = np.array([1.5, 2.5])
+        # For x^4 the next divided difference is exactly 1, whatever the extra node.
+>       assert np.allclose(interp.error_estimate(xn, c, 7.0, f(7.0), x), np.abs(f(x) - interp.newton(xn, c, x)))
+E       AssertionError: assert False
+E        +  where False = <function allclose at 0x10b1976f0>(array([1.546875, 2.578125]), array([ 2.0625, 29.0625]))
+E        +    where <function allclose at 0x10b1976f0> = np.allclose
+E        +    and   array([1.546875, 2.578125]) = <function error_estimate at 0x10e138540>(array([0., 1., 2., 3.]), array([0., 1., 2., 0.]), 7.0, 2401.0, array([1.5, 2.5]))
+E        +      where <function error_estimate at 0x10e138540> = interp.error_estimate
+E        +      and   2401.0 = <function test_error_estimate_on_a_polynomial.<locals>.<lambda> at 0x11a59ed40>(7.0)
+E        +    and   array([ 2.0625, 29.0625]) = <ufunc 'absolute'>((array([ 5.0625, 39.0625]) - array([ 3., 10.])))
+E        +      where <ufunc 'absolute'> = np.abs
+E        +      and   array([ 5.0625, 39.0625]) = <function test_error_estimate_on_a_polynomial.<locals>.<lambda> at 0x11a59ed40>(array([1.5, 2.5]))
+E        +      and   array([ 3., 10.]) = <function newton at 0x10e138360>(array([0., 1., 2., 3.]), array([0., 1., 2., 0.]), array([1.5, 2.5]))
+E        +        where <function newton at 0x10e138360> = interp.newton
+
+tests/test_b3.py:42: AssertionError
+_____ test_fill_keeps_valid_samples_and_is_exact_where_it_should_be[cubic] _____
+
+method = 'cubic'
+
+    @pytest.mark.parametrize("method", interp.METHODS)
+    def test_fill_keeps_valid_samples_and_is_exact_where_it_should_be(method):
+        t = np.cumsum(np.random.default_rng(1).uniform(0.04, 0.09, 80))
+        valid = np.ones(80, bool)
+        valid[30:36] = valid[60:62] = False
+        for f, exact in ((lambda s: 2 + 0 * s, ("hold", "linear", "cubic", "quintic", "septic", "natural spline", "not-a-knot spline")),
+                         (lambda s: 3 * s - 1, ("linear", "cubic", "quintic", "septic", "natural spline", "not-a-knot spline")),
+                         (lambda s: s**3 - s, ("cubic", "quintic", "septic", "not-a-knot spline"))):
+            x = np.where(valid, f(t), 99.0)
+            out = interp.fill(t, x, valid, method)
+            assert np.array_equal(out[valid], f(t)[valid])
+            if method in exact:
+>               assert np.allclose(out[~valid], f(t)[~valid], atol=1e-9), (method, f(1.0))
+E               AssertionError: ('cubic', 2.0)
+E               assert False
+E                +  where False = <function allclose at 0x10b1976f0>(array([ 4.65666736,  4.66061631,  4.66722904,  4.67516588,  4.68276297,\n        4.69252709, 10.78025595, 10.78126826]), array([ 5.10824787,  5.24562771,  5.45915117,  5.69565364,  5.90760413,\n        6.16519879, 11.12929261, 11.25035639]), atol=1e-09)
+E                +    where <function allclose at 0x10b1976f0> = np.allclose
+
+tests/test_b3.py:57: AssertionError
+____ test_fill_keeps_valid_samples_and_is_exact_where_it_should_be[quintic] ____
+
+method = 'quintic'
+
+    @pytest.mark.parametrize("method", interp.METHODS)
+    def test_fill_keeps_valid_samples_and_is_exact_where_it_should_be(method):
+        t = np.cumsum(np.random.default_rng(1).uniform(0.04, 0.09, 80))
+        valid = np.ones(80, bool)
+        valid[30:36] = valid[60:62] = False
+        for f, exact in ((lambda s: 2 + 0 * s, ("hold", "linear", "cubic", "quintic", "septic", "natural spline", "not-a-knot spline")),
+                         (lambda s: 3 * s - 1, ("linear", "cubic", "quintic", "septic", "natural spline", "not-a-knot spline")),
+                         (lambda s: s**3 - s, ("cubic", "quintic", "septic", "not-a-knot spline"))):
+            x = np.where(valid, f(t), 99.0)
+            out = interp.fill(t, x, valid, method)
+            assert np.array_equal(out[valid], f(t)[valid])
+            if method in exact:
+>               assert np.allclose(out[~valid], f(t)[~valid], atol=1e-9), (method, f(1.0))
+E               AssertionError: ('quintic', 2.0)
+E               assert False
+E                +  where False = <function allclose at 0x10b1976f0>(array([ 4.5093775 ,  4.51135109,  4.51454684,  4.51828553,  4.52182572,\n        4.52637931, 10.53240573, 10.53369858]), array([ 5.10824787,  5.24562771,  5.45915117,  5.69565364,  5.90760413,\n        6.16519879, 11.12929261, 11.25035639]), atol=1e-09)
+E                +    where <function allclose at 0x10b1976f0> = np.allclose
+
+tests/test_b3.py:57: AssertionError
+____ test_fill_keeps_valid_samples_and_is_exact_where_it_should_be[septic] _____
+
+method = 'septic'
+
+    @pytest.mark.parametrize("method", interp.METHODS)
+    def test_fill_keeps_valid_samples_and_is_exact_where_it_should_be(method):
+        t = np.cumsum(np.random.default_rng(1).uniform(0.04, 0.09, 80))
+        valid = np.ones(80, bool)
+        valid[30:36] = valid[60:62] = False
+        for f, exact in ((lambda s: 2 + 0 * s, ("hold", "linear", "cubic", "quintic", "septic", "natural spline", "not-a-knot spline")),
+                         (lambda s: 3 * s - 1, ("linear", "cubic", "quintic", "septic", "natural spline", "not-a-knot spline")),
+                         (lambda s: s**3 - s, ("cubic", "quintic", "septic", "not-a-knot spline"))):
+            x = np.where(valid, f(t), 99.0)
+            out = interp.fill(t, x, valid, method)
+            assert np.array_equal(out[valid], f(t)[valid])
+            if method in exact:
+>               assert np.allclose(out[~valid], f(t)[~valid], atol=1e-9), (method, f(1.0))
+E               AssertionError: ('septic', 2.0)
+E               assert False
+E                +  where False = <function allclose at 0x10b1976f0>(array([ 4.35110702,  4.35313814,  4.35630455,  4.35983534,  4.36303065,\n        4.36696643, 10.28603898, 10.28736021]), array([ 5.10824787,  5.24562771,  5.45915117,  5.69565364,  5.90760413,\n        6.16519879, 11.12929261, 11.25035639]), atol=1e-09)
+E                +    where <function allclose at 0x10b1976f0> = np.allclose
+
+tests/test_b3.py:57: AssertionError
+=============================== warnings summary ===============================
+tests/test_b1.py::test_api[]
+  /Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_b3.py::test_lagrange_and_newton_agree_with_scipy - assert F...
+FAILED tests/test_b3.py::test_divided_differences_by_hand - assert False
+FAILED tests/test_b3.py::test_add_node_equals_recomputing - assert False
+FAILED tests/test_b3.py::test_error_estimate_on_a_polynomial - AssertionError...
+FAILED tests/test_b3.py::test_fill_keeps_valid_samples_and_is_exact_where_it_should_be[cubic]
+FAILED tests/test_b3.py::test_fill_keeps_valid_samples_and_is_exact_where_it_should_be[quintic]
+FAILED tests/test_b3.py::test_fill_keeps_valid_samples_and_is_exact_where_it_should_be[septic]
+7 failed, 57 passed, 1 warning in 0.74s

@@ -1,0 +1,32 @@
+...F............................................................         [100%]
+=================================== FAILURES ===================================
+_______________ test_undo_ema_inverts_and_restarts_after_a_hole ________________
+
+    def test_undo_ema_inverts_and_restarts_after_a_hole():
+        rng = np.random.default_rng(0)
+        x, head = rng.normal(0, 5, 60), np.ones(60, bool)
+        head[[0, 20, 21, 40]] = False
+        y, prev = np.zeros(60), None
+        for k in range(60):
+            if not head[k]:
+                prev = None
+                continue
+            prev = x[k] if prev is None else .5 * x[k] + .5 * prev
+            y[k] = prev
+        s, = sigillum.split([rec(.05 * k, y[k], bool(head[k])) for k in range(60)])
+        u = sigillum.undo_ema(s)
+>       assert np.allclose(u[head], x[head]) and np.isnan(u[~head]).all()
+E       assert (False)
+E        +  where False = <function allclose at 0x108b1a570>(array([ -0.66052432,   7.06475082,  -0.2217933 ,  -6.25434126,\n         4.50630022,  12.58118765,   5.98140312, -11.14...  0.70988436,   6.95309753, -14.33062789,   6.44861764,\n         4.55953032,   6.01621469, -14.05339275,  -4.76283735]), array([ -0.66052432,   3.20211325,   0.52450059,  -2.67834687,\n         1.80797527,   6.52000023,   4.73540482,  -3.51... -0.02227067,   3.28237468,  -6.44180732,   1.9756103 ,\n         2.14931847,   3.48021362,  -5.92058983,  -3.30851286]))
+E        +    where <function allclose at 0x108b1a570> = np.allclose
+
+tests/test_b1.py:43: AssertionError
+=============================== warnings summary ===============================
+tests/test_b1.py::test_api[]
+  /Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_b1.py::test_undo_ema_inverts_and_restarts_after_a_hole - as...
+1 failed, 63 passed, 1 warning in 0.73s

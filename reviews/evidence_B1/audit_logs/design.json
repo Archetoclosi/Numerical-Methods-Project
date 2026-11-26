@@ -1,0 +1,196 @@
+{
+  "EMA": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      1.0,
+      0.4696366776386931,
+      0.5751856697962738,
+      0.9451056314143533,
+      399.5
+    ],
+    "minimum_coverage": 1.0
+  },
+  "exact92": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      1.0,
+      0.38326585772916283,
+      0.5010512239956636,
+      1.3291431958282305,
+      399.5
+    ],
+    "minimum_coverage": 1.0
+  },
+  "centered_p2_w0.2": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      0.09976218210056301,
+      0.6125309892930151,
+      0.7503182385766931,
+      0.30132582275294756,
+      40.5
+    ],
+    "minimum_coverage": 0.04113110539845758
+  },
+  "centered_p2_w0.4": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      0.9950247524752476,
+      0.46991601245817394,
+      0.6123853563000619,
+      0.2584804870973222,
+      398.0
+    ],
+    "minimum_coverage": 0.9850746268656716
+  },
+  "centered_p2_w0.6": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      1.0,
+      0.3645474769881637,
+      0.49454500052751077,
+      0.2935786662175962,
+      399.5
+    ],
+    "minimum_coverage": 0.9948186528497409
+  },
+  "centered_p2_w1.0": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      1.0,
+      0.275533375962335,
+      0.3799842924069814,
+      0.6350920464339723,
+      399.5
+    ],
+    "minimum_coverage": 1.0
+  },
+  "centered_p3_w0.2": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      0.02506265664160401,
+      0.8464207768070549,
+      0.649203814105214,
+      0.3195242758687749,
+      10.0
+    ],
+    "minimum_coverage": 0.02506265664160401
+  },
+  "centered_p3_w0.4": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      0.9812606260626062,
+      0.49308432381918643,
+      0.6311779828493145,
+      0.2599876901818796,
+      392.0
+    ],
+    "minimum_coverage": 0.9455958549222798
+  },
+  "centered_p3_w0.6": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      1.0,
+      0.3746925657863791,
+      0.5046030273584515,
+      0.2836555327025495,
+      399.5
+    ],
+    "minimum_coverage": 0.9922279792746114
+  },
+  "centered_p3_w1.0": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      1.0,
+      0.2778719709782326,
+      0.3834769298520779,
+      0.6148034346476968,
+      399.5
+    ],
+    "minimum_coverage": 1.0
+  },
+  "causal_p2_w0.2": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      0.6402805794975244,
+      0.8847309654523243,
+      0.970812739416336,
+      0.3855048365743208,
+      256.5
+    ],
+    "minimum_coverage": 0.5494791666666666
+  },
+  "causal_p2_w0.4": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      0.9974999374984375,
+      0.7375287661261782,
+      0.8783040681024978,
+      0.38673785968541086,
+      398.0
+    ],
+    "minimum_coverage": 0.9848101265822785
+  },
+  "causal_p2_w0.6": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      1.0,
+      0.6275890786056553,
+      0.7893591179396073,
+      0.568554111324889,
+      399.5
+    ],
+    "minimum_coverage": 0.9949874686716792
+  },
+  "causal_p2_w1.0": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      1.0,
+      0.5308187479923213,
+      0.6639881017283565,
+      1.2525084748790254,
+      399.5
+    ],
+    "minimum_coverage": 1.0
+  },
+  "causal_p3_w0.2": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      0.034653465346534656,
+      0.845505774578576,
+      0.9560414836074191,
+      0.3609205743441667,
+      14.0
+    ],
+    "minimum_coverage": 0.024630541871921183
+  },
+  "causal_p3_w0.4": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      0.98375,
+      0.8726418071352178,
+      0.9639327557289515,
+      0.3833641307189939,
+      393.0
+    ],
+    "minimum_coverage": 0.9583333333333334
+  },
+  "causal_p3_w0.6": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      1.0,
+      0.7687084714307245,
+      0.9074540631303917,
+      0.3993868600054493,
+      399.5
+    ],
+    "minimum_coverage": 0.9896373056994818
+  },
+  "causal_p3_w1.0": {
+    "median_coverage_seed1noise_expectednoise_rmse_n": [
+      1.0,
+      0.6524415077207748,
+      0.8020644104976935,
+      0.7089423052451311,
+      399.5
+    ],
+    "minimum_coverage": 1.0
+  },
+  "gaps_generated_quantiles": [
+    0.15371895116355022,
+    0.2747473022102662,
+    0.4975042768401017,
+    3.0595642118118755,
+    12.932446316819272
+  ],
+  "gaps_measured_quantiles": [
+    0.111,
+    0.19,
+    0.402,
+    3.147,
+    13.799
+  ]
+}

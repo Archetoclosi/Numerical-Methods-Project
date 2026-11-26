@@ -1,0 +1,33 @@
+..............................F.................................         [100%]
+=================================== FAILURES ===================================
+_____________________ test_error_estimate_on_a_polynomial ______________________
+
+    def test_error_estimate_on_a_polynomial():
+        xn = np.array([0.0, 1, 2, 3])
+        f = lambda x: x**4
+        c = interp.divided_differences(xn, f(xn))
+        x = np.array([1.5, 2.5])
+        # For x^4 the next divided difference is exactly 1, whatever the extra node.
+>       assert np.allclose(interp.error_estimate(xn, c, 7.0, f(7.0), x), np.abs(f(x) - interp.newton(xn, c, x)))
+E       AssertionError: assert False
+E        +  where False = <function allclose at 0x10755f430>(array([1.125, 1.875]), array([0.5625, 0.9375]))
+E        +    where <function allclose at 0x10755f430> = np.allclose
+E        +    and   array([1.125, 1.875]) = <function error_estimate at 0x10a4f0540>(array([0., 1., 2., 3.]), array([0., 1., 7., 6.]), 7.0, 2401.0, array([1.5, 2.5]))
+E        +      where <function error_estimate at 0x10a4f0540> = interp.error_estimate
+E        +      and   2401.0 = <function test_error_estimate_on_a_polynomial.<locals>.<lambda> at 0x115214220>(7.0)
+E        +    and   array([0.5625, 0.9375]) = <ufunc 'absolute'>((array([ 5.0625, 39.0625]) - array([ 4.5, 40. ])))
+E        +      where <ufunc 'absolute'> = np.abs
+E        +      and   array([ 5.0625, 39.0625]) = <function test_error_estimate_on_a_polynomial.<locals>.<lambda> at 0x115214220>(array([1.5, 2.5]))
+E        +      and   array([ 4.5, 40. ]) = <function newton at 0x10a4f0360>(array([0., 1., 2., 3.]), array([0., 1., 7., 6.]), array([1.5, 2.5]))
+E        +        where <function newton at 0x10a4f0360> = interp.newton
+
+tests/test_b3.py:42: AssertionError
+=============================== warnings summary ===============================
+tests/test_b1.py::test_api[]
+  /Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_b3.py::test_error_estimate_on_a_polynomial - AssertionError...
+1 failed, 63 passed, 1 warning in 0.73s

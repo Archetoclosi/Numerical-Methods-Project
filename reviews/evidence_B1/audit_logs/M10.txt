@@ -1,0 +1,61 @@
+..................FFF...........................................         [100%]
+=================================== FAILURES ===================================
+___________ test_iterative_methods_reach_the_thomas_solution[jacobi] ___________
+
+method = 'jacobi'
+
+    @pytest.mark.parametrize("method", ["jacobi", "gauss_seidel", "sor"])
+    def test_iterative_methods_reach_the_thomas_solution(method):
+        t, y = nodes(2, 200)
+        a, b, c, d = tri.spline_system(t, y)
+        kw = {"omega": 1.07} if method == "sor" else {}
+        r = getattr(tri, method)(a, b, c, d, **kw)
+        ref = tri.thomas(a, b, c, d)
+>       assert r.converged and r.residuals[-1] <= 1e-12 and np.linalg.norm(r.x - ref) / np.linalg.norm(ref) < 1e-11
+E       assert (True and np.float64(8.089611949638753e-07) <= 1e-12)
+E        +  where True = Iterative(x=array([ 206.25579463, -375.20755255,  413.39283987, -237.81760444,\n        238.11734888, -481.74804197,  4...56768e-06), np.float64(3.3499605607898017e-06), np.float64(1.6449256830080646e-06), np.float64(8.089611949638753e-07)]).converged
+
+tests/test_b2.py:50: AssertionError
+________ test_iterative_methods_reach_the_thomas_solution[gauss_seidel] ________
+
+method = 'gauss_seidel'
+
+    @pytest.mark.parametrize("method", ["jacobi", "gauss_seidel", "sor"])
+    def test_iterative_methods_reach_the_thomas_solution(method):
+        t, y = nodes(2, 200)
+        a, b, c, d = tri.spline_system(t, y)
+        kw = {"omega": 1.07} if method == "sor" else {}
+        r = getattr(tri, method)(a, b, c, d, **kw)
+        ref = tri.thomas(a, b, c, d)
+>       assert r.converged and r.residuals[-1] <= 1e-12 and np.linalg.norm(r.x - ref) / np.linalg.norm(ref) < 1e-11
+E       assert (True and np.float64(9.026341574213234e-07) <= 1e-12)
+E        +  where True = Iterative(x=array([ 206.25580825, -375.20764781,  413.39308351, -237.81791907,\n        238.11770393, -481.7484159 ,  4...08999689e-05), np.float64(9.002828744852054e-06), np.float64(2.84397855095386e-06), np.float64(9.026341574213234e-07)]).converged
+
+tests/test_b2.py:50: AssertionError
+____________ test_iterative_methods_reach_the_thomas_solution[sor] _____________
+
+method = 'sor'
+
+    @pytest.mark.parametrize("method", ["jacobi", "gauss_seidel", "sor"])
+    def test_iterative_methods_reach_the_thomas_solution(method):
+        t, y = nodes(2, 200)
+        a, b, c, d = tri.spline_system(t, y)
+        kw = {"omega": 1.07} if method == "sor" else {}
+        r = getattr(tri, method)(a, b, c, d, **kw)
+        ref = tri.thomas(a, b, c, d)
+>       assert r.converged and r.residuals[-1] <= 1e-12 and np.linalg.norm(r.x - ref) / np.linalg.norm(ref) < 1e-11
+E       assert (True and np.float64(4.162845841722131e-07) <= 1e-12)
+E        +  where True = Iterative(x=array([ 206.25590063, -375.20773744,  413.39314748, -237.81793339,\n        238.11769958, -481.74838297,  4...304217e-05), np.float64(5.982641850252806e-06), np.float64(1.5536518227149405e-06), np.float64(4.162845841722131e-07)]).converged
+
+tests/test_b2.py:50: AssertionError
+=============================== warnings summary ===============================
+tests/test_b1.py::test_api[]
+  /Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_b2.py::test_iterative_methods_reach_the_thomas_solution[jacobi]
+FAILED tests/test_b2.py::test_iterative_methods_reach_the_thomas_solution[gauss_seidel]
+FAILED tests/test_b2.py::test_iterative_methods_reach_the_thomas_solution[sor]
+3 failed, 61 passed, 1 warning in 0.74s

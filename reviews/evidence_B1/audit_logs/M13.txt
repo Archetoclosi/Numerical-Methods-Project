@@ -1,0 +1,47 @@
+............................F.F.................................         [100%]
+=================================== FAILURES ===================================
+_______________________ test_add_node_equals_recomputing _______________________
+
+    def test_add_node_equals_recomputing():
+        xn, yn = np.array([0.0, 0.4, 1.1, 1.5]), np.array([1.0, -2, 0.5, 3])
+        x2, c2 = interp.add_node(xn, interp.divided_differences(xn, yn), 0.7, 2.0)
+>       assert np.allclose(c2, interp.divided_differences(x2, np.r_[yn, 2.0]))
+E       assert False
+E        +  where False = <function allclose at 0x10b6b66f0>(array([  1.        ,  -7.5       ,  10.06493506,  -5.08658009,\n       -18.54545455]), array([ 1.        , -7.5       , 10.06493506, -5.08658009, 55.19480519]))
+E        +    where <function allclose at 0x10b6b66f0> = np.allclose
+E        +    and   array([ 1.        , -7.5       , 10.06493506, -5.08658009, 55.19480519]) = <function divided_differences at 0x10e604220>(array([0. , 0.4, 1.1, 1.5, 0.7]), array([ 1. , -2. ,  0.5,  3. ,  2. ]))
+E        +      where <function divided_differences at 0x10e604220> = interp.divided_differences
+
+tests/test_b3.py:27: AssertionError
+_____________________ test_error_estimate_on_a_polynomial ______________________
+
+    def test_error_estimate_on_a_polynomial():
+        xn = np.array([0.0, 1, 2, 3])
+        f = lambda x: x**4
+        c = interp.divided_differences(xn, f(xn))
+        x = np.array([1.5, 2.5])
+        # For x^4 the next divided difference is exactly 1, whatever the extra node.
+>       assert np.allclose(interp.error_estimate(xn, c, 7.0, f(7.0), x), np.abs(f(x) - interp.newton(xn, c, x)))
+E       AssertionError: assert False
+E        +  where False = <function allclose at 0x10b6b66f0>(array([21.47727273, 35.79545455]), array([0.5625, 0.9375]))
+E        +    where <function allclose at 0x10b6b66f0> = np.allclose
+E        +    and   array([21.47727273, 35.79545455]) = <function error_estimate at 0x10e6044a0>(array([0., 1., 2., 3.]), array([0., 1., 7., 6.]), 7.0, 2401.0, array([1.5, 2.5]))
+E        +      where <function error_estimate at 0x10e6044a0> = interp.error_estimate
+E        +      and   2401.0 = <function test_error_estimate_on_a_polynomial.<locals>.<lambda> at 0x118948ae0>(7.0)
+E        +    and   array([0.5625, 0.9375]) = <ufunc 'absolute'>((array([ 5.0625, 39.0625]) - array([ 4.5, 40. ])))
+E        +      where <ufunc 'absolute'> = np.abs
+E        +      and   array([ 5.0625, 39.0625]) = <function test_error_estimate_on_a_polynomial.<locals>.<lambda> at 0x118948ae0>(array([1.5, 2.5]))
+E        +      and   array([ 4.5, 40. ]) = <function newton at 0x10e6042c0>(array([0., 1., 2., 3.]), array([0., 1., 7., 6.]), array([1.5, 2.5]))
+E        +        where <function newton at 0x10e6042c0> = interp.newton
+
+tests/test_b3.py:42: AssertionError
+=============================== warnings summary ===============================
+tests/test_b1.py::test_api[]
+  /Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_b3.py::test_add_node_equals_recomputing - assert False
+FAILED tests/test_b3.py::test_error_estimate_on_a_polynomial - AssertionError...
+2 failed, 62 passed, 1 warning in 0.72s

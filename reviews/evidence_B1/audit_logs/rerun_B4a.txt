@@ -1,0 +1,33 @@
+
+## Observed order, x = sin(2 pi t), tau = 0.1 s
+explicit Euler  1.00  1.00
+implicit Euler  1.00  1.00
+Heun  2.01  2.01
+RK4  4.01  2.00
+AB2  2.00  2.00
+exact, held input  1.00  1.00
+exact, linear input  2.00  2.00
+
+## Stability on the negative real axis
+explicit Euler  2
+implicit Euler  inf
+Heun  2
+RK4  2.79
+AB2  1
+exact, held input  inf
+exact, linear input  inf
+
+## Error against the continuous filter, jittered steps
+explicit Euler  0.2  0.198  0.198  6.07  0
+implicit Euler  0.151  0.151  0.151  0.298  0
+Heun  0.108  0.104  0.104  33.4  0
+RK4  0.0333  0.0306  0.0304  299  0
+AB2  0.0931  0.0805  0.0805  9.15  0
+exact, held input  0.405  0.392  0.392  4.16e-05  0
+exact, linear input  0.0288  0.0264  0.0264  0.305  0
+fixed alpha  0.405  0.408  0.408  2.03  0
+
+## Time constant hidden in the fixed alpha = 0.5
+implicit Euler reading, tau = h  48 ms  64 ms  79 ms
+exact reading, tau = -h / ln(1 - alpha)  69 ms  92 ms  114 ms
+verdict: all claims hold

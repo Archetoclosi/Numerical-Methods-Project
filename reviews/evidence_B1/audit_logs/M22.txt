@@ -1,0 +1,40 @@
+..........................................................F.F...         [100%]
+=================================== FAILURES ===================================
+__________________________________ test_delay __________________________________
+
+    def test_delay():
+        from nmproj.problems import signal
+        t = np.arange(0, 20, 0.05)
+        f = signal.make_truth(np.random.default_rng(0), 20)
+>       assert abs(smooth.delay(t, f, f(t - 0.12)) - 0.12) < 0.005
+E       assert 0.23999999999999977 < 0.005
+E        +  where 0.23999999999999977 = abs((-0.11999999999999977 - 0.12))
+E        +    where -0.11999999999999977 = <function delay at 0x109c95300>(array([ 0.  ,  0.05,  0.1 ,  0.15,  0.2 ,  0.25,  0.3 ,  0.35,  0.4 ,\n        0.45,  0.5 ,  0.55,  0.6 ,  0.65,  0.7 ,...19.25, 19.3 ,\n       19.35, 19.4 , 19.45, 19.5 , 19.55, 19.6 , 19.65, 19.7 , 19.75,\n       19.8 , 19.85, 19.9 , 19.95]), Truth(centers=array([ 2.20131571,  3.59484648,  4.48498824,  5.32134903,  7.91054356,\n       10.71860583, 12.85320454,...32,  -2.43258285,  18.15894612,\n         0.31095915, -10.01440547]), sway=(1.0, 0.4056625953442084, 4.086956167564611)), array([ -0.59679522,  -0.6939379 ,  -0.77982515,  -0.85306389,\n        -0.91246623,  -0.95706867,  -0.98614778,  -0.99...-10.33990727, -10.45744394, -10.56779465, -10.66916957,\n       -10.75992443, -10.83858721, -10.90388205, -10.95474987]))
+E        +      where <function delay at 0x109c95300> = smooth.delay
+E        +      and   array([ -0.59679522,  -0.6939379 ,  -0.77982515,  -0.85306389,\n        -0.91246623,  -0.95706867,  -0.98614778,  -0.99...-10.33990727, -10.45744394, -10.56779465, -10.66916957,\n       -10.75992443, -10.83858721, -10.90388205, -10.95474987]) = Truth(centers=array([ 2.20131571,  3.59484648,  4.48498824,  5.32134903,  7.91054356,\n       10.71860583, 12.85320454,...32,  -2.43258285,  18.15894612,\n         0.31095915, -10.01440547]), sway=(1.0, 0.4056625953442084, 4.086956167564611))((array([ 0.  ,  0.05,  0.1 ,  0.15,  0.2 ,  0.25,  0.3 ,  0.35,  0.4 ,\n        0.45,  0.5 ,  0.55,  0.6 ,  0.65,  0.7 ,...19.25, 19.3 ,\n       19.35, 19.4 , 19.45, 19.5 , 19.55, 19.6 , 19.65, 19.7 , 19.75,\n       19.8 , 19.85, 19.9 , 19.95]) - 0.12))
+
+tests/test_b4b.py:52: AssertionError
+__ test_delay_of_the_exponential_filter_is_its_time_constant_for_slow_signals __
+
+    def test_delay_of_the_exponential_filter_is_its_time_constant_for_slow_signals():
+        from nmproj.methods import ode
+        t = np.arange(0, 60, 0.02)
+        f = lambda s: np.sin(0.3 * s) + 0.6 * np.sin(0.5 * s + 1)
+        y = ode.run("exact, linear input", t, f(t), 0.1)
+>       assert abs(smooth.delay(t, f, y) - 0.1) < 0.005
+E       assert 0.19999999999999976 < 0.005
+E        +  where 0.19999999999999976 = abs((-0.09999999999999976 - 0.1))
+E        +    where -0.09999999999999976 = <function delay at 0x109c95300>(array([0.000e+00, 2.000e-02, 4.000e-02, ..., 5.994e+01, 5.996e+01,\n       5.998e+01], shape=(3000,)), <function test_delay_of_the_exponential_filter_is_its_time_constant_for_slow_signals.<locals>.<lambda> at 0x115eb79c0>, array([ 0.50488259,  0.50574575,  0.50811833, ..., -1.06657333,\n       -1.05753497, -1.04844063], shape=(3000,)))
+E        +      where <function delay at 0x109c95300> = smooth.delay
+
+tests/test_b4b.py:66: AssertionError
+=============================== warnings summary ===============================
+tests/test_b1.py::test_api[]
+  /Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_b4b.py::test_delay - assert 0.23999999999999977 < 0.005
+FAILED tests/test_b4b.py::test_delay_of_the_exponential_filter_is_its_time_constant_for_slow_signals
+2 failed, 62 passed, 1 warning in 0.72s

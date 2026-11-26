@@ -1,0 +1,13 @@
+RERUN B2 valid True table_rows_different [['Spectral radii and their bounds', 0], ['Iterations to a relative residual of 1e-12', 0], ['Time per solve, jittered nodes', 7]]
+RERUN B4a valid True table_rows_different [['Observed order, x = sin(2 pi t), tau = 0.1 s', 0], ['Stability on the negative real axis', 0], ['Error against the continuous filter, jittered steps', 0], ['Time constant hidden in the fixed alpha = 0.5', 0]]
+RERUN B4b valid True table_rows_different [['Losing digits with raw time, degree 3 on a 0.5 s window', 0], ['Noise, delay and error', 0]]
+B3 0.4 linear_q50_q95_max [0.4410715184585311, 2.9493723444447726, 5.862120249189935] linear_beats_cubic_fraction 0.6266666666666667
+B3 1 linear_q50_q95_max [1.7137021492244553, 6.788910084865065, 11.336951769715217] linear_beats_cubic_fraction 0.5
+B3 2 linear_q50_q95_max [4.077226448618019, 12.53700475171177, 20.20006917033407] linear_beats_cubic_fraction 0.51
+B3 max_abs_independent_median_vs_CSV 9.094947017729282e-12
+barycentric_O_n_update_max_error 1.3322676295501878e-15
+M14_hold_baseline [3.0, 3.0] mutant_right [6.0, 6.0]
+M17_AB2_original [0.0, 0.1, 2.2600000000000002, 1.2825000000000004] mutant [np.float64(0.0), np.float64(0.1), np.float64(1.1800000000000002), np.float64(0.25000000000000033)]
+M18_AB2_original [0.0, 0.1, 2.2600000000000002, 1.2825000000000004] mutant [np.float64(0.0), np.float64(0.0), np.float64(2.4), np.float64(1.378125)]
+M23_delay_original 0.25000000000000056 mutant 0.15000000000000027
+fixed_gap_target 0.19 generated_valid_to_valid_median 0.256 mean 0.2539970002999701

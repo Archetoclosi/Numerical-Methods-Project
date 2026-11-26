@@ -1,0 +1,42 @@
+..................F....F........................................         [100%]
+=================================== FAILURES ===================================
+___________ test_iterative_methods_reach_the_thomas_solution[jacobi] ___________
+
+method = 'jacobi'
+
+    @pytest.mark.parametrize("method", ["jacobi", "gauss_seidel", "sor"])
+    def test_iterative_methods_reach_the_thomas_solution(method):
+        t, y = nodes(2, 200)
+        a, b, c, d = tri.spline_system(t, y)
+        kw = {"omega": 1.07} if method == "sor" else {}
+        r = getattr(tri, method)(a, b, c, d, **kw)
+        ref = tri.thomas(a, b, c, d)
+>       assert r.converged and r.residuals[-1] <= 1e-12 and np.linalg.norm(r.x - ref) / np.linalg.norm(ref) < 1e-11
+E       assert (False)
+E        +  where False = Iterative(x=array([ 1.56670373e+02, -2.21434929e+02,  2.55295511e+02, -4.93875818e+01,\n        1.17781789e+02, -3.3587...4(0.4976999469218061), np.float64(0.4976999469218061), np.float64(0.4976999469218061), np.float64(0.4976999469218061)]).converged
+
+tests/test_b2.py:50: AssertionError
+______________________ test_observed_rate_matches_radius _______________________
+
+    def test_observed_rate_matches_radius():
+        t, y = nodes(3, 120)
+        a, b, c, d = tri.spline_system(t, y)
+        r = tri.radii(a, b, c)
+        for name, key in (("jacobi", "jacobi"), ("gauss_seidel", "gauss_seidel")):
+            res = np.array(getattr(tri, name)(a, b, c, d, tol=1e-15, max_iter=200).residuals)
+            k = np.flatnonzero((res < 1e-3) & (res > 1e-13))
+>           rate = (res[k[-1]] / res[k[0]]) ** (1 / (k[-1] - k[0]))
+                        ^^^^^
+E           IndexError: index -1 is out of bounds for axis 0 with size 0
+
+tests/test_b2.py:84: IndexError
+=============================== warnings summary ===============================
+tests/test_b1.py::test_api[]
+  /Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_b2.py::test_iterative_methods_reach_the_thomas_solution[jacobi]
+FAILED tests/test_b2.py::test_observed_rate_matches_radius - IndexError: inde...
+2 failed, 62 passed, 1 warning in 0.78s

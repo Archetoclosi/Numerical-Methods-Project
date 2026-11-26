@@ -1,0 +1,13 @@
+B1_SAVED Gaps inside segments [['up to 0.25 s', '63%', '10%'], ['0.25 to 1 s', '26%', '13%'], ['1 to 5 s', '8%', '20%'], ['over 5 s', '3%', '56%']]
+B1_SAVED Frames without head, by scenario [['safe', '53444', '15.7%'], ['distracted', '19141', '42.5%'], ['photographing', '14891', '34.5%'], ['multi_viewer', '11647', '7.4%'], ['none', '52890', '21.6%']]
+B1_SAVED Noise of the yaw in safe frames [['as stored', '0.145°', '0.073 to 0.359'], ['before the EMA, recovered', '0.391°', '0.169 to 0.951']]
+RUNGE_INDEPENDENT Runge 21 uniform 59.8223087107754
+RUNGE_INDEPENDENT Runge 21 Chebyshev 0.015332917318155115
+RUNGE_INDEPENDENT Runge 31 uniform 2387.9977354863595
+RUNGE_INDEPENDENT Runge 31 Chebyshev 0.002061544425173145
+RUNGE_INDEPENDENT head 21 uniform 93.5175407760337
+RUNGE_INDEPENDENT head 21 Chebyshev 0.2233169593667199
+RUNGE_INDEPENDENT head 31 uniform 210.77687464564116
+RUNGE_INDEPENDENT head 31 Chebyshev 0.02290204956095465
+ESTIMATE_INDEPENDENT n 900 median 0.980068177450761 fraction_factor10 0.9566666666666667
+ESTIMATE_SAVED n 900 median 0.9800681774507869 fraction_factor10 0.9566666666666667

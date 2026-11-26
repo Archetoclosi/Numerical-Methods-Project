@@ -1,0 +1,27 @@
+.....................F..........................................         [100%]
+=================================== FAILURES ===================================
+____________________________ test_one_step_by_hand _____________________________
+
+    def test_one_step_by_hand():
+        a, b, c, d = np.array([0, 1., 1.]), np.array([4., 4., 4.]), np.array([1., 1., 0]), np.array([5., 6., 5.])
+        assert np.allclose(tri.jacobi(a, b, c, d, max_iter=1).x, d / 4)
+        gs = tri.gauss_seidel(a, b, c, d, max_iter=1).x
+        assert np.allclose(gs, [5 / 4, (6 - 5 / 4) / 4, (5 - (6 - 5 / 4) / 4) / 4])
+        s = tri.sor(a, b, c, d, 1.5, max_iter=1).x
+        x0 = 1.5 * 5 / 4
+        x1 = 1.5 * (6 - x0) / 4
+>       assert np.allclose(s, [x0, x1, 1.5 * (5 - x1) / 4])
+E       assert False
+E        +  where False = <function allclose at 0x10b6be170>(array([1.25    , 1.1875  , 0.953125]), [1.875, 1.546875, 1.294921875])
+E        +    where <function allclose at 0x10b6be170> = np.allclose
+
+tests/test_b2.py:62: AssertionError
+=============================== warnings summary ===============================
+tests/test_b1.py::test_api[]
+  /Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_b2.py::test_one_step_by_hand - assert False
+1 failed, 63 passed, 1 warning in 0.74s

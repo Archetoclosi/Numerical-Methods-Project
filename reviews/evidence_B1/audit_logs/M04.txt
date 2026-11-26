@@ -1,0 +1,23 @@
+......F.........................................................         [100%]
+=================================== FAILURES ===================================
+_________________ test_draw_matches_quantiles_and_correlation __________________
+
+    def test_draw_matches_quantiles_and_correlation():
+        rng = np.random.default_rng(3)
+        d = signal.draw(signal.DT_QUANTILES, rng, 40000, .45)
+        assert np.allclose(np.quantile(d, signal.LEVELS[2:7]), signal.DT_QUANTILES[2:7], rtol=.02)
+        assert d.min() >= signal.DT_QUANTILES[0] and d.max() <= signal.DT_QUANTILES[-1]
+        z = np.argsort(np.argsort(d))
+>       assert .38 < np.corrcoef(z[:-1], z[1:])[0, 1] < .48
+E       assert 0.38 < np.float64(-0.0016170715638124792)
+
+tests/test_b1.py:69: AssertionError
+=============================== warnings summary ===============================
+tests/test_b1.py::test_api[]
+  /Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_b1.py::test_draw_matches_quantiles_and_correlation - assert...
+1 failed, 63 passed, 1 warning in 0.73s

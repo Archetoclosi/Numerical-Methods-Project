@@ -1,0 +1,181 @@
+...............FFFFFF................FF.........................         [100%]
+=================================== FAILURES ===================================
+______________________ test_spline_matches_scipy[natural] ______________________
+
+ends = 'natural'
+
+    @pytest.mark.parametrize("ends", ["natural", "not-a-knot"])
+    def test_spline_matches_scipy(ends):
+        t, y = nodes(0)
+        a, b, c, d = tri.spline_system(t, y, ends)
+        M = tri.moments(t, tri.thomas(a, b, c, d), ends)
+        x = np.linspace(t[0], t[-1], 777)
+        ref = CubicSpline(t, y, bc_type=ends)
+>       assert np.allclose(tri.evaluate(t, y, M, x), ref(x), atol=1e-11)
+E       assert False
+E        +  where False = <function allclose at 0x10ac8f270>(array([ 0.13308661,  0.17099485,  0.20868903,  0.24595507,  0.28257891,\n        0.31834649,  0.35304374,  0.3864566 , ...  0.20898804,\n        0.21098399,  0.21336826,  0.21607612,  0.21904287,  0.22220378,\n        0.22549412,  0.22884919]), array([ 0.13308661,  0.17097094,  0.20864196,  0.24588636,  0.28249081,\n        0.31824202,  0.35292666,  0.38633143, ...  0.20605477,\n        0.20830821,  0.21102453,  0.21412658,  0.21753722,  0.2211793 ,\n        0.22497567,  0.22884919]), atol=1e-11)
+E        +    where <function allclose at 0x10ac8f270> = np.allclose
+E        +    and   array([ 0.13308661,  0.17099485,  0.20868903,  0.24595507,  0.28257891,\n        0.31834649,  0.35304374,  0.3864566 , ...  0.20898804,\n        0.21098399,  0.21336826,  0.21607612,  0.21904287,  0.22220378,\n        0.22549412,  0.22884919]) = <function evaluate at 0x10dc5e520>(array([0.08732655, 0.14160736, 0.17529497, 0.20678246, 0.30997678,\n       0.42212478, 0.506722  , 0.60237669, 0.681302...91, 2.49971384, 2.54187253, 2.63680648, 2.71408837,\n       2.77201014, 2.84573532, 2.95578922, 3.06985314, 3.13205471]), array([ 1.33086613e-01,  5.63551050e-01,  6.36566093e-01,  6.59448992e-01,\n        8.28023860e-01,  9.22628089e-01,  1...7105e-01,  1.14093445e+00,  7.63097970e-01,\n        7.09388446e-01,  6.22495272e-01,  2.18466392e-01,  2.28849190e-01]), array([   0.        , -192.36835084,  -21.75227707,   30.24551566,\n        -23.83368836,   37.79598734,  -41.95926909,...65111,  133.13576084, -250.08265148,  177.30252868,\n        -21.4972275 ,  -42.58528943,   66.6467643 ,    0.        ]), array([0.08732655, 0.09125017, 0.09517379, 0.09909741, 0.10302103,\n       0.10694465, 0.11086826, 0.11479188, 0.118715...0066576, 3.10458938,\n       3.108513  , 3.11243661, 3.11636023, 3.12028385, 3.12420747,\n       3.12813109, 3.13205471]))
+E        +      where <function evaluate at 0x10dc5e520> = tri.evaluate
+E        +    and   array([ 0.13308661,  0.17097094,  0.20864196,  0.24588636,  0.28249081,\n        0.31824202,  0.35292666,  0.38633143, ...  0.20605477,\n        0.20830821,  0.21102453,  0.21412658,  0.21753722,  0.2211793 ,\n        0.22497567,  0.22884919]) = <scipy.interpolate._cubic.CubicSpline object at 0x11a049130>(array([0.08732655, 0.09125017, 0.09517379, 0.09909741, 0.10302103,\n       0.10694465, 0.11086826, 0.11479188, 0.118715...0066576, 3.10458938,\n       3.108513  , 3.11243661, 3.11636023, 3.12028385, 3.12420747,\n       3.12813109, 3.13205471]))
+
+tests/test_b2.py:26: AssertionError
+____________________ test_spline_matches_scipy[not-a-knot] _____________________
+
+ends = 'not-a-knot'
+
+    @pytest.mark.parametrize("ends", ["natural", "not-a-knot"])
+    def test_spline_matches_scipy(ends):
+        t, y = nodes(0)
+        a, b, c, d = tri.spline_system(t, y, ends)
+        M = tri.moments(t, tri.thomas(a, b, c, d), ends)
+        x = np.linspace(t[0], t[-1], 777)
+        ref = CubicSpline(t, y, bc_type=ends)
+>       assert np.allclose(tri.evaluate(t, y, M, x), ref(x), atol=1e-11)
+E       assert False
+E        +  where False = <function allclose at 0x10ac8f270>(array([ 0.13308661,  0.18278926,  0.2291096 ,  0.27217081,  0.31209603,\n        0.34900844,  0.38303119,  0.41428746, ...  0.18704492,\n        0.18893702,  0.19210852,  0.19660777,  0.20248311,  0.2097829 ,\n        0.21855547,  0.22884919]), array([ 0.13308661,  0.18299342,  0.22946852,  0.27263955,  0.31263413,\n        0.34957986,  0.38360438,  0.41483529, ...  0.18305022,\n        0.18507088,  0.18850895,  0.19341839,  0.19985316,  0.20786725,\n        0.2175146 ,  0.22884919]), atol=1e-11)
+E        +    where <function allclose at 0x10ac8f270> = np.allclose
+E        +    and   array([ 0.13308661,  0.18278926,  0.2291096 ,  0.27217081,  0.31209603,\n        0.34900844,  0.38303119,  0.41428746, ...  0.18704492,\n        0.18893702,  0.19210852,  0.19660777,  0.20248311,  0.2097829 ,\n        0.21855547,  0.22884919]) = <function evaluate at 0x10dc5e520>(array([0.08732655, 0.14160736, 0.17529497, 0.20678246, 0.30997678,\n       0.42212478, 0.506722  , 0.60237669, 0.681302...91, 2.49971384, 2.54187253, 2.63680648, 2.71408837,\n       2.77201014, 2.84573532, 2.95578922, 3.06985314, 3.13205471]), array([ 1.33086613e-01,  5.63551050e-01,  6.36566093e-01,  6.59448992e-01,\n        8.28023860e-01,  9.22628089e-01,  1...7105e-01,  1.14093445e+00,  7.63097970e-01,\n        7.09388446e-01,  6.22495272e-01,  2.18466392e-01,  2.28849190e-01]), array([-227.70488291, -117.02566894,  -48.33621159,   33.26951203,\n        -24.49596549,   37.96862208,  -41.99872938,...32164,  133.14666481, -250.13575746,  177.56500211,\n        -22.47631827,  -39.13948969,   52.16117519,  101.9494401 ]), array([0.08732655, 0.09125017, 0.09517379, 0.09909741, 0.10302103,\n       0.10694465, 0.11086826, 0.11479188, 0.118715...0066576, 3.10458938,\n       3.108513  , 3.11243661, 3.11636023, 3.12028385, 3.12420747,\n       3.12813109, 3.13205471]))
+E        +      where <function evaluate at 0x10dc5e520> = tri.evaluate
+E        +    and   array([ 0.13308661,  0.18299342,  0.22946852,  0.27263955,  0.31263413,\n        0.34957986,  0.38360438,  0.41483529, ...  0.18305022,\n        0.18507088,  0.18850895,  0.19341839,  0.19985316,  0.20786725,\n        0.2175146 ,  0.22884919]) = <scipy.interpolate._cubic.CubicSpline object at 0x11a049610>(array([0.08732655, 0.09125017, 0.09517379, 0.09909741, 0.10302103,\n       0.10694465, 0.11086826, 0.11479188, 0.118715...0066576, 3.10458938,\n       3.108513  , 3.11243661, 3.11636023, 3.12028385, 3.12420747,\n       3.12813109, 3.13205471]))
+
+tests/test_b2.py:26: AssertionError
+__________________________ test_thomas_matches_lapack __________________________
+
+    def test_thomas_matches_lapack():
+        for seed in range(5):
+            t, y = nodes(seed, 300)
+            a, b, c, d = tri.spline_system(t, y, "not-a-knot")
+>           assert np.allclose(tri.thomas(a, b, c, d), solve_banded((1, 1), banded(a, b, c), d), rtol=1e-12, atol=1e-10)
+E           assert False
+E            +  where False = <function allclose at 0x10ac8f270>(array([-7.57144912e+00, -3.99312874e+02,  2.07789201e+02, -6.85260310e+01,\n       -1.34667824e+01,  3.21945576e+01, -1...2,\n        1.53056272e+02, -1.64321863e+02,  1.51230500e+02, -5.39331498e+01,\n       -2.47577990e+01,  2.26039670e+01]), array([  -2.48721886, -369.2773431 ,  222.64260675,  -84.42957153,\n        -12.98713816,   42.51012218, -162.43855795,...-154.78634902,\n        187.4622884 , -200.40793048,  190.65183686,  -60.18795219,\n        -27.85286695,   22.06783485]), rtol=1e-12, atol=1e-10)
+E            +    where <function allclose at 0x10ac8f270> = np.allclose
+E            +    and   array([-7.57144912e+00, -3.99312874e+02,  2.07789201e+02, -6.85260310e+01,\n       -1.34667824e+01,  3.21945576e+01, -1...2,\n        1.53056272e+02, -1.64321863e+02,  1.51230500e+02, -5.39331498e+01,\n       -2.47577990e+01,  2.26039670e+01]) = <function thomas at 0x10dc5e660>(array([ 0.        ,  0.03368762,  0.03148749,  0.10319432,  0.112148  ,\n        0.08459722,  0.09565469,  0.07892625, ...\n        0.03663669,  0.07285503,  0.06856856,  0.06813637,  0.08276703,\n        0.04104216,  0.1140392 , -0.02687876]), array([0.31768022, 0.13035021, 0.26936362, 0.43068465, 0.39349044,\n       0.36050382, 0.34916188, 0.38616553, 0.435166...0372186,\n       0.21898344, 0.28284718, 0.27340987, 0.3018068 , 0.24761838,\n       0.31016272, 0.41120748, 0.61399335]), array([-0.05377496,  0.03148749,  0.10319432,  0.112148  ,  0.08459722,\n        0.09565469,  0.07892625,  0.11415652, ...\n        0.07285503,  0.06856856,  0.06813637,  0.08276703,  0.04104216,\n        0.1140392 ,  0.09156454,  0.        ]), array([ 19.06773296, -41.20871099,  39.63154999, -14.84354906,\n       -10.98268436,  -1.3116243 , -37.00177145,  49.59...01115, -23.13597807,\n        26.98549308, -31.9317904 ,  28.15148637, -14.01961476,\n       -16.29646223,  14.29815453]))
+E            +      where <function thomas at 0x10dc5e660> = tri.thomas
+E            +    and   array([  -2.48721886, -369.2773431 ,  222.64260675,  -84.42957153,\n        -12.98713816,   42.51012218, -162.43855795,...-154.78634902,\n        187.4622884 , -200.40793048,  190.65183686,  -60.18795219,\n        -27.85286695,   22.06783485]) = solve_banded((1, 1), array([[ 0.        , -0.05377496,  0.03148749,  0.10319432,  0.112148  ,\n         0.08459722,  0.09565469,  0.07892625...       0.07285503,  0.06856856,  0.06813637,  0.08276703,  0.04104216,\n         0.1140392 , -0.02687876,  0.        ]]), array([ 19.06773296, -41.20871099,  39.63154999, -14.84354906,\n       -10.98268436,  -1.3116243 , -37.00177145,  49.59...01115, -23.13597807,\n        26.98549308, -31.9317904 ,  28.15148637, -14.01961476,\n       -16.29646223,  14.29815453]))
+E            +      where array([[ 0.        , -0.05377496,  0.03148749,  0.10319432,  0.112148  ,\n         0.08459722,  0.09565469,  0.07892625...       0.07285503,  0.06856856,  0.06813637,  0.08276703,  0.04104216,\n         0.1140392 , -0.02687876,  0.        ]]) = banded(array([ 0.        ,  0.03368762,  0.03148749,  0.10319432,  0.112148  ,\n        0.08459722,  0.09565469,  0.07892625, ...\n        0.03663669,  0.07285503,  0.06856856,  0.06813637,  0.08276703,\n        0.04104216,  0.1140392 , -0.02687876]), array([0.31768022, 0.13035021, 0.26936362, 0.43068465, 0.39349044,\n       0.36050382, 0.34916188, 0.38616553, 0.435166...0372186,\n       0.21898344, 0.28284718, 0.27340987, 0.3018068 , 0.24761838,\n       0.31016272, 0.41120748, 0.61399335]), array([-0.05377496,  0.03148749,  0.10319432,  0.112148  ,  0.08459722,\n        0.09565469,  0.07892625,  0.11415652, ...\n        0.07285503,  0.06856856,  0.06813637,  0.08276703,  0.04104216,\n        0.1140392 ,  0.09156454,  0.        ]))
+
+tests/test_b2.py:35: AssertionError
+___________ test_iterative_methods_reach_the_thomas_solution[jacobi] ___________
+
+method = 'jacobi'
+
+    @pytest.mark.parametrize("method", ["jacobi", "gauss_seidel", "sor"])
+    def test_iterative_methods_reach_the_thomas_solution(method):
+        t, y = nodes(2, 200)
+        a, b, c, d = tri.spline_system(t, y)
+        kw = {"omega": 1.07} if method == "sor" else {}
+        r = getattr(tri, method)(a, b, c, d, **kw)
+        ref = tri.thomas(a, b, c, d)
+>       assert r.converged and r.residuals[-1] <= 1e-12 and np.linalg.norm(r.x - ref) / np.linalg.norm(ref) < 1e-11
+E       AssertionError: assert (True and np.float64(6.173469238851733e-13) <= 1e-12 and (np.float64(376.55918588058626) / np.float64(1974.8142457590836)) < 1e-11)
+E        +  where True = Iterative(x=array([ 206.25590258, -375.20771227,  413.3931193 , -237.81791957,\n        238.11767946, -481.74835595,  4...40742e-12), np.float64(2.5083225964555366e-12), np.float64(1.2449086806005395e-12), np.float64(6.173469238851733e-13)]).converged
+E        +  and   np.float64(376.55918588058626) = <function norm at 0x10aee6570>((array([ 206.25590258, -375.20771227,  413.3931193 , -237.81791957,\n        238.11767946, -481.74835595,  447.26858973,... -98.19799408,\n        246.9184908 , -202.93226501,  185.13222382, -156.08915929,\n         14.30021847,   51.36522071]) - array([ 178.98776887, -290.64480009,  367.28042966, -182.58024152,\n        179.27830815, -417.02921994,  393.25577832,... -72.49918448,\n        212.91220437, -171.07322255,  136.04780381, -143.13793187,\n          8.71191052,   49.03091117])))
+E        +    where <function norm at 0x10aee6570> = <module 'numpy.linalg' from '/Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+E        +    and   array([ 206.25590258, -375.20771227,  413.3931193 , -237.81791957,\n        238.11767946, -481.74835595,  447.26858973,... -98.19799408,\n        246.9184908 , -202.93226501,  185.13222382, -156.08915929,\n         14.30021847,   51.36522071]) = Iterative(x=array([ 206.25590258, -375.20771227,  413.3931193 , -237.81791957,\n        238.11767946, -481.74835595,  4...40742e-12), np.float64(2.5083225964555366e-12), np.float64(1.2449086806005395e-12), np.float64(6.173469238851733e-13)]).x
+E        +  and   np.float64(1974.8142457590836) = <function norm at 0x10aee6570>(array([ 178.98776887, -290.64480009,  367.28042966, -182.58024152,\n        179.27830815, -417.02921994,  393.25577832,... -72.49918448,\n        212.91220437, -171.07322255,  136.04780381, -143.13793187,\n          8.71191052,   49.03091117]))
+E        +    where <function norm at 0x10aee6570> = <module 'numpy.linalg' from '/Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+
+tests/test_b2.py:50: AssertionError
+________ test_iterative_methods_reach_the_thomas_solution[gauss_seidel] ________
+
+method = 'gauss_seidel'
+
+    @pytest.mark.parametrize("method", ["jacobi", "gauss_seidel", "sor"])
+    def test_iterative_methods_reach_the_thomas_solution(method):
+        t, y = nodes(2, 200)
+        a, b, c, d = tri.spline_system(t, y)
+        kw = {"omega": 1.07} if method == "sor" else {}
+        r = getattr(tri, method)(a, b, c, d, **kw)
+        ref = tri.thomas(a, b, c, d)
+>       assert r.converged and r.residuals[-1] <= 1e-12 and np.linalg.norm(r.x - ref) / np.linalg.norm(ref) < 1e-11
+E       AssertionError: assert (True and np.float64(3.705736121294515e-13) <= 1e-12 and (np.float64(376.5591858814186) / np.float64(1974.8142457590836)) < 1e-11)
+E        +  where True = Iterative(x=array([ 206.25590258, -375.20771227,  413.3931193 , -237.81791957,\n        238.11767946, -481.74835595,  4...72562e-11), np.float64(3.5476267205474984e-12), np.float64(1.1461012472379909e-12), np.float64(3.705736121294515e-13)]).converged
+E        +  and   np.float64(376.5591858814186) = <function norm at 0x10aee6570>((array([ 206.25590258, -375.20771227,  413.3931193 , -237.81791957,\n        238.11767946, -481.74835595,  447.26858973,... -98.19799408,\n        246.9184908 , -202.93226501,  185.13222382, -156.08915929,\n         14.30021847,   51.36522071]) - array([ 178.98776887, -290.64480009,  367.28042966, -182.58024152,\n        179.27830815, -417.02921994,  393.25577832,... -72.49918448,\n        212.91220437, -171.07322255,  136.04780381, -143.13793187,\n          8.71191052,   49.03091117])))
+E        +    where <function norm at 0x10aee6570> = <module 'numpy.linalg' from '/Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+E        +    and   array([ 206.25590258, -375.20771227,  413.3931193 , -237.81791957,\n        238.11767946, -481.74835595,  447.26858973,... -98.19799408,\n        246.9184908 , -202.93226501,  185.13222382, -156.08915929,\n         14.30021847,   51.36522071]) = Iterative(x=array([ 206.25590258, -375.20771227,  413.3931193 , -237.81791957,\n        238.11767946, -481.74835595,  4...72562e-11), np.float64(3.5476267205474984e-12), np.float64(1.1461012472379909e-12), np.float64(3.705736121294515e-13)]).x
+E        +  and   np.float64(1974.8142457590836) = <function norm at 0x10aee6570>(array([ 178.98776887, -290.64480009,  367.28042966, -182.58024152,\n        179.27830815, -417.02921994,  393.25577832,... -72.49918448,\n        212.91220437, -171.07322255,  136.04780381, -143.13793187,\n          8.71191052,   49.03091117]))
+E        +    where <function norm at 0x10aee6570> = <module 'numpy.linalg' from '/Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+
+tests/test_b2.py:50: AssertionError
+____________ test_iterative_methods_reach_the_thomas_solution[sor] _____________
+
+method = 'sor'
+
+    @pytest.mark.parametrize("method", ["jacobi", "gauss_seidel", "sor"])
+    def test_iterative_methods_reach_the_thomas_solution(method):
+        t, y = nodes(2, 200)
+        a, b, c, d = tri.spline_system(t, y)
+        kw = {"omega": 1.07} if method == "sor" else {}
+        r = getattr(tri, method)(a, b, c, d, **kw)
+        ref = tri.thomas(a, b, c, d)
+>       assert r.converged and r.residuals[-1] <= 1e-12 and np.linalg.norm(r.x - ref) / np.linalg.norm(ref) < 1e-11
+E       AssertionError: assert (True and np.float64(6.010265556436209e-13) <= 1e-12 and (np.float64(376.5591858813145) / np.float64(1974.8142457590836)) < 1e-11)
+E        +  where True = Iterative(x=array([ 206.25590258, -375.20771227,  413.3931193 , -237.81791957,\n        238.11767946, -481.74835595,  4...588374e-11), np.float64(9.073143656449113e-12), np.float64(2.3608076910607906e-12), np.float64(6.010265556436209e-13)]).converged
+E        +  and   np.float64(376.5591858813145) = <function norm at 0x10aee6570>((array([ 206.25590258, -375.20771227,  413.3931193 , -237.81791957,\n        238.11767946, -481.74835595,  447.26858973,... -98.19799408,\n        246.9184908 , -202.93226501,  185.13222382, -156.08915929,\n         14.30021847,   51.36522071]) - array([ 178.98776887, -290.64480009,  367.28042966, -182.58024152,\n        179.27830815, -417.02921994,  393.25577832,... -72.49918448,\n        212.91220437, -171.07322255,  136.04780381, -143.13793187,\n          8.71191052,   49.03091117])))
+E        +    where <function norm at 0x10aee6570> = <module 'numpy.linalg' from '/Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+E        +    and   array([ 206.25590258, -375.20771227,  413.3931193 , -237.81791957,\n        238.11767946, -481.74835595,  447.26858973,... -98.19799408,\n        246.9184908 , -202.93226501,  185.13222382, -156.08915929,\n         14.30021847,   51.36522071]) = Iterative(x=array([ 206.25590258, -375.20771227,  413.3931193 , -237.81791957,\n        238.11767946, -481.74835595,  4...588374e-11), np.float64(9.073143656449113e-12), np.float64(2.3608076910607906e-12), np.float64(6.010265556436209e-13)]).x
+E        +  and   np.float64(1974.8142457590836) = <function norm at 0x10aee6570>(array([ 178.98776887, -290.64480009,  367.28042966, -182.58024152,\n        179.27830815, -417.02921994,  393.25577832,... -72.49918448,\n        212.91220437, -171.07322255,  136.04780381, -143.13793187,\n          8.71191052,   49.03091117]))
+E        +    where <function norm at 0x10aee6570> = <module 'numpy.linalg' from '/Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'>.norm
+E        +      where <module 'numpy.linalg' from '/Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/numpy/linalg/__init__.py'> = np.linalg
+
+tests/test_b2.py:50: AssertionError
+_ test_fill_keeps_valid_samples_and_is_exact_where_it_should_be[not-a-knot spline] _
+
+method = 'not-a-knot spline'
+
+    @pytest.mark.parametrize("method", interp.METHODS)
+    def test_fill_keeps_valid_samples_and_is_exact_where_it_should_be(method):
+        t = np.cumsum(np.random.default_rng(1).uniform(0.04, 0.09, 80))
+        valid = np.ones(80, bool)
+        valid[30:36] = valid[60:62] = False
+        for f, exact in ((lambda s: 2 + 0 * s, ("hold", "linear", "cubic", "quintic", "septic", "natural spline", "not-a-knot spline")),
+                         (lambda s: 3 * s - 1, ("linear", "cubic", "quintic", "septic", "natural spline", "not-a-knot spline")),
+                         (lambda s: s**3 - s, ("cubic", "quintic", "septic", "not-a-knot spline"))):
+            x = np.where(valid, f(t), 99.0)
+            out = interp.fill(t, x, valid, method)
+            assert np.array_equal(out[valid], f(t)[valid])
+            if method in exact:
+>               assert np.allclose(out[~valid], f(t)[~valid], atol=1e-9), (method, f(1.0))
+E               AssertionError: ('not-a-knot spline', 0.0)
+E               assert False
+E                +  where False = <function allclose at 0x10ac8f270>(array([ 6.41609822,  6.96195204,  7.86167968,  8.92883402,  9.94592282,\n       11.25614685, 62.05337346, 64.01413438]), array([ 6.40476756,  6.94140578,  7.82768595,  8.8858212 ,  9.90473551,\n       11.23611277, 62.04795307, 64.00640232]), atol=1e-09)
+E                +    where <function allclose at 0x10ac8f270> = np.allclose
+
+tests/test_b3.py:57: AssertionError
+_______________ test_fill_spline_matches_scipy_inside_its_window _______________
+
+    def test_fill_spline_matches_scipy_inside_its_window():
+        t = np.cumsum(np.random.default_rng(2).uniform(0.04, 0.09, 200))
+        x = np.sin(2 * t)
+        valid = np.ones(200, bool)
+        valid[100:110] = False
+        idx = np.flatnonzero(valid & (t >= t[99] - 2) & (t <= t[110] + 2))
+        ref = CubicSpline(t[idx], x[idx], bc_type="not-a-knot")(t[100:110])
+>       assert np.allclose(interp.fill(t, x, valid, "not-a-knot spline")[100:110], ref, atol=1e-10)
+E       assert False
+E        +  where False = <function allclose at 0x10ac8f270>(array([0.34227118, 0.43779004, 0.55043897, 0.62921448, 0.73914989,\n       0.83364046, 0.87256046, 0.91208114, 0.95461205, 0.98769631]), array([0.34469536, 0.44406203, 0.56304754, 0.64708063, 0.76458758,\n       0.86403458, 0.90364535, 0.94205571, 0.97906541, 0.99879281]), atol=1e-10)
+E        +    where <function allclose at 0x10ac8f270> = np.allclose
+
+tests/test_b3.py:67: AssertionError
+=============================== warnings summary ===============================
+tests/test_b1.py::test_api[]
+  /Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_b2.py::test_spline_matches_scipy[natural] - assert False
+FAILED tests/test_b2.py::test_spline_matches_scipy[not-a-knot] - assert False
+FAILED tests/test_b2.py::test_thomas_matches_lapack - assert False
+FAILED tests/test_b2.py::test_iterative_methods_reach_the_thomas_solution[jacobi]
+FAILED tests/test_b2.py::test_iterative_methods_reach_the_thomas_solution[gauss_seidel]
+FAILED tests/test_b2.py::test_iterative_methods_reach_the_thomas_solution[sor]
+FAILED tests/test_b3.py::test_fill_keeps_valid_samples_and_is_exact_where_it_should_be[not-a-knot spline]
+FAILED tests/test_b3.py::test_fill_spline_matches_scipy_inside_its_window - a...
+8 failed, 56 passed, 1 warning in 0.78s

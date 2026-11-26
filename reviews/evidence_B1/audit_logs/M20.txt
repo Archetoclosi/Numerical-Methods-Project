@@ -1,0 +1,47 @@
+..............................................F.............F...         [100%]
+=================================== FAILURES ===================================
+____________ test_orders_with_the_true_input[exact, linear input-2] ____________
+
+method = 'exact, linear input', order = 2
+
+    @pytest.mark.parametrize("method,order", [("explicit Euler", 1), ("implicit Euler", 1), ("Heun", 2), ("RK4", 4), ("AB2", 2), ("exact, linear input", 2), ("exact, held input", 1)])
+    def test_orders_with_the_true_input(method, order):
+        tau, fr, err = .1, 1.0, []
+        fn = (lambda s: np.sin(2 * np.pi * fr * s)) if not method.startswith("exact") else None
+        for n in (100, 200, 400):
+            t = np.linspace(0, 1, n + 1)
+            x = np.sin(2 * np.pi * fr * t)
+            x[0] = 0.0
+            y = ode.run(method, t, x, tau, true_x=fn)
+            err.append(np.abs(y - ode.sine_response(t, tau, fr)).max())
+        p = np.log2(err[1] / err[2])
+>       assert abs(p - order) < 0.25, p
+E       AssertionError: np.float64(-8.215513430629699e-06)
+E       assert np.float64(2.0000082155134304) < 0.25
+E        +  where np.float64(2.0000082155134304) = abs((np.float64(-8.215513430629699e-06) - 2))
+
+tests/test_b4a.py:26: AssertionError
+__ test_delay_of_the_exponential_filter_is_its_time_constant_for_slow_signals __
+
+    def test_delay_of_the_exponential_filter_is_its_time_constant_for_slow_signals():
+        from nmproj.methods import ode
+        t = np.arange(0, 60, 0.02)
+        f = lambda s: np.sin(0.3 * s) + 0.6 * np.sin(0.5 * s + 1)
+        y = ode.run("exact, linear input", t, f(t), 0.1)
+>       assert abs(smooth.delay(t, f, y) - 0.1) < 0.005
+E       assert 0.19899999999999976 < 0.005
+E        +  where 0.19899999999999976 = abs((-0.09899999999999975 - 0.1))
+E        +    where -0.09899999999999975 = <function delay at 0x10bc0d300>(array([0.000e+00, 2.000e-02, 4.000e-02, ..., 5.994e+01, 5.996e+01,\n       5.998e+01], shape=(3000,)), <function test_delay_of_the_exponential_filter_is_its_time_constant_for_slow_signals.<locals>.<lambda> at 0x1167dbb00>, array([ 0.50488259,  0.52245239,  0.53841072, ..., -0.97648077,\n       -0.96687917, -0.95722824], shape=(3000,)))
+E        +      where <function delay at 0x10bc0d300> = smooth.delay
+
+tests/test_b4b.py:66: AssertionError
+=============================== warnings summary ===============================
+tests/test_b1.py::test_api[]
+  /Users/archetoclosi/Desktop/nm-review-b/.review-work/.venv/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_b4a.py::test_orders_with_the_true_input[exact, linear input-2]
+FAILED tests/test_b4b.py::test_delay_of_the_exponential_filter_is_its_time_constant_for_slow_signals
+2 failed, 62 passed, 1 warning in 0.80s

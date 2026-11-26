@@ -1,0 +1,218 @@
+[
+  {
+    "id": "M01",
+    "file": "nmproj/problems/sigillum.py",
+    "description": "segmentazione prematura",
+    "before": "MAX_STEP = 1.0",
+    "after": "MAX_STEP = 0.2",
+    "exit": 1,
+    "summary": "1 failed, 63 passed, 1 warning in 0.83s"
+  },
+  {
+    "id": "M02",
+    "file": "nmproj/problems/sigillum.py",
+    "description": "inversione EMA errata",
+    "before": "ALPHA = 0.5",
+    "after": "ALPHA = 0.25",
+    "exit": 1,
+    "summary": "1 failed, 63 passed, 1 warning in 0.73s"
+  },
+  {
+    "id": "M03",
+    "file": "nmproj/problems/sigillum.py",
+    "description": "normalizzazione rumore errata",
+    "before": "/ np.sqrt(6)",
+    "after": "/ np.sqrt(4)",
+    "exit": 1,
+    "summary": "1 failed, 63 passed, 1 warning in 0.74s"
+  },
+  {
+    "id": "M04",
+    "file": "nmproj/problems/signal.py",
+    "description": "jitter senza memoria",
+    "before": "correlation * z[k - 1]",
+    "after": "0.0 * z[k - 1]",
+    "exit": 1,
+    "summary": "1 failed, 63 passed, 1 warning in 0.73s"
+  },
+  {
+    "id": "M05",
+    "file": "nmproj/methods/tridiag.py",
+    "description": "RHS spline dimezzato",
+    "before": "d = 6 * np.diff(s)",
+    "after": "d = 3 * np.diff(s)",
+    "exit": 1,
+    "summary": "4 failed, 60 passed, 1 warning in 0.74s"
+  },
+  {
+    "id": "M06",
+    "file": "nmproj/methods/tridiag.py",
+    "description": "condizione not-a-knot errata",
+    "before": "b[0] += h[0]",
+    "after": "b[0] -= h[0]",
+    "exit": 1,
+    "summary": "1 failed, 63 passed, 1 warning in 0.75s"
+  },
+  {
+    "id": "M07",
+    "file": "nmproj/methods/tridiag.py",
+    "description": "eliminazione Thomas segno errato",
+    "before": "b[i] - a[i] * cp[i - 1]",
+    "after": "b[i] + a[i] * cp[i - 1]",
+    "exit": 1,
+    "summary": "8 failed, 56 passed, 1 warning in 0.78s"
+  },
+  {
+    "id": "M08",
+    "file": "nmproj/methods/tridiag.py",
+    "description": "Jacobi segno errato",
+    "before": "s[1:] -= a[1:] * x[:-1]",
+    "after": "s[1:] += a[1:] * x[:-1]",
+    "exit": 1,
+    "summary": "2 failed, 62 passed, 1 warning in 0.78s"
+  },
+  {
+    "id": "M09",
+    "file": "nmproj/methods/tridiag.py",
+    "description": "SOR ignora omega",
+    "before": "x[i] += omega *",
+    "after": "x[i] += 1.0 *",
+    "exit": 1,
+    "summary": "1 failed, 63 passed, 1 warning in 0.74s"
+  },
+  {
+    "id": "M10",
+    "file": "nmproj/methods/tridiag.py",
+    "description": "arresto prematuro",
+    "before": "res[-1] <= tol",
+    "after": "res[-1] <= np.sqrt(tol)",
+    "exit": 1,
+    "summary": "3 failed, 61 passed, 1 warning in 0.74s"
+  },
+  {
+    "id": "M11",
+    "file": "nmproj/methods/tridiag.py",
+    "description": "limite GS usa minimo",
+    "before": "return float((be / (1 - al)).max())",
+    "after": "return float((be / (1 - al)).min())",
+    "exit": 1,
+    "summary": "1 failed, 63 passed, 1 warning in 0.78s"
+  },
+  {
+    "id": "M12",
+    "file": "nmproj/methods/interp.py",
+    "description": "differenze divise denominatore errato",
+    "before": "xn[k:] - xn[:-k]",
+    "after": "xn[k:] + xn[:-k]",
+    "exit": 1,
+    "summary": "7 failed, 57 passed, 1 warning in 0.74s"
+  },
+  {
+    "id": "M13",
+    "file": "nmproj/methods/interp.py",
+    "description": "nuovo nodo denominatore errato",
+    "before": "w = np.prod(x_new - np.asarray(xn, float))",
+    "after": "w = np.sum(x_new - np.asarray(xn, float))",
+    "exit": 1,
+    "summary": "2 failed, 62 passed, 1 warning in 0.72s"
+  },
+  {
+    "id": "M14",
+    "file": "nmproj/methods/interp.py",
+    "description": "hold prende il futuro",
+    "before": "out[lo + 1:hi] = x[lo]\n",
+    "after": "out[lo + 1:hi] = x[hi]\n",
+    "exit": 0,
+    "summary": "64 passed, 1 warning in 0.69s"
+  },
+  {
+    "id": "M15",
+    "file": "nmproj/methods/interp.py",
+    "description": "lineare inverte il tempo",
+    "before": "(tq - t[lo]) / (t[hi] - t[lo])",
+    "after": "(t[hi] - tq) / (t[hi] - t[lo])",
+    "exit": 1,
+    "summary": "1 failed, 63 passed, 1 warning in 0.72s"
+  },
+  {
+    "id": "M16",
+    "file": "nmproj/methods/interp.py",
+    "description": "stima errore raddoppiata",
+    "before": "np.abs(c2[-1] * np.prod",
+    "after": "np.abs(2 * c2[-1] * np.prod",
+    "exit": 1,
+    "summary": "1 failed, 63 passed, 1 warning in 0.73s"
+  },
+  {
+    "id": "M17",
+    "file": "nmproj/methods/ode.py",
+    "description": "AB2 assume passo costante",
+    "before": "r = h / (a - prev[0])",
+    "after": "r = 1.0",
+    "exit": 0,
+    "summary": "64 passed, 1 warning in 0.72s"
+  },
+  {
+    "id": "M18",
+    "file": "nmproj/methods/ode.py",
+    "description": "AB2 avvio Euler anziche Heun",
+    "before": "y_new = y + h / 2 * (fa + f(p, xb))",
+    "after": "y_new = y + h * fa",
+    "exit": 0,
+    "summary": "64 passed, 1 warning in 0.75s"
+  },
+  {
+    "id": "M19",
+    "file": "nmproj/methods/ode.py",
+    "description": "held usa estremo opposto",
+    "before": "y = xb + (y - xb) * np.exp(-h / tau)",
+    "after": "y = xa + (y - xa) * np.exp(-h / tau)",
+    "exit": 1,
+    "summary": "1 failed, 63 passed, 1 warning in 0.80s"
+  },
+  {
+    "id": "M20",
+    "file": "nmproj/methods/ode.py",
+    "description": "ingresso lineare pendenza errata",
+    "before": "s = (xb - xa) / h",
+    "after": "s = (xa - xb) / h",
+    "exit": 1,
+    "summary": "2 failed, 62 passed, 1 warning in 0.80s"
+  },
+  {
+    "id": "M21",
+    "file": "nmproj/methods/smooth.py",
+    "description": "finestra causale vede futuro",
+    "before": "(t[k] - width, t[k]) if causal",
+    "after": "(t[k] - width / 2, t[k] + width / 2) if causal",
+    "exit": 1,
+    "summary": "1 failed, 63 passed, 1 warning in 0.75s"
+  },
+  {
+    "id": "M22",
+    "file": "nmproj/methods/smooth.py",
+    "description": "ritardo segno errato",
+    "before": "truth(t[ok] - d)",
+    "after": "truth(t[ok] + d)",
+    "exit": 1,
+    "summary": "2 failed, 62 passed, 1 warning in 0.72s"
+  },
+  {
+    "id": "M23",
+    "file": "nmproj/methods/smooth.py",
+    "description": "ricerca ritardi troncata",
+    "before": "max_lag=0.4",
+    "after": "max_lag=0.15",
+    "exit": 0,
+    "summary": "64 passed, 1 warning in 0.60s"
+  },
+  {
+    "id": "M24",
+    "file": "nmproj/methods/tridiag.py",
+    "description": "Young ignorato",
+    "before": "return 2 / (1 + np.sqrt(1 - rho_jacobi**2))",
+    "after": "return 1.0",
+    "exit": 1,
+    "summary": "1 failed, 63 passed, 1 warning in 0.74s"
+  }
+]
