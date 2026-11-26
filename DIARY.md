@@ -724,3 +724,8 @@ Landmark jitter while still is only 0.16 px, suspiciously low: in VIDEO mode Med
 and consecutive frames are correlated. A8 will also extract landmarks frame by frame (IMAGE mode) to measure this, since A7's covariance assumes independent errors.
 
 Take B 1 (glasses, script 2): 7873 frames, face found in 97%; three frame gaps over 100 ms (sizes logged in A8); roll now clean (+-45 degrees, yaw within 10); eye corners 180 px apart (farther than A); face darker than the image (102 against 130), no clipping, no glare. Only pose ranges were looked at, no gaze numbers.
+
+Landmark check (`tools/check_landmarks.py`) on A 1 and B 1: face found 97% and 97%, irises inside both eyes 91% and 99.5% (glasses and downward glances
+explain A's lower value), shape of the face while still varies by 4% and 2.5%. Sudden jumps of rigid landmarks (over 8% of the eye-corner distance in one frame):
+95 and 177 frames, almost all during fast yaw near the profile and with the hand or phone over the face, where landmark errors are expected and are what A5 needs.
+Both takes are usable. The check also writes pictures with landmarks for the user to look at; they show faces, stay in recordings/, and were not viewed by the agent.
