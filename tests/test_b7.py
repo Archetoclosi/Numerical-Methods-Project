@@ -46,5 +46,7 @@ def test_api(path):
     from app.server import app
     r = TestClient(app).get("/api/" + path)
     assert r.status_code == 200
-    for name in ("Emily", "Grazy", "simone"):
+    root = sigillum.root()  # subject folder names, read here and never written in the code
+    names = {p.relative_to(root).parts[0] for p in sigillum.session_files()} if root else set()
+    for name in names:
         assert name not in r.text

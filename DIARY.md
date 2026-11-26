@@ -642,3 +642,5 @@ Our own calibration and the comparison with OpenCV belong to A8.
 ## 2026-11-26 - Final external review prepared
 
 `REVIEW_BRIEF_FINAL.md`: B5 to B7 in depth, then the whole project. Folder without private data, calibration photos or earlier reviews.
+
+**Privacy slip found while preparing the folder.** `tests/test_b7.py` listed the three subject names to check that they never leave the API. Now the names are read from the folders at test time. They remain in the local git history of commit e171383 and later; nothing was pushed.
