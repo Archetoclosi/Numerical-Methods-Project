@@ -773,3 +773,5 @@ reliability from the covariance) do not carry over to MediaPipe's output, which 
 Exploratory, no prediction: without glasses A's vertical correlation is higher (0.72 against 0.43 and 0.30); B shows no such pattern. Two people: no conclusion.
 Limits: two people, instructed cues, segment-level AUC on 54 stretches, frames of a take not independent. A demonstration, not a validation.
 **Main lesson.** The vertical iris ratio between the lids is a poor measure of looking down; an eyeball model fitted by least squares would be the numerical next step.
+
+The final review brief now covers A8 and B8 too; their videos and landmarks are not shared, so the reviewer checks code, tests and aggregates.
