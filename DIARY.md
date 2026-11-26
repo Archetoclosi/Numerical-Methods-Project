@@ -615,3 +615,5 @@ matter far more than any numerical method. This should be said plainly in the re
 **Random errors** in quadrature, index and montecarlo: 47 of 60 at first, 54 of 60 with a new seed after adding tests. Tests: 293.
 
 **Stop.** B1 to B7 done. A8 still needs recordings. Final external review next, if the user agrees.
+
+Correction: the test count above is 294, not 293.
