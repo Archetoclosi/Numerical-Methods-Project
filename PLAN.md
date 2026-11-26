@@ -1,6 +1,6 @@
 # Plan
 
-Status: A1 to A7 done and reviewed, A8 needs the recordings. B1 to B4 done (B4 = B4a ODE filters and B4b local fits), reviewed and corrected; B5 to B7 done, final review next. Rules and data notes are in `CLAUDE.md`, history in `DIARY.md`,
+Status: A1 to A8 and B1 to B8 done (A8 and B8 on our recordings); final review of B5 to B7 prepared. Rules and data notes are in `CLAUDE.md`, history in `DIARY.md`,
 the user's manual tasks in `TODO.md`. Expected outcomes are predictions to test, not results.
 
 ## Project A
@@ -16,7 +16,7 @@ Order: A1 to A8. Reference for validation: OpenCV `solvePnP`.
 | A5 | LS vs Huber (IRLS) | pose error vs outlier fraction | Huber holds longer, not at every fraction |
 | A6 | DLT vs warm start | iterations, failures | warm start better for small motion |
 | A7 | kappa(J), sigma_min, covariance vs eye-width threshold | ROC against actual error | open question |
-| A8 | Best and some losing methods on the recordings, plus the MediaPipe matrix | residual, stability, agreement | qualitative: no ground truth |
+| A8 | Our calibration against OpenCV; LM, robust losses, starts and default camera on our recordings, plus the MediaPipe matrix | agreement, residuals, jitter, iterations | no ground truth; MediaPipe is not independent |
 
 A7 also covers inverse power iteration for the smallest eigenvalue of J^T J, with Gershgorin as a preliminary check.
 
@@ -36,6 +36,8 @@ Order: B1 to B7.
 | B5 | trapezoid / Simpson / Romberg / adaptive | error vs evaluations of g | order visible on smooth pieces; non-uniform Simpson may lose order |
 | B6 | Monte Carlo on the index | log-log slope, false alarm probability | -1/2 |
 | B7 | Best methods on Sigillum sessions | false alarms, cost, residual jitter | no angle ground truth |
+
+| B8 | Index from yaw, yaw and pitch, head and eyes, on our recordings | AUC phone cues against natural use | two people, instructed cues |
 
 Not planned: PINNs.
 
