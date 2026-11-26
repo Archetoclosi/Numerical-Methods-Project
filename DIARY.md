@@ -734,3 +734,11 @@ Takes A 2 and B 2 (both with glasses, script 2) checked: face found 97% and 96%,
 In B 2 the first "still" segment was not still (yaw -7 to 26, pitch -17 to 23 degrees, distance changing): the person was settling. The landmarks are right;
 the segment is excluded through `notes.json` in the take's folder, and the second "still" segment is used instead. All four takes are usable.
 Optional takes A 3 and B 3 without glasses were suggested, to isolate the effect of lenses on gaze; being recorded last, they carry more practice with the script.
+
+Takes A 3 and B 3 (no glasses) checked: face found 98% and 96%, irises inside both eyes 86% and 97%, shape while still 5.6% and 4.9%; both usable.
+**Compliance with the script, all six takes.** Yaw, pitch and roll reach the requested ranges in every take, and roll comes without turning. During the screen
+targets the head stays within 5 to 8 degrees, except B 2 (15). A separates "phone with the eyes only" (head pitch unchanged) from "phone with the head"
+(pitch +16 to +20); B lowers the head in both (B 3: 10 against 11 degrees). So the eyes-only/head contrast will be measured from what the head actually did,
+not from the instruction. **Disclosure:** answering the user's question about compliance looked at eye movement during targets and at head pitch in the phone
+segments, which touches gaze prediction 2 before its evaluation.
+Usable takes: A 1, A 2, A 3, B 1, B 2 (first still excluded), B 3; the pilot is kept out.
