@@ -638,3 +638,7 @@ covered, distances 31 to 48 cm, but tilts only up to 18 degrees (median 6). The 
 standard error 3.0 px (was 7.7), spread over random subsets 2.2 px (was 15). RMS 0.73 px, worst photo 1.5: tilted views are harder to measure.
 The first estimate was off by 35 px, more than four times its own standard error: frontal views alone left focal length and distance entangled.
 Our own calibration and the comparison with OpenCV belong to A8.
+
+## 2026-11-26 - Final external review prepared
+
+`REVIEW_BRIEF_FINAL.md`: B5 to B7 in depth, then the whole project. Folder without private data, calibration photos or earlier reviews.
