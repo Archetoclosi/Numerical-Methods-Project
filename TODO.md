@@ -23,7 +23,7 @@
 - [x] Stampare `calibration/chessboard_A4.pdf` al 100% (senza "adatta alla pagina") e verificare che la linea misuri 100 mm
 - [x] Incollarla su cartoncino rigido o compensato, ben piatta
 - [x] Lanciare `.venv-capture/bin/python tools/calibration_capture.py`: finestra con anteprima, spazio per salvare, fino a 25 foto e copertura verde di tutta l'immagine
-- [ ] Registrare 2 riprese a testa con `.venv-capture/bin/python tools/record_session.py A 1` (poi `A 2`, `B 1`, `B 2`): circa 3 minuti, la voce guida tutto
+- [ ] Registrare 2 riprese a testa con `.venv-capture/bin/python tools/record_session.py A 1 glasses` (poi `A 2`, `B 1`, `B 2`, con `glasses` o `no-glasses`): circa 4 minuti; facoltativa `A 3 no-glasses`, la voce guida tutto
   - [ ] Center Stage spento, stesso Mac della calibrazione, luce uniforme, viso a circa 50 cm
   - [ ] Avere il telefono a portata di mano (serve in due momenti)
 - [x] Annotare gli sguardi al telefono: lo fa la registrazione da sola

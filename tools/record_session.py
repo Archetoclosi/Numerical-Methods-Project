@@ -1,6 +1,6 @@
 """Guided recording for A8: voice and on-screen instructions, raw video with the time of every frame, instruction times.
 
-Usage:  .venv-capture/bin/python tools/record_session.py A 1      (person letter, take number)
+Usage:  .venv-capture/bin/python tools/record_session.py A 1 glasses      (person letter, take number, glasses or no-glasses)
 Keys in the window: e confirms that macOS video effects are off, then space starts; q stops early (what was recorded is kept).
 
 Output in recordings/sessions/<person>_<take>_<date-time>/: video.mp4 (raw frames, no overlay), frames.csv (frame, seconds),
@@ -114,9 +114,9 @@ def compose(frame, W, H, lines, color, target=None):
 
 
 def main():
-    if len(sys.argv) < 3 or not sys.argv[1].isalpha() or len(sys.argv[1]) != 1:
-        sys.exit("Usage: record_session.py <person letter> <take number>, for example: record_session.py A 1")
-    person, take = sys.argv[1].upper(), int(sys.argv[2])
+    if len(sys.argv) != 4 or not sys.argv[1].isalpha() or len(sys.argv[1]) != 1 or sys.argv[3] not in ("glasses", "no-glasses"):
+        sys.exit("Usage: record_session.py <person letter> <take number> glasses|no-glasses, for example: record_session.py A 1 glasses")
+    person, take, glasses = sys.argv[1].upper(), int(sys.argv[2]), sys.argv[3] == "glasses"
     seed = ord(person) * 100 + take
     steps = script(seed)
     print("Preparing the voice...")

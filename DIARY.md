@@ -703,3 +703,5 @@ contain the movements the script is meant to test.
 3. On our takes, an index from head pose plus gaze separates the phone cues from natural use with an AUC at least 0.1 higher than head pose alone.
 
 Script version 2 written (39 steps, about 4.3 minutes, full screen). The pilot take was renamed `pilot_A_1_...` so that analyses skip it.
+
+Person A wears glasses. Advice: keep them (realistic; all methods see the same frames), screen at half brightness, no lamps reflected in the lenses. Lenses scale the apparent iris movement by a constant factor, which the 9 screen targets measure per person; frames can hide the lower eye when looking down with the eyes only. The recorder now requires glasses or no-glasses as an argument and saves it. An optional take without glasses would isolate their effect on gaze.
