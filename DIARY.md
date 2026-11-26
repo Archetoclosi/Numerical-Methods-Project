@@ -547,3 +547,33 @@ Also fixed: zero right side in the iterative solvers, B3 page indices, closed li
 delay at the edge of its search, wording (Young as a candidate for not-a-knot ends, Gauss-Seidel rate measured instead of stated as a law,
 "direct" instead of "exact", nodes against unknowns, fit at the edge instead of extrapolation, barycentric Lagrange).
 Tests: 268. Known errors: 97 of 98 caught (the last is equivalent). Random errors in the B files, new seed: 53 of 60.
+
+## 2026-11-26 - B5 to B7 design and predictions (committed before any of their code)
+
+The user asked to continue alone up to B7, then stop for the final review.
+
+**B5, distraction index.** D(T) = integral of g(theta(t)) dt, g a logistic of |yaw| with threshold 20 degrees and width 3; reported as D/T, the share of time
+looking away. Composite trapezoid and Simpson on the (irregular) samples; Romberg and adaptive Simpson on the cubic spline through the samples.
+Reference: the integral of g of the synthetic truth, to 1e-12.
+1. On a smooth function with uniform steps: trapezoid order 2, Simpson 4; on irregular steps Simpson pairs of unequal intervals give order 3.
+2. Romberg on the spline stalls near order 4: the spline is only C2 at the knots, so the Euler-Maclaurin expansion behind extrapolation stops there.
+   Adaptive Simpson reaches 1e-8 with fewer evaluations than Romberg.
+3. On noisy samples the quadrature error is far below the data error: all rules agree within 1% of D, while noise of 0.4 degrees changes D by more.
+4. With gaps that depend on behavior (more likely when looking away), ignoring them underestimates D by over 20%; linear filling halves that bias at most,
+   because the samples around a gap do not show the head turned away.
+
+**B6, Monte Carlo.** The uncertainty of D over a 10 s window from noise on the angles (white, 0.4 degrees, from B1), and a small check of that noise
+through Project A (landmarks with 1 px noise, LM fit). Plain Monte Carlo against antithetic variates and randomized Halton points (ours, Box-Muller),
+for the mean of D and for the probability that D crosses a threshold (false alarm).
+1. Plain Monte Carlo error falls like N^-1/2 for both quantities.
+2. Antithetic variates cut the variance of the mean of D by over 2 times (D is nearly linear in small noise), but help little for the threshold probability.
+3. Randomized Halton in about 160 dimensions does not reach N^-1: its slope is between -0.5 and -0.8.
+4. The yaw noise from Project A at 1 px with 30 landmarks is between 0.4 and 1 degree, so 0.4 degrees is optimistic for webcams of that quality.
+
+**B7, Sigillum sessions.** Pipelines on the 97 sessions, scored by how well D/T over contiguous runs of one label separates `distracted` from `safe`
+(AUC), with thresholds chosen on two subjects and tested on the third (subjects numbered internally, never named):
+(a) stored yaw, trapezoid, gaps ignored; (b) recovered yaw, linear fill of short gaps, trapezoid; (c) as (b) with the 0.4 s centered fit and Simpson;
+(d) as (b) with frames without a head counted as looking away.
+1. With yaw alone the AUC is modest (0.6 to 0.75), because many distracted frames have no head at all.
+2. Counting missing frames as looking away (d) raises the AUC above 0.8.
+3. The quadrature rule changes D/T by under 1% and the AUC by under 0.01: on real data the modeling choices matter, the numerics do not.
