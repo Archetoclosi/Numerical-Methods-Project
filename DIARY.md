@@ -631,3 +631,10 @@ The user found photographing without seeing too hard. The capture tool now shows
 25 photos at 1920 x 1080, board found in all. Trial calibration with OpenCV: RMS reprojection error 0.53 px (worst photo 0.90), all 48 cells of an 8 x 6 grid
 covered, distances 31 to 48 cm, but tilts only up to 18 degrees (median 6). The focal length (about 1485 px, 66 degrees horizontal field) varies by about
 15 px over random subsets of 20 photos. Advised: 8 to 10 more photos tilted 30 to 45 degrees. The capture tool now accepts a total count.
+
+## 2026-11-26 - Calibration photos completed
+
+35 photos, board found in all; 5 tilted over 25 degrees (up to 39). Trial calibration with OpenCV: focal 1449.7 px (was 1485 with the first 25),
+standard error 3.0 px (was 7.7), spread over random subsets 2.2 px (was 15). RMS 0.73 px, worst photo 1.5: tilted views are harder to measure.
+The first estimate was off by 35 px, more than four times its own standard error: frontal views alone left focal length and distance entangled.
+Our own calibration and the comparison with OpenCV belong to A8.

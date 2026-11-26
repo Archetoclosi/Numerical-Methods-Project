@@ -18,11 +18,11 @@
 - [x] Consenso di entrambi alle riprese
 - [x] Webcam disponibili: un Mac e un PC Windows
 - [x] Deciso: riprese di entrambi sempre sul Mac
-- [ ] Disattivare l'inquadratura automatica (Center Stage) e altri effetti video
-- [ ] Usare sempre la stessa risoluzione per calibrazione e riprese, e annotarla
-- [ ] Stampare `calibration/chessboard_A4.pdf` al 100% (senza "adatta alla pagina") e verificare che la linea misuri 100 mm
-- [ ] Incollarla su cartoncino rigido o compensato, ben piatta
-- [ ] Lanciare `.venv-capture/bin/python tools/calibration_capture.py`: finestra con anteprima, spazio per salvare, fino a 25 foto e copertura verde di tutta l'immagine
+- [x] Disattivare l'inquadratura automatica (Center Stage) e altri effetti video
+- [x] Risoluzione: 1920 x 1080, la predefinita (usare la stessa nelle riprese)
+- [x] Stampare `calibration/chessboard_A4.pdf` al 100% (senza "adatta alla pagina") e verificare che la linea misuri 100 mm
+- [x] Incollarla su cartoncino rigido o compensato, ben piatta
+- [x] Lanciare `.venv-capture/bin/python tools/calibration_capture.py`: finestra con anteprima, spazio per salvare, fino a 25 foto e copertura verde di tutta l'immagine
 - [ ] Registrare 3 video a testa, 1-2 minuti, con `record.py -rec` di Sigillum:
   - [ ] yaw lento, sinistra-destra fino al profilo
   - [ ] occlusioni: mano e telefono davanti al viso
