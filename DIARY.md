@@ -906,3 +906,12 @@ from the corrected report, which stays the authority.
 
 At the user's request, section 2 now says only that the reviewers were frontier AI models; "one of the same family as the author"
 was removed as vague. It also mentions the sixth review, of the report itself. The study guide follows.
+
+## 2026-11-27 - Slides for the oral exam
+
+The user will present the project rather than repeat the course, so the slides tell its story: the problem, the two projects, the data
+and what each source can show, the method of work, then for each project one map of its steps (one line each) and the comparisons that
+are easiest to tell, chosen where the prediction failed (A4 basin and LM order, A8 on the recordings, B3 linear against splines, B5 the
+missed peak, B7 and B8 on real data), then three lessons, limits and the final choices. 17 slides in Italian, with speaker notes that say
+what to say. Built as a claude.ai Slides artifact (private); its sources are kept in `report/slides/project/`. Figures come from
+results/ and contain no faces.

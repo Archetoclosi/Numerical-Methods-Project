@@ -1,0 +1,15 @@
+<section id="a-passi">
+<h2>Il progetto A in sette domande</h2>
+<table style="font-size:27px">
+<tr><th style="width:26%">Passo</th><th style="width:28%">Domanda</th><th style="width:46%">Risposta, sui dati sintetici</th></tr>
+<tr><td>A1 Jacobiano</td><td>È giusto?</td><td>Sì: errore con pendenza 1 e 2 contro le differenze finite</td></tr>
+<tr><td>A2 Partenza lineare</td><td>La normalizzazione aiuta?</td><td>Sul condizionamento sì (da 10⁴ a 7), sul rumore poco</td></tr>
+<tr><td>A3 Passo interno</td><td>Cholesky basta?</td><td>Sì alle pose realistiche; QR vicino a una degenerazione</td></tr>
+<tr><td>A4 Solutori</td><td>Quale metodo?</td><td>Levenberg-Marquardt (slide seguente)</td></tr>
+<tr><td>A5 Outlier</td><td>Quale perdita?</td><td>Tukey da una buona partenza, altrimenti Huber</td></tr>
+<tr><td>A6 Partenza</td><td>Il frame precedente?</td><td>Sì; il vantaggio di tempo dipende dalla nostra SVD lenta</td></tr>
+<tr><td>A7 Affidabilità</td><td>Quale punteggio?</td><td>La covarianza ordina bene; nessuna soglia fissa regge</td></tr>
+</table>
+<div class="pn"><p>7</p></div>
+<aside>Una riga per passo, per dare la mappa. Se c’è tempo, commentarne due. A2: la normalizzazione di Hartley migliora molto il condizionamento, ma il rumore di un pixel è dieci ordini più grande dell’arrotondamento e passa dal problema, non dall’aritmetica; quindi la posa non migliora a 30 punti. A3: la previsione diceva che con residuo grande QR e SVD avrebbero perso il vantaggio su Cholesky; hanno perso la pendenza ma non il vantaggio, 34 volte più accurati a κ = 10⁶. A5: con outlier raggruppati, come una mano, Huber cede al 30%: i punti spostati sono coerenti tra loro e sembrano una posa. A7: il numero di condizionamento da solo non dice se una posa è sbagliata (AUC 0,73): vede la geometria, non il rumore.</aside>
+</section>

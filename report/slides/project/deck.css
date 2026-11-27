@@ -1,0 +1,85 @@
+:root {
+  --ink: #18222F;
+  --paper: #F5F4EF;
+  --panel: #E8E6DE;
+  --muted: #4A5361;
+  --blue: #2C6AA8;
+  --orange: #B85C1F;
+  --night: #16202C;
+  --night-text: #E9E7E0;
+  --night-muted: #B9C3CF;
+}
+body { font-family: 'Public Sans', Arial, sans-serif; color: var(--ink); }
+section { padding: 128px 128px 160px; background: var(--paper); color: var(--ink); counter-increment: page; display: flex; flex-direction: column; }
+section h1, section h2 { font-family: 'EB Garamond', Georgia, serif; font-weight: 600; }
+section h2 { font-size: 64px; line-height: 1.1; margin-bottom: 40px; color: var(--ink); }
+section p { font-size: 30px; line-height: 1.35; }
+.pn { position: absolute; left: 1600px; top: 952px; width: 192px; }
+.pn p { font-size: 24px; text-align: right; color: var(--muted); }
+.lead { font-size: 36px; line-height: 1.35; color: var(--muted); max-width: 1500px; }
+.take { font-size: 30px; font-weight: 600; color: var(--ink); margin-top: 24px; }
+
+/* cover and section openers */
+.night { background: var(--night); color: var(--night-text); }
+.night h1, .night h2 { color: var(--night-text); }
+.night .lead { color: var(--night-muted); }
+.night .pn p { color: var(--night-muted); }
+.cover { justify-content: center; padding: 128px; }
+.cover h1 { font-size: 104px; line-height: 1.05; margin-bottom: 32px; max-width: 1500px; }
+.cover .sub { font-size: 44px; font-family: 'EB Garamond', Georgia, serif; color: var(--night-muted); margin-bottom: 96px; }
+.cover .meta { font-size: 28px; color: var(--night-muted); }
+.rule { width: 160px; height: 6px; background: var(--orange); margin-bottom: 48px; }
+
+/* two cards: what was predicted and what happened */
+.pv { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 32px; }
+.card { background: var(--panel); padding: 24px 32px; border-top: 6px solid var(--blue); }
+.card.got { border-top: 6px solid var(--orange); }
+.card .lab { font-size: 24px; font-weight: 700; color: var(--blue); margin-bottom: 8px; }
+.card.got .lab { color: var(--orange); }
+.card .txt { font-size: 28px; line-height: 1.3; }
+.fig { flex: 1; display: flex; justify-content: center; align-items: flex-start; }
+.fig img { object-fit: contain; }
+
+/* two columns */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.col { background: var(--panel); padding: 32px 40px; }
+.col h3 { font-family: 'EB Garamond', Georgia, serif; font-size: 44px; font-weight: 600; margin-bottom: 16px; }
+.col .txt { font-size: 28px; line-height: 1.35; margin-bottom: 20px; }
+.col .list { font-size: 26px; line-height: 1.4; color: var(--muted); }
+.night .col { background: #223041; }
+.night .col h3 { color: var(--night-text); }
+.night .col .txt { color: var(--night-text); }
+.night .col .list { color: var(--night-muted); }
+
+/* tables */
+table { font-size: 26px; color: var(--ink); width: 100%; }
+th { font-weight: 700; text-align: left; }
+
+/* process steps */
+.steps { display: flex; gap: 24px; margin-bottom: 56px; }
+.step { flex: 1; background: var(--panel); padding: 28px 28px; border-top: 6px solid var(--blue); }
+.step .num { font-size: 24px; font-weight: 700; color: var(--blue); margin-bottom: 8px; }
+.step h3 { font-family: 'EB Garamond', Georgia, serif; font-size: 40px; font-weight: 600; margin-bottom: 12px; }
+.step .txt { font-size: 26px; line-height: 1.3; color: var(--muted); }
+.checks { font-size: 28px; color: var(--muted); }
+
+/* formula line */
+.formula { font-family: 'EB Garamond', Georgia, serif; font-size: 48px; color: var(--night-text); margin-bottom: 56px; }
+
+/* numbered lessons */
+.lessons { display: flex; flex-direction: column; gap: 36px; }
+.lesson { display: flex; gap: 40px; align-items: flex-start; }
+.lesson .big { font-family: 'EB Garamond', Georgia, serif; font-size: 96px; line-height: 0.9; color: var(--orange); width: 80px; }
+.lesson h3 { font-size: 40px; font-family: 'EB Garamond', Georgia, serif; font-weight: 600; margin-bottom: 8px; }
+.lesson .txt { font-size: 28px; line-height: 1.35; color: var(--muted); }
+
+/* limits list */
+.limits { font-size: 32px; line-height: 1.5; padding-left: 40px; }
+
+/* closing statement */
+.accent { background: var(--blue); color: #F5F4EF; }
+.accent h2 { color: #F5F4EF; }
+.accent .col { background: #24588C; }
+.accent .col h3, .accent .col .txt { color: #F5F4EF; }
+.accent .pn p { color: #D6E2EF; }
+.accent .take { color: #F5F4EF; }

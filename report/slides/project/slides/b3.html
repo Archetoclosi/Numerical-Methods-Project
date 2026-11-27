@@ -1,0 +1,10 @@
+<section id="b3">
+<h2>B3. Con il rumore, il lineare batte le spline</h2>
+<div class="pv">
+<div class="card"><p class="lab">Previsto</p><p class="txt">Spline e cubica vicine fino a 0,5 s; il grado alto peggiora con il rumore.</p></div>
+<div class="card got"><p class="lab">Successo</p><p class="txt">Rumore 0,4°, lacuna 0,4 s: lineare 0,43°, spline 0,80°. Nei casi peggiori vince la cubica.</p></div>
+</div>
+<div class="fig"><img src="/_blob/b7420505e67f774dfe29d2534e8219e7" alt="Errore mediano nella lacuna in funzione della sua durata, senza rumore e con rumore di 0,4 gradi, per ciascun interpolante" style="width:1100px;height:462px"></div>
+<div class="pn"><p>12</p></div>
+<aside>Domanda: per riempire un buco breve, quale interpolante sbaglia meno? Da manuale, i metodi di ordine alto vincono, e senza rumore è vero. Ma con il rumore realistico misurato in B1, 0,4 gradi, il lineare ha l’errore mediano più basso a ogni durata. Il motivo: un interpolante passa esattamente per i campioni, quindi anche per il loro rumore, e più alto è il grado più lo amplifica; il lineare è quello che amplifica meno. La classifica dipende dal rumore: a 0,05 gradi vince la cubica. E le mediane nascondono le code: al 95° percentile la cubica è migliore. Oltre circa un secondo tutti sbagliano di gradi, perché i movimenti dentro la lacuna non lasciano traccia: quelle lacune non vanno riempite. Fenomeno di Runge visto anche sul segnale della testa, eliminato dai nodi di Chebyshev.</aside>
+</section>

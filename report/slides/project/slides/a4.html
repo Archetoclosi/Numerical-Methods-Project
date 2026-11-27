@@ -1,0 +1,10 @@
+<section id="a4">
+<h2>A4. Levenberg-Marquardt arriva molto più lontano del previsto</h2>
+<div class="pv">
+<div class="card"><p class="lab">Previsto</p><p class="txt">Nessun metodo affidabile oltre 90°. Gauss-Newton e LM con convergenza quadratica.</p></div>
+<div class="card got"><p class="lab">Successo</p><p class="txt">Da 150°: LM riesce nel 99% dei casi, CG nel 100%, Gauss-Newton nel 19%. LM ha ordine 1,14, non 2.</p></div>
+</div>
+<div class="fig"><img src="/_blob/7068e4d4aa84fda4e394079c4130303e" alt="Quota di prove che raggiungono il minimo in funzione dell’errore di partenza, per ciascun solutore" style="width:1100px;height:462px"></div>
+<div class="pn"><p>8</p></div>
+<aside>Il confronto centrale di A: sei solutori, stessa funzione, stessa regola d’arresto, stesse partenze. Vicino alla soluzione Gauss-Newton e LM costano uguale: 12 valutazioni contro 152 del miglior metodo del primo ordine, il fattore dieci previsto. Due sorprese. Il bacino: da 150 gradi LM riesce quasi sempre, Gauss-Newton diverge. LM non ha ordine 2 ma 1,14: il suo smorzamento scende al massimo di un fattore 3 per passo, quindi il passo resta un po’ smorzato; dividendo per 100 torna 2,04, e questo conferma la spiegazione. Gauss-Newton invece è quadratico a residuo nullo e lineare con rumore, come dice la teoria: l’Hessiana che trascura pesa di più quando il residuo cresce. Scelta: LM, costa come GN da vicino e arriva lontano come i metodi con ricerca di linea. ADAM funziona con passo costante, ma perché non l’ho studiato.</aside>
+</section>

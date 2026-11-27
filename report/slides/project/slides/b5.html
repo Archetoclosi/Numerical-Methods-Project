@@ -1,0 +1,11 @@
+<section id="b5">
+<h2>B5. Simpson adattivo ha saltato un picco intero</h2>
+<div class="pv">
+<div class="card got"><p class="lab">L’errore</p><p class="txt">I primi cinque punti cadono su tratti piatti: il test locale passa, il picco non viene mai visto. D/T 0,24% invece di 19,1%.</p></div>
+<div class="card"><p class="lab">La lezione</p><p class="txt">Una stima locale non è una garanzia globale. Corretto ripartendo da ogni nodo della spline.</p></div>
+</div>
+<div class="fig"><img src="/_blob/254730cb30e2ca5e143e3911a024e4d8" alt="Sinistra: errore di trapezio e Simpson contro il numero di intervalli. Destra: Romberg e Simpson adattivo sulla spline, errore contro valutazioni" style="width:920px;height:387px"></div>
+<p class="take" style="margin-top:8px">Le regole concordano entro 0,02 punti; le lacune spostano l’indice di 7.</p>
+<div class="pn"><p>13</p></div>
+<aside>Confronto delle regole di quadratura per l’indice. Gli ordini sono quelli della teoria: trapezio 2, Simpson 4 su passi uguali e 3 su passi irregolari, Romberg sulla spline con ordine che cala perché la spline è solo C2 ai nodi. L’episodio da raccontare: la revisione finale ha trovato un trial in cui Simpson adattivo, partito sull’intero intervallo, ha preso cinque punti tutti su tratti piatti. La stima dell’errore |S2 − S1|/15 era piccola, il test passava, e un picco intero non è mai stato campionato. Vede solo quello che campiona. Dopo la correzione le quattro regole concordano entro 0,02 punti. Invece, se le lacune dipendono dal comportamento, ignorarle sposta l’indice di 7 punti; il riempimento lineare lo riporta a 1. Quindi: trapezio, e lo sforzo va sulle lacune. Attenzione: questo dipende dalla legge assunta per le lacune; con lacune indipendenti, ignorarle non introduce bias.</aside>
+</section>

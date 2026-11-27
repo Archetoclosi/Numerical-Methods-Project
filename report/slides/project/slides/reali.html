@@ -1,0 +1,13 @@
+<section id="reali">
+<h2>Sui dati reali conta che cosa si misura, non il metodo</h2>
+<div class="cols" style="grid-template-columns:1fr 1.25fr;gap:48px;align-items:start">
+<div>
+<div class="card" style="margin-bottom:24px"><p class="lab">B7, sessioni Sigillum</p><p class="txt">Solo yaw: AUC 0,53–0,55. Con i frame mancanti contati come distrazione: 0,61. La quota di frame mancanti da sola: 0,665. Cambiare regola di quadratura: AUC ±0,0004.</p></div>
+<div class="card got"><p class="lab">B8, nostre riprese</p><p class="txt">Yaw 0,81; yaw e pitch 0,88; testa e occhi 0,996 per istruzione, 0,955 per frame.</p></div>
+</div>
+<div class="fig"><img src="/_blob/738498e272e97d1fafe284c55e2320ca" alt="AUC di ogni punteggio su tutte le istruzioni, per frame e per singola ripresa" style="width:860px;height:363px"></div>
+</div>
+<p class="take" style="margin-top:32px">Due persone e cue istruiti: una dimostrazione, non una validazione.</p>
+<div class="pn"><p>14</p></div>
+<aside>Ultimo passo di B: l’indice separa davvero i tratti distratti da quelli sicuri? AUC è la probabilità che un tratto distratto abbia un punteggio più alto di uno sicuro: 0,5 è il caso, 1 è perfetto. Su Sigillum lo yaw da solo separa appena: le persone guardavano il telefono in basso, non di lato. Contare i frame mancanti aiuta, e la quota di mancanti da sola fa meglio di qualunque variante sullo yaw. Le varianti numeriche, cioè quale yaw, quale filtro, quale regola di quadratura, non cambiano nulla di rilevante. Sulle nostre riprese, dove abbiamo anche il pitch e gli occhi, la separazione sale fino a 0,996; da notare che la direzione orizzontale degli occhi da sola peggiora (0,79) e quella verticale migliora (0,96). Limiti: due persone, istruzioni e non comportamento spontaneo, tratti non indipendenti; due previsioni sullo sguardo viste in parte prima della valutazione, dichiarate.</aside>
+</section>
