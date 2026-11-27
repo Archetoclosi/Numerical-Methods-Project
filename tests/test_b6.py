@@ -52,3 +52,31 @@ def test_halton_does_not_change_its_input():
 def test_primes_longer():
     p = mc.primes(30)
     assert p[-1] == 113 and all(all(x % d for d in range(2, int(x**0.5) + 1)) for x in p)
+
+
+def test_b6_rates_is_the_trapezoid_of_the_index():
+    from nmproj.experiments import b6
+    from nmproj.methods import index, quadrature
+    rng = np.random.default_rng(3)
+    t = np.sort(rng.uniform(0, 10, 50))
+    th = 30 * np.sin(t)
+    Z = rng.standard_normal((4, 50))
+    v = b6.rates(t, th, Z, 0.4)
+    ref = [quadrature.trapezoid(t, index.away(th + 0.4 * z)) / (t[-1] - t[0]) for z in Z]
+    assert np.allclose(v, ref, rtol=1e-12)
+
+
+def test_b6_settings():
+    from nmproj.experiments import b6
+    assert b6.SIGMA == 0.4  # the yaw noise measured on Sigillum in B1
+    x = np.random.default_rng(4).uniform(size=100000)
+    level, p = b6.exceed_level(x)
+    assert level == pytest.approx(0.9, abs=0.01) and p == pytest.approx(0.1, abs=0.002)
+
+
+def test_b6_library_normals():
+    from nmproj.experiments import b6
+    rng = np.random.default_rng(5)
+    for kind in b6.LIBRARY:
+        z = b6.normals(kind, 4096, 3, rng)
+        assert z.shape == (4096, 3) and abs(z.mean()) < 0.02 and abs(z.std() - 1) < 0.02

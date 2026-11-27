@@ -23,6 +23,7 @@ async function update() {
   const me = ++last;
   try {
     const r = await fetch('/api/b7?' + q); const d = await r.json(); if (me !== last) return;
+    if (d.private_off) throw new Error('Private sessions are off. Start the server with NMPROJ_PRIVATE=1 to explore them on this computer; never on a shared screen.');
     if (d.missing_data) throw new Error('The Sigillum sessions are not on this computer. Write their folder in sigillum_path.txt or set SIGILLUM_RESULTS.');
     if (d.unreadable) throw new Error(`The ${d.unreadable}.`);
     data = d; $('err').textContent = ''; draw();

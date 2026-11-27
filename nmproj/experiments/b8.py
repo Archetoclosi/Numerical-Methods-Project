@@ -8,10 +8,16 @@ from ..methods import dlt, index, reliability as rel, solvers
 from ..problems import recordings as rec, synthetic
 from . import report
 
-SEED, SKIP = 0, 1.5  # seconds skipped at the start of each instruction: the voice speaks first
+SEED, SKIP, SKIPS = 0, 1.5, (1.0, 1.5, 2.5)  # seconds skipped at the start of each instruction: the voice speaks first (a fixed cut, not a measured delay)
+CALIBRATION_DOTS = 9  # the first nine targets come before the phone cues; the last nine, at the end, measure the error
 PREDICTION = ("From A8: adding pitch separates the phone cues from natural use with AUC over 0.8, yaw alone stays under 0.7. Gaze: the horizontal iris ratio follows "
               "the targets with correlation over 0.9, the vertical one 0.5 to 0.8; with the eyes only the head pitch changes by under 10 degrees while the vertical "
               "iris ratio moves by over 3 standard deviations, with the head it changes by over 20; head plus gaze gains at least 0.1 of AUC over head alone.")
+DISCLOSURE = ("Gaze predictions 1 and 2 were partly seen before this evaluation, while checking the quality of the takes (A_1) and the compliance of all takes; "
+              "prediction 3 (the AUC gain) and A8 prediction 7 were not. No method or threshold was changed after those looks. After the final review, the eye fit "
+              "was corrected (yaw and pitch had been subtracted from the wrong axes) and the analysis extended (horizontal and vertical eyes apart, held-out targets, "
+              "common segments, per-take results, start cut); the numbers here are those after the correction.")
+SCORES = ("yaw only", "yaw and pitch", "head and horizontal eyes", "head and vertical eyes", "head and eyes")
 
 
 def iris(u):
@@ -34,12 +40,12 @@ def take_job(folder):
         ang[k] = synthetic.rotvec_to_euler(r.theta[:3])
         dist[k] = r.theta[5]
     h, v = iris(tk.u)
-    return dict(name=tk.name, glasses=tk.meta["glasses"], t=tk.t, events=tk.events, excluded=tk.excluded, found=tk.found, ang=ang, dist=dist, h=h, v=v,
+    return dict(name=tk.name, glasses=tk.meta["glasses"], t=tk.t, events=tk.kept_events(), found=tk.found, ang=ang, dist=dist, h=h, v=v,
                 screen_mm=tk.meta.get("screen_mm"), masks={lab: tk.mask(lab, SKIP) for lab in ("still", "natural", "phone_look", "phone_eyes", "phone_head", "back")})
 
 
 def dots(T):
-    """Median iris ratios and head angles for each screen target, with the target position."""
+    """Per screen target: target x, y, median horizontal and vertical iris ratio, yaw, pitch, distance (cm)."""
     out = []
     for lab, a, b, tgt in T["events"]:
         if lab == "gaze_dot":
@@ -48,92 +54,142 @@ def dots(T):
     return np.array(out)
 
 
-def eye_angles(T):
-    """Eye rotation in degrees from the iris ratios, by a straight-line fit to the screen targets of this take.
+def target_angles(D, screen_mm):
+    """Directions of the targets from the eyes, in degrees, in the sign convention of yaw and pitch.
 
-    Target angles: the camera sits at the top center of the screen; distance from the head pose. Head yaw and pitch during the targets
-    are removed from the target angle, so the fit sees only the eyes."""
+    Approximations: the camera sits at the top center of the screen, 7 mm above its top edge; the eyes are on the camera axis at the distance of the head
+    pose (canonical face); head translation and roll are ignored and angles add. The image is not mirrored: the person's right is the image left."""
+    W, H = screen_mm
+    z = 10 * np.nanmedian(D[:, 6])
+    ax = np.degrees(np.arctan((D[:, 0] - 0.5) * W / z))
+    ay = np.degrees(np.arctan((D[:, 1] * H + 7) / z))
+    return -ax, ay
+
+
+def eye_angles(T, n_fit=CALIBRATION_DOTS):
+    """Eye rotation in degrees from the iris ratios: a straight line per axis, fitted on the first n_fit targets.
+
+    The eye angle is the target direction minus the head angle: yaw for the horizontal axis, pitch for the vertical one. The remaining targets give a
+    held-out error of head plus eyes against the target direction. Returns (horizontal, vertical, info)."""
     D = dots(T)
-    W, H = T["screen_mm"]
-    z = 10 * np.nanmedian(D[:, 6])                         # cm to mm
-    ax = np.degrees(np.arctan((D[:, 0] - 0.5) * W / z))    # to the right of the screen center, as seen by the person
-    ay = np.degrees(np.arctan((D[:, 1] * H + 7) / z))      # below the camera
-    tx, ty = -ax - D[:, 5], ay - D[:, 4]                   # image not mirrored: the person's right is the image left
-    fx, fy = np.polyfit(D[:, 2], tx, 1), np.polyfit(D[:, 3], ty, 1)
-    rx, ry = np.corrcoef(D[:, 2], ax)[0, 1], np.corrcoef(D[:, 3], ay)[0, 1]
-    return np.polyval(fx, T["h"]), np.polyval(fy, T["v"]), rx, ry, fx[0], fy[0]
+    gx, gy = target_angles(D, T["screen_mm"])
+    ex, ey = gx - D[:, 4], gy - D[:, 5]
+    f, held = slice(0, n_fit), slice(n_fit, None)
+    fx, fy = np.polyfit(D[f, 2], ex[f], 1), np.polyfit(D[f, 3], ey[f], 1)
+    rms = lambda e: float(np.sqrt(np.mean(np.square(e)))) if len(e) else np.nan
+    info = dict(slope_h=fx[0], slope_v=fy[0], corr_h=np.corrcoef(D[:, 2], gx)[0, 1], corr_v=np.corrcoef(D[:, 3], gy)[0, 1],
+                held_out_h=rms(D[held, 4] + np.polyval(fx, D[held, 2]) - gx[held]), held_out_v=rms(D[held, 5] + np.polyval(fy, D[held, 3]) - gy[held]),
+                head_only_h=rms(D[held, 4] - gx[held]), head_only_v=rms(D[held, 5] - gy[held]))
+    return np.polyval(fx, T["h"]), np.polyval(fy, T["v"]), info
 
 
-def segment_scores(T, score):
-    """Mean of a per-frame score over each natural and phone-look instruction (skipping its start)."""
+def segment_scores(T, score, skip=SKIP):
+    """Mean of a per-frame score over each natural and phone-look instruction (skipping its start); None where under 10 frames are finite."""
     out = []
     for lab, a, b, _ in T["events"]:
         if lab in ("natural", "phone_look"):
-            m = (T["t"] >= a + SKIP) & (T["t"] < b) & np.isfinite(score)
-            if m.sum() > 10:
-                out.append((lab == "phone_look", float(np.mean(score[m]))))
+            m = (T["t"] >= a + skip) & (T["t"] < b) & np.isfinite(score)
+            out.append((lab == "phone_look", float(np.mean(score[m])) if m.sum() > 10 else None))
     return out
+
+
+def take_scores(T):
+    pitch0 = np.nanmedian(T["ang"][T["masks"]["still"], 1])
+    ex, ey, info = eye_angles(T)
+    yaw, pitch = T["ang"][:, 0], T["ang"][:, 1] - pitch0
+    gy, gp = yaw + ex, pitch + ey
+    gp = gp - np.nanmedian(gp[T["masks"]["still"]])
+    s = {"yaw only": index.away(yaw), "yaw and pitch": index.away(np.hypot(yaw, pitch)), "head and horizontal eyes": index.away(np.hypot(gy, pitch)),
+         "head and vertical eyes": index.away(np.hypot(yaw, gp)), "head and eyes": index.away(np.hypot(gy, gp))}
+    return s, info
+
+
+def common_segments(T, scores, skip):
+    """Segments scored by every score, as (is phone, {score: value})."""
+    per = {k: segment_scores(T, v, skip) for k, v in scores.items()}
+    out = []
+    for i in range(len(per[SCORES[0]])):
+        if all(per[k][i][1] is not None for k in SCORES):
+            out.append((per[SCORES[0]][i][0], {k: per[k][i][1] for k in SCORES}))
+    return out
+
+
+def seg_auc(segs, k):
+    return rel.auc(np.array([v[k] for _, v in segs]), np.array([p for p, _ in segs]))
 
 
 def run(out=Path("results/B8")):
     out.mkdir(parents=True, exist_ok=True)
     with Pool(6) as pool:
         Ts = pool.map(take_job, rec.takes())
-    rows, seg, frames, comply, fits = [], {}, {}, [], []
+    segs = {s: [] for s in SKIPS}
+    per_take, frames, comply, fits, n_all = [], {k: ([], []) for k in SCORES}, [], [], 0
     for T in Ts:
-        pitch0 = np.nanmedian(T["ang"][T["masks"]["still"], 1])
-        ex, ey, rx, ry, sx, sy = eye_angles(T)
-        yaw, pitch = T["ang"][:, 0], T["ang"][:, 1] - pitch0
-        gy, gp = yaw + ex, pitch + ey
-        ey0 = np.nanmedian(gp[T["masks"]["still"]])
-        scores = {"yaw only": index.away(yaw), "yaw and pitch": index.away(np.hypot(yaw, pitch)),
-                  "head and eyes": index.away(np.hypot(gy, gp - ey0))}
-        for k, s in scores.items():
-            seg.setdefault(k, []).extend(segment_scores(T, s))
-            m = (T["masks"]["natural"] | T["masks"]["phone_look"]) & np.isfinite(s)
-            frames.setdefault(k, ([], []))
-            frames[k][0].extend(s[m])
+        sc, info = take_scores(T)
+        for s in SKIPS:
+            segs[s].extend(common_segments(T, sc, s))
+        here = common_segments(T, sc, SKIP)
+        n_all += sum(1 for lab, *_ in T["events"] if lab in ("natural", "phone_look"))
+        per_take.append((T["name"], {k: seg_auc(here, k) for k in SCORES}))
+        m = (T["masks"]["natural"] | T["masks"]["phone_look"]) & np.all([np.isfinite(v) for v in sc.values()], axis=0)
+        for k, v in sc.items():
+            frames[k][0].extend(v[m])
             frames[k][1].extend(T["masks"]["phone_look"][m])
-        fits.append((T["name"], T["glasses"], rx, ry, sx, sy))
-        still_v = T["v"][T["masks"]["still"] & T["found"]]
-        sd = np.nanstd(still_v)
+        fits.append((T["name"], T["glasses"], info))
+        sd = np.nanstd(T["v"][T["masks"]["still"] & T["found"]])
         d = lambda lab, arr: float(np.nanmedian(arr[T["masks"][lab]]) - np.nanmedian(arr[T["masks"]["still"]]))
         comply.append((T["name"], d("phone_eyes", T["ang"][:, 1]), d("phone_eyes", T["v"]) / sd, d("phone_head", T["ang"][:, 1])))
-    auc_seg = {k: rel.auc(np.array([x[1] for x in v]), np.array([x[0] for x in v])) for k, v in seg.items()}
+    auc_seg = {s: {k: seg_auc(segs[s], k) for k in SCORES} for s in SKIPS}
     auc_frame = {k: rel.auc(np.array(v[0]), np.array(v[1], bool)) for k, v in frames.items()}
-    n_seg = (sum(x[0] for x in seg["yaw only"]), sum(not x[0] for x in seg["yaw only"]))
-    tabs = [report.table("Phone cues against natural use", ["Score", "AUC over instructions", "AUC over frames"],
-                         [[k, f"{auc_seg[k]:.4f}", f"{auc_frame[k]:.4f}"] for k in auc_seg],
-                         f"{n_seg[0]} phone cues and {n_seg[1]} natural stretches in six takes; the first {SKIP} s of each are skipped. Frames of one take are not independent."),
-            report.table("Eyes following the screen targets", ["Take", "Glasses", "Correlation, horizontal", "Correlation, vertical", "Degrees per unit, horizontal", "Degrees per unit, vertical"],
-                         [[n, "yes" if g else "no", f"{abs(a):.3f}", f"{abs(b):.3f}", f"{c:.0f}", f"{e:.0f}"] for n, g, a, b, c, e in fits],
-                         "Iris ratios against target angles; 18 targets per take. Signs depend on the image not being mirrored, so magnitudes are shown."),
+    S = segs[SKIP]
+    n_seg = (sum(p for p, _ in S), sum(not p for p, _ in S))
+    tabs = [report.table("Phone cues against natural use", ["Score", "AUC over instructions", "AUC over frames", *(f"AUC, first {s:g} s skipped" for s in SKIPS if s != SKIP)],
+                         [[k, f"{auc_seg[SKIP][k]:.3f}", f"{auc_frame[k]:.3f}", *(f"{auc_seg[s][k]:.3f}" for s in SKIPS if s != SKIP)] for k in SCORES],
+                         f"The same {n_seg[0]} phone cues and {n_seg[1]} natural stretches for every score (of {n_all}), six takes of two people; the first {SKIP:g} s of each are "
+                         "skipped. Stretches of one take share person, setting and calibration: they are not independent replicates. Eyes calibrated on the first nine targets."),
+            report.table("AUC over instructions, per take", ["Take", *SCORES], [[n, *(f"{a[k]:.2f}" for k in SCORES)] for n, a in per_take],
+                         "Four phone cues and five natural stretches per take at most: each value rests on twenty pairs or fewer."),
+            report.table("Eyes following the screen targets", ["Take", "Glasses", "Correlation, horizontal", "Correlation, vertical", "Degrees per unit, horizontal",
+                                                               "Degrees per unit, vertical", "Held-out error, horizontal (head only)", "Held-out error, vertical (head only)"],
+                         [[n, "yes" if g else "no", f"{abs(i['corr_h']):.3f}", f"{abs(i['corr_v']):.3f}", f"{i['slope_h']:.0f}", f"{i['slope_v']:.0f}",
+                           f"{i['held_out_h']:.1f}° ({i['head_only_h']:.1f}°)", f"{i['held_out_v']:.1f}° ({i['head_only_v']:.1f}°)"] for n, g, i in fits],
+                         "Correlations: iris ratio against target direction over all 18 targets (association, magnitudes shown). Lines fitted on the first nine targets; "
+                         "held-out error: RMS of head plus eyes against the direction of the last nine, about four minutes later; in brackets, head pose alone."),
             report.table("Phone with the eyes only, and with the head", ["Take", "Pitch change, eyes only", "Vertical iris change, eyes only (standard deviations while still)", "Pitch change, head"],
                          [[n, f"{a:+.1f}°", f"{b:+.1f}", f"{c:+.1f}°"] for n, a, b, c in comply], "Changes of the medians against the still segments (for B 2 only the second, the first being excluded).")]
     for tb in tabs:
         print("\n##", tb["title"], tb["note"])
         for r in tb["rows"]:
             print("  ".join(map(str, r)))
-    d = dict(auc_seg=auc_seg, auc_frame=auc_frame, fits=fits, comply=comply)
-    report.save(out, SEED, len(Ts), PREDICTION, claims(d), tables=tabs,
-                recommendation="Use yaw, pitch and the horizontal eye direction; the vertical iris ratio needs a better eye model (an eyeball fit) before it can see eyes looking down. Two people and instructed cues: a demonstration, not a validation.")
+    d = dict(auc_seg=auc_seg, auc_frame=auc_frame, fits=fits, comply=comply, per_take=per_take)
+    report.save(out, SEED, len(Ts), PREDICTION, claims(d), tables=tabs, disclosure=DISCLOSURE,
+                recommendation="Candidates for a phone cue on our takes: yaw and pitch, with both eye directions as a candidate addition; the horizontal one alone does not help. "
+                               "The vertical iris ratio between the lids tracks the targets poorly; an eyeball fit is a plausible next step, not a tested one. "
+                               "Two people and instructed cues: a demonstration, not a validation.")
 
 
 def claims(d):
-    a, f, fits, c = d["auc_seg"], d["auc_frame"], d["fits"], d["comply"]
-    rh = [abs(x[2]) for x in fits]
-    rv = [abs(x[3]) for x in fits]
+    a, f, fits, c = d["auc_seg"][SKIP], d["auc_frame"], d["fits"], d["comply"]
+    rh = [abs(i["corr_h"]) for _, _, i in fits]
+    rv = [abs(i["corr_v"]) for _, _, i in fits]
     A = [x for x in c if x[0].startswith("A")]
     B = [x for x in c if x[0].startswith("B")]
+    gain, gain_f = a["head and eyes"] - a["yaw and pitch"], f["head and eyes"] - f["yaw and pitch"]
+    hx = [i["held_out_h"] for n, _, i in fits if n != "B_2"]
+    bad = next(i["held_out_h"] for n, _, i in fits if n == "B_2")
     return [
         ("Adding pitch to yaw separates the phone cues from natural use with AUC {b:.3f}, over the predicted 0.8; but yaw alone already reaches {y:.3f}, against the predicted under 0.7. Here people turned the head towards the phone, unlike the Sigillum sessions of B7 (0.55); our cues were instructed, not spontaneous.",
          {"b": a["yaw and pitch"], "y": a["yaw only"]}, a["yaw and pitch"] > 0.8 and a["yaw only"] > 0.7),
-        ("Adding the eyes raises the AUC to {e:.3f} over instructions and {g:.3f} over frames, a gain of {d:.3f} and {h:.3f} on head pose: less than the predicted 0.1.",
-         {"e": a["head and eyes"], "g": f["head and eyes"], "d": a["head and eyes"] - a["yaw and pitch"], "h": f["head and eyes"] - f["yaw and pitch"]},
-         0 < a["head and eyes"] - a["yaw and pitch"] < 0.1),
-        ("The horizontal iris ratio follows the screen targets with correlation {lo:.3f} to {hi:.3f} in every take, as predicted. The vertical one is weaker than predicted: {vlo:.2f} to {vhi:.2f}, under 0.5 in five takes of six, because the lids move with the eyes.",
-         {"lo": min(rh), "hi": max(rh), "vlo": min(rv), "vhi": max(rv)}, min(rh) > 0.9 and sum(x < 0.5 for x in rv) >= 5),
-        ("Asked to look at the phone with the eyes only, A keeps the head still (pitch change {a1:+.1f} to {a2:+.1f} degrees), B does not ({b1:+.1f} to {b2:+.1f}). Even for A the vertical iris ratio barely moves ({v1:+.1f} to {v2:+.1f} standard deviations, not over 3): it does not see eyes looking down.",
+        ("Adding both eye directions gives AUC {e:.3f} over instructions, a gain of {d:+.3f} on head pose that meets the predicted 0.1, but over frames the gain is {h:+.3f} ({g:.3f}), below it. Per take most scores already reach 1.00; with two people and stretches that are not independent, a gain of this size cannot be told from chance.",
+         {"e": a["head and eyes"], "g": f["head and eyes"], "d": gain, "h": gain_f}, gain >= 0.1 and gain_f < 0.1),
+        ("Not predicted: the two eye axes act differently. The horizontal eye direction alone lowers the AUC to {h:.3f}, the vertical one alone raises it to {v:.3f}. A hypothesis, not tested: in natural use the eyes move across the screen, which a horizontal angle counts as looking away.",
+         {"h": a["head and horizontal eyes"], "v": a["head and vertical eyes"]}, a["head and horizontal eyes"] < a["yaw and pitch"] < a["head and vertical eyes"]),
+        ("On the last nine targets, four minutes after the calibration, head plus horizontal eyes points within {lo:.1f} to {hi:.1f} degrees RMS in five takes (head alone {ho:.1f} to {hh:.1f}); in B 2 the horizontal fit fails ({b2:.1f}). Vertically the error stays at {vlo:.1f} to {vhi:.1f} degrees, close to head alone.",
+         {"lo": min(hx), "hi": max(hx), "ho": min(i["head_only_h"] for _, _, i in fits), "hh": max(i["head_only_h"] for _, _, i in fits), "b2": bad, "vlo": min(i["held_out_v"] for _, _, i in fits), "vhi": max(i["held_out_v"] for _, _, i in fits)},
+         max(hx) < 5 and bad > 10),
+        ("The horizontal iris ratio follows the screen targets with correlation {lo:.3f} to {hi:.3f} in every take, as predicted. The vertical one is weaker than predicted: {vlo:.2f} to {vhi:.2f}, under 0.5 in {nv} takes of six; one hypothesis, not tested here, is that the lids move with the eyes.",
+         {"lo": min(rh), "hi": max(rh), "vlo": min(rv), "vhi": max(rv), "nv": sum(x < 0.5 for x in rv)}, min(rh) > 0.9 and sum(x < 0.5 for x in rv) >= 4),
+        ("Asked to look at the phone with the eyes only, A keeps the head pitch still (change {a1:+.1f} to {a2:+.1f} degrees), B does not ({b1:+.1f} to {b2:+.1f}). Even for A the vertical iris ratio moves by only {v1:+.1f} to {v2:+.1f} standard deviations, not over 3 as predicted: on these takes it does not pick up the eyes looking down.",
          {"a1": min(x[1] for x in A), "a2": max(x[1] for x in A), "b1": min(x[1] for x in B), "b2": max(x[1] for x in B), "v1": min(x[2] for x in A), "v2": max(x[2] for x in A)},
          max(abs(x[1]) for x in A) < 10 and min(x[1] for x in B) > 5 and max(abs(x[2]) for x in A) < 3),
         ("Looking at the phone with the head changes the pitch by {lo:+.1f} to {hi:+.1f} degrees, over 20 in only {n} take(s) of six, against the prediction.",

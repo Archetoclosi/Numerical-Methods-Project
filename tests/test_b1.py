@@ -108,7 +108,9 @@ def test_sessions_do_not_leak_names(monkeypatch, tmp_path):
     (d / "SESS_X.jsonl").write_text("\n".join(json.dumps(rec(.06 * k, k)) for k in range(30)))
     monkeypatch.setenv("SIGILLUM_RESULTS", str(tmp_path))
     from fastapi.testclient import TestClient
-    from app.server import app
+    import app.server as server
+    monkeypatch.setattr(server, "PRIVATE", True)
+    app = server.app
     text = TestClient(app).get("/api/b1?source=sigillum").text
     assert "Subject" not in text and "SESS_X" not in text and len(json.loads(text)["t"]) == 30
 
@@ -150,8 +152,9 @@ def test_labels_are_a_closed_list_and_errors_name_no_path(monkeypatch, tmp_path)
         sigillum.load(0)
     assert "PRIVATE" not in str(e.value) and "SESS" not in str(e.value) and e.value.__cause__ is None
     from fastapi.testclient import TestClient
-    from app.server import app
-    text = TestClient(app).get("/api/b1?source=sigillum").text
+    import app.server as server
+    monkeypatch.setattr(server, "PRIVATE", True)
+    text = TestClient(server.app).get("/api/b1?source=sigillum").text
     assert "PRIVATE" not in text and "unreadable" in text
 
 

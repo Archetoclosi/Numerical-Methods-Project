@@ -23,13 +23,33 @@ PREDICTION = ("Our calibration agrees with OpenCV within 1% on the focal length 
 
 def labels_of(tk):
     lab = np.full(len(tk.t), "", object)
-    for name, a, b, _ in tk.events:
+    for name, a, b, _ in tk.kept_events():
         lab[(tk.t >= a + 0.6) & (tk.t < b)] = name
     return lab
 
 
 def euler(w):
     return np.array(synthetic.rotvec_to_euler(w))
+
+
+def yaw_sd(theta, J, r):
+    """Standard deviation of the yaw predicted by the least squares covariance (degrees), through a numerical gradient of yaw in the rotation vector."""
+    noise2 = float(r @ r / max(len(r) - 6, 1))
+    C = noise2 * np.linalg.inv(J.T @ J)[:3, :3]
+    g = np.array([(euler(theta[:3] + e)[0] - euler(theta[:3] - e)[0]) / 2e-6 for e in 1e-6 * np.eye(3)])
+    return float(np.sqrt(g @ C @ g))
+
+
+def ar1_jitter(rho, n=200000, seed=0):
+    """For AR(1) noise of unit variance: lag-1 autocorrelation of its second differences, and the true standard deviation over the jitter estimate."""
+    rng = np.random.default_rng(seed)
+    w = rng.standard_normal(n)
+    e = np.empty(n)
+    e[0] = w[0]
+    for i in range(1, n):
+        e[i] = rho * e[i - 1] + np.sqrt(1 - rho * rho) * w[i]
+    d = e[2:] - 2 * e[1:-1] + e[:-2]
+    return float(np.corrcoef(d[1:], d[:-1])[0, 1]), float(1 / (1.4826 * np.median(np.abs(d)) / np.sqrt(6)))
 
 
 def take_job(folder):
@@ -58,8 +78,10 @@ def take_job(folder):
             d0 = dlt.solve(X, u, K, "calibrated_hartley").theta
             rd = solvers.solve("lm", X, u, K, d0)
             rk = solvers.solve("lm", X, u, K_default, th)
+            rw = solvers.solve("lm", X, tk.raw[k, ids], K_default, th)  # no calibration at all: default camera on the distorted landmarks
             row.update(it_dlt=rd.iterations, dlt_same=float(rotation_error_deg(rd.theta[:3], th[:3])),
-                       yaw_default=euler(rk.theta[:3])[0], dist_default=float(np.linalg.norm(rk.theta[3:])))
+                       yaw_default=euler(rk.theta[:3])[0], dist_default=float(np.linalg.norm(rk.theta[3:])),
+                       yaw_raw=euler(rw.theta[:3])[0], dist_raw=float(np.linalg.norm(rw.theta[3:])))
         if lab[k] in OCCLUDED or j % 10 == 0:
             for loss in ("huber", "tukey"):
                 rr = robust.solve(loss, X, u, K, th)
@@ -74,17 +96,22 @@ def take_job(folder):
         d2 = P[2:] - 2 * P[1:-1] + P[:-2]
         ok = np.diff(np.flatnonzero(m), 2) == 0 if m.sum() > 3 else np.array([], bool)
         jit[name] = float(1.4826 * np.median(np.abs(d2[np.r_[ok, False, False][:len(d2)]])) / np.sqrt(6)) if ok.any() else np.nan
-        angles, covs, prev = [], [], None
+        angles, covs, cov_yaw, prev = [], [], [], None
         for k in np.flatnonzero(m):
             r = solvers.solve("lm", X, src.u[k, ids], K, prev if prev is not None else np.r_[0, 0, 0, 0, 0, 60.0])
             prev = r.theta
             angles.append(euler(r.theta[:3]))
             res = camera.residuals(r.theta, X, src.u[k, ids], K)
-            covs.append(rel.scores(r.theta, camera.jacobian(r.theta, X, K), res)["covariance"])
+            Jk = camera.jacobian(r.theta, X, K)
+            covs.append(rel.scores(r.theta, Jk, res)["covariance"])
+            cov_yaw.append(yaw_sd(r.theta, Jk, res))
         A = np.array(angles)
         d2a = A[2:] - 2 * A[1:-1] + A[:-2]
         jit[name + "_yaw_noise"] = float(1.4826 * np.median(np.abs(d2a[:, 0])) / np.sqrt(6)) if len(A) > 3 else np.nan
+        # Second differences of independent noise have lag-1 autocorrelation -2/3; a value far from it means the jitter estimate's assumption fails.
+        jit[name + "_ac1"] = float(np.corrcoef(d2a[1:, 0], d2a[:-1, 0])[0, 1]) if len(A) > 5 else np.nan
         jit[name + "_cov"] = float(np.median(covs)) if covs else np.nan
+        jit[name + "_cov_yaw"] = float(np.median(cov_yaw)) if cov_yaw else np.nan
     return rows, dict(take=tk.name, **jit)
 
 
@@ -109,6 +136,8 @@ def run(out=Path("results/A8")):
     sub = ~np.isnan(col("it_dlt"))
     yd = np.abs(col("yaw_default") - yaw)[sub]
     dr = (col("dist_default") / col("dist"))[sub]
+    ydr = np.abs(col("yaw_raw") - yaw)[sub]
+    drr = (col("dist_raw") / col("dist"))[sub]
     hub, tuk = col("huber_angle"), col("tukey_angle")
     frac = lambda a, m: float(np.mean(a[m & ~np.isnan(a)] > 5))
     takes = sorted({r["take"] for r in rows})
@@ -123,15 +152,21 @@ def run(out=Path("results/A8")):
             report.table("Each take", ["Take", "Frames with a face", "Median residual (px)", "Median |yaw difference| from MediaPipe, |yaw| < 45"], per),
             report.table("Default camera instead of the calibrated one", ["Quantity", "Median", "5% to 95%"],
                          [["|yaw change|", f"{np.median(yd):.2f}°", f"{np.quantile(yd, .05):.2f} to {np.quantile(yd, .95):.2f}°"],
-                          ["Distance, default over calibrated", f"{np.median(dr):.3f}", f"{np.quantile(dr, .05):.3f} to {np.quantile(dr, .95):.3f}"]],
-                         "Default: focal 600 px at 640 px wide, scaled to 1920 (1800 px), principal point at the center, no distortion. Every tenth frame."),
+                          ["Distance, default over calibrated", f"{np.median(dr):.3f}", f"{np.quantile(dr, .05):.3f} to {np.quantile(dr, .95):.3f}"],
+                          ["|yaw change|, landmarks not undistorted either", f"{np.median(ydr):.2f}°", f"{np.quantile(ydr, .05):.2f} to {np.quantile(ydr, .95):.2f}°"],
+                          ["Distance ratio, landmarks not undistorted either", f"{np.median(drr):.3f}", f"{np.quantile(drr, .05):.3f} to {np.quantile(drr, .95):.3f}"]],
+                         "Default: focal 600 px at 640 px wide, scaled to 1920 (1800 px), principal point at the center. First two rows: the default camera on landmarks undistorted with the calibration "
+                         "(the change of K alone); last two: no calibration at all. Every tenth frame. Distances come from a canonical face, not a measured one."),
             report.table("Residuals and the predicted error", ["Quantity", "Value"],
                          [["Median residual per landmark, clean frames", f"{rms_clean:.1f} px"], ["Same, with hand or phone over the face", f"{np.median(col('rms')[occl]):.1f} px"],
                           ["Median covariance angle, clean frames", f"{np.median(col('cov')[clean]):.2f}°"],
                           ["Landmark jitter while still, VIDEO mode (tracking)", f"{np.nanmedian(J['video']):.2f} px"], ["Same, IMAGE mode (frame by frame)", f"{np.nanmedian(J['image']):.2f} px"],
                           ["Yaw jitter while still, VIDEO / IMAGE mode", f"{np.nanmedian(J['video_yaw_noise']):.2f}° / {np.nanmedian(J['image_yaw_noise']):.2f}°"],
-                          ["Covariance angle while still, VIDEO / IMAGE mode", f"{np.nanmedian(J['video_cov']):.2f}° / {np.nanmedian(J['image_cov']):.2f}°"]],
-                         "Jitter: noise from second differences while the person is still; head micro-movements add to it, so it is an upper bound on the landmark noise."),
+                          ["Covariance angle while still, VIDEO / IMAGE mode", f"{np.nanmedian(J['video_cov']):.2f}° / {np.nanmedian(J['image_cov']):.2f}°"],
+                          ["Yaw standard deviation from the covariance while still, VIDEO / IMAGE mode", f"{np.nanmedian(J['video_cov_yaw']):.2f}° / {np.nanmedian(J['image_cov_yaw']):.2f}°"],
+                          ["Lag-1 autocorrelation of the yaw second differences, VIDEO / IMAGE (independent noise: -0.67)", f"{np.nanmedian(J['video_ac1']):.2f} / {np.nanmedian(J['image_ac1']):.2f}"]],
+                         "Jitter: noise from second differences while the person is still, divided by sqrt(6); this assumes independent noise on a locally smooth signal. Head micro-movements add to it; "
+                         "correlated noise or slow errors are not seen by it. Medians over takes."),
             report.table("Robust fits with the hand or phone over the face", ["Fit", "Frames over 5° from least squares, occluded", "Same, other frames (every tenth)"],
                          [["Huber", f"{frac(hub, occl):.0%}", f"{frac(hub, clean):.1%}"], ["Tukey", f"{frac(tuk, occl):.0%}", f"{frac(tuk, clean):.1%}"]]),
             report.table("Where LM starts", ["Start", "Median iterations", "Mean iterations"],
@@ -142,29 +177,35 @@ def run(out=Path("results/A8")):
         print("\n##", tb["title"], tb["note"])
         for r in tb["rows"]:
             print("  ".join(map(str, r)))
-    d = dict(cal=cal, by_bin=by_bin, within5=within5, yd=yd, dr=dr, rms=rms_clean, J=J, cov=float(np.median(col("cov")[clean])), hub=frac(hub, occl), tuk=frac(tuk, occl),
+    ar = ar1_jitter(0.9)
+    d = dict(ar=ar, med_under45=float(np.median(dy[under45])), ydr=ydr, drr=drr, cal=cal, by_bin=by_bin, within5=within5, yd=yd, dr=dr, rms=rms_clean, J=J, cov=float(np.median(col("cov")[clean])), hub=frac(hub, occl), tuk=frac(tuk, occl),
              itw=float(np.mean(col("it_warm")[sub])), itd=float(np.mean(col("it_dlt")[sub])))
     report.save(out, SEED, len(rows), PREDICTION, claims(d), tables=tabs,
-                recommendation="On real MediaPipe landmarks: LM from the previous frame with the calibrated camera. The calibration matters for distance, hardly for angles. Robust losses and the covariance angle, useful on the synthetic problems, do little here: the error is a systematic misfit of the face model, not noise or outliers.")
+                recommendation="On real MediaPipe landmarks: LM from the previous frame with the calibrated camera. The calibration matters for distance, hardly for angles. "
+                               "Robust losses and the covariance angle, useful on the synthetic problems, did not show their use here; without a true pose we cannot say whether they would help, "
+                               "only that the covariance does not describe the frame-to-frame variation, which points to a slow or systematic error.")
     return d
 
 
 def claims(d):
     c, J, bb = d["cal"], d["J"], d["by_bin"]
     return [
-        ("Our calibration matches OpenCV (focal {a:.1f} against {b:.1f} px, RMS {c:.3f} px both), as predicted; held-out photos reproject with median {e:.2f} px but up to {f:.2f}, so the 1 px bound holds for most photos, not all.",
+        ("Our calibration matches OpenCV (focal {a:.1f} against {b:.1f} px, RMS {c:.3f} px both), as predicted; held-out photos reproject with median {e:.2f} px but up to {f:.2f}, so the 1 px bound holds for most photos, not all. The held-out test leaves each photo out of the camera fit but refits its own pose.",
          {"a": c["ours"].K[0, 0], "b": c["K_cv"][0, 0], "c": c["ours"].rms, "e": float(np.median(c["held"])), "f": float(np.max(c["held"]))},
-         c["rel"] < 0.01 and np.median(c["held"]) < 1),
-        ("LM agrees with MediaPipe's matrix within 5 degrees in yaw on {a:.0%} of clean frames with |yaw| under 45 (median difference {b:.1f} degrees), and a little less near the profile ({e:.1f}). This is not a validation: both fit the same landmarks to the same canonical face, and differ only in the camera.",
-         {"a": d["within5"], "b": bb[0][2], "e": bb[3][2]}, d["within5"] > 0.95 and bb[3][2] > bb[0][2]),
-        ("The default camera changes yaw by only {a:.2f} degrees in the median, but puts the head {b:.0%} farther away, as predicted.",
-         {"a": float(np.median(d["yd"])), "b": float(np.median(d["dr"]) - 1)}, np.median(d["yd"]) < 2 and np.median(d["dr"]) > 1.2),
-        ("Residuals are {a:.1f} px per landmark, inside the predicted 3 to 10, because MediaPipe's landmarks do not follow a rigid canonical face.",
+         np.max(np.abs(c["ours"].K[[0, 1, 0, 1], [0, 1, 2, 2]] / c["K_cv"][[0, 1, 0, 1], [0, 1, 2, 2]] - 1)) < 0.01 and np.median(c["held"]) < 1 and abs(c["ours"].rms - c["rms_cv"]) < 1e-3),
+        ("LM agrees with MediaPipe's matrix within 5 degrees in yaw on {a:.0%} of clean frames with |yaw| under 45 (median difference {b:.1f} degrees), and a little less near the profile ({e:.1f}). This is not a validation: both fit the same landmarks to the same canonical face, and neither is checked against a true pose.",
+         {"a": d["within5"], "b": d["med_under45"], "e": bb[3][2]}, d["within5"] > 0.95 and bb[3][2] > bb[0][2]),
+        ("The default camera on the undistorted landmarks changes yaw by only {a:.2f} degrees in the median, but puts the head {b:.0%} farther away, as predicted. Skipping the calibration altogether (no undistortion either) gives {c:.2f} degrees and {e:+.0%}.",
+         {"a": float(np.median(d["yd"])), "b": float(np.median(d["dr"]) - 1), "c": float(np.median(d["ydr"])), "e": float(np.median(d["drr"]) - 1)},
+         np.median(d["yd"]) < 2 and np.median(d["dr"]) > 1.2),
+        ("Residuals are {a:.1f} px per landmark, inside the predicted 3 to 10. A hypothesis, not tested here: MediaPipe's landmarks do not follow a rigid canonical face.",
          {"a": d["rms"]}, 3 < d["rms"] < 10),
-        ("But the covariance angle is not too small, against the prediction, it is too large for the random part: {a:.2f} degrees predicted, while the yaw of frames processed one by one jitters by only {b:.2f}. The residuals are mostly a systematic misfit, which the covariance treats as noise and which no repetition reveals.",
-         {"a": float(np.nanmedian(J["image_cov"])), "b": float(np.nanmedian(J["image_yaw_noise"]))}, np.nanmedian(J["image_cov"]) > 5 * np.nanmedian(J["image_yaw_noise"])),
+        ("The covariance does not describe the frame-to-frame variation, against the prediction that it would be too small: on still frames processed one by one it predicts a yaw standard deviation of {a:.2f} degrees, while the yaw jitters by {b:.2f}. The second differences have lag-1 autocorrelation {c:.2f} instead of the -0.67 of independent noise, so the jitter estimate is low. Noise correlated from frame to frame like an AR(1) process cannot explain this: even at correlation 0.9 it gives {ar:.2f} and an estimate low by only {f:.1f} times, short of the gap of {r:.0f} times (a simulation). A slow or systematic error would explain the rest; the data cannot say which.",
+         {"a": float(np.nanmedian(J["image_cov_yaw"])), "b": float(np.nanmedian(J["image_yaw_noise"])), "c": float(np.nanmedian(J["image_ac1"])),
+          "r": float(np.nanmedian(J["image_cov_yaw"]) / np.nanmedian(J["image_yaw_noise"])), "ar": d["ar"][0], "f": d["ar"][1]},
+         np.nanmedian(J["image_cov_yaw"]) > 2 * d["ar"][1] * np.nanmedian(J["image_yaw_noise"]) and np.nanmedian(J["image_ac1"]) > d["ar"][0]),
         ("MediaPipe's tracking smooths its landmarks: while still they jitter by {a:.2f} px in VIDEO mode and {b:.2f} px frame by frame, so consecutive frames are not independent.",
          {"a": float(np.nanmedian(J["video"])), "b": float(np.nanmedian(J["image"]))}, np.nanmedian(J["image"]) > 3 * np.nanmedian(J["video"])),
-        ("With the hand or the phone over the face, Huber and Tukey move the pose by over 5 degrees in {a:.0%} and {b:.0%} of frames, against the prediction of a third. MediaPipe draws a plausible whole face even when part of it is covered, so the outliers simulated in A5 do not appear in its output.",
+        ("With the hand or the phone over the face, Huber and Tukey move the pose by over 5 degrees in {a:.0%} and {b:.0%} of frames, against the prediction of a third: the robust fits find no outliers of the kind simulated in A5. A hypothesis, not checked: MediaPipe draws a plausible whole face even when part of it is covered. Which pose is right cannot be told without a true pose.",
          {"a": d["hub"], "b": d["tuk"]}, max(d["hub"], d["tuk"]) < 0.05),
         ("Starting from the previous frame takes {a:.2f} LM iterations on average against {b:.2f} from the DLT, as predicted.", {"a": d["itw"], "b": d["itd"]}, d["itw"] < d["itd"])]

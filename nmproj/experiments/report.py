@@ -8,11 +8,11 @@ import datetime
 import json
 
 
-def save(out, seed, trials, prediction, claims, predicted_in_advance=True, figures=(), tables=(), recommendation=""):
-    """claims: list of (template, values, holds)."""
+def save(out, seed, trials, prediction, claims, predicted_in_advance=True, figures=(), tables=(), recommendation="", disclosure=""):
+    """claims: list of (template, values, holds). disclosure: what was seen before the evaluation, or changed after it."""
     failed = [t.format(**v) for t, v, ok in claims if not ok]
     data = {"date": datetime.date.today().isoformat(), "seed": seed, "trials": trials,
-            "prediction": prediction, "predicted_in_advance": predicted_in_advance,
+            "prediction": prediction, "predicted_in_advance": predicted_in_advance, "disclosure": disclosure,
             "figures": list(figures), "tables": list(tables),
             "recommendation": recommendation,
             "valid": not failed, "failed": failed,

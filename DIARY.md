@@ -775,3 +775,58 @@ Limits: two people, instructed cues, segment-level AUC on 54 stretches, frames o
 **Main lesson.** The vertical iris ratio between the lids is a poor measure of looking down; an eyeball model fitted by least squares would be the numerical next step.
 
 The final review brief now covers A8 and B8 too; their videos and landmarks are not shared, so the reviewer checks code, tests and aggregates.
+
+## 2026-11-27 - Final review (GPT) and the corrections
+
+The final independent review covered B5 to B8, A8 and the whole project. It reproduced three real errors, several overstated claims, and 8 of its
+22 injected mutations survived the 304 tests. Each finding below was checked here before acting on it. A test that fails on the old code was written
+first for every error.
+
+**Errors.**
+- **B5, adaptive Simpson (serious).** Started from the two ends of a run, its first five points could all fall in flat parts of the spline, the local test
+  passed, and whole peaks were never sampled: one saved trial gave D/T 0.24% instead of 19.1%. Romberg's early stop had the same weakness in principle.
+  Fix: adaptive Simpson starts at every knot of the spline, with a share of the tolerance proportional to each piece; Romberg tests its tolerance only once
+  its step is below the mean knot spacing. After the fix the largest |error| over 200 trials is 0.67 points at 1 degree of noise and the largest spread
+  among rules 0.23 points (B5 now reports these tails, not only medians).
+- **B7, holes at the edges (serious).** "Missing counted as away" added only holes between valid samples: a run that started or ended without the head
+  lost that time from both numerator and denominator. Fix in `index.rate`: the window spans t[0] to t[-1]. Pipeline (d) moves from AUC 0.591 to 0.609,
+  (e) from 0.652 to 0.665.
+- **B7, pitch and filling.** In (e) the mask came from the unfilled pitch, so short holes that (d) filled counted as away in (e). Both are now filled first,
+  with one common mask.
+- **B8, eye fit (serious).** Yaw had been subtracted from the vertical eye angle and pitch from the horizontal one. An ideal-sensor test now recovers the
+  known slopes. A stale bytecode file briefly hid the fix during a mutation check (same file size, same second); caches were cleared and every result
+  here comes from a clean run.
+
+**After the corrections (all re-run, all verdicts hold).**
+- B8, same 24 phone cues and 30 natural stretches for every score: yaw 0.808, yaw and pitch 0.879, head and both eyes **0.996** over instructions
+  (+0.117, meeting the predicted 0.1) but 0.955 over frames (+0.076, below it). New ablation: horizontal eyes alone lower the AUC (0.786), vertical alone
+  raise it (0.958). This reverses the earlier recommendation to use the horizontal direction; the new one keeps both as a candidate. Eyes are now calibrated
+  on the first nine targets and checked on the last nine: horizontal held-out error 1.0 to 3.5 degrees (head alone about 10) except take B 2, where the
+  fit fails (14.9); vertical 4.8 to 10.7, close to head alone. Correction of the B8 entry of 2026-11-26: pitch with the head was over 20 degrees in **one**
+  take (21.2), not two. The 1.5 s cut is a fixed choice, not the measured delay announced on 2026-11-26; B8 now reports 1.0 and 2.5 s too.
+- B7 on the runs scored by every pipeline: (b) 0.540, (d) 0.548, (e) 0.624. Counting missing frames helps mostly through runs where the head is almost
+  never seen; pitch helps on the common runs too.
+- B5: the "stall" of Simpson with the plain |yaw| was wrong: refined to 40960 intervals it converges (9e-12), only with lost and irregular order (fitted
+  slope 2.6 against 4.4 with the rounded form). The h^4 explanation of the 0 to 10 s grid was wrong as well: the h^2 endpoint term at 80 intervals is 3.8e-6 against an
+  error of 3.4e-4; the coarse grids do not resolve the narrow turns. Sensitivity to the law of the gaps added: with gaps independent of yaw, ignoring them
+  is almost unbiased (+0.14 points); with gaps near zero yaw it overshoots (+1.92). Linear filling stays within 1 point in all three laws.
+- B6: our shifted Halton loses to plain Monte Carlo, but SciPy's scrambled Halton and Sobol, added as references, cut the error of the mean by 5.8 and
+  2937 times in the same 148 dimensions. The earlier recommendation ("quasi-random points do not pay in this many dimensions") was wrong and is withdrawn.
+  The "false alarm probability" was the probability over a 90th percentile chosen by construction; it is now named so. A window-wide shared error gives
+  a spread 2.8 times larger than independent noise. Correction of the B6 prediction entry (2026-11-26): the normals come from the inverse normal CDF (`ndtri`),
+  not Box-Muller.
+- A8: the covariance is now projected on the yaw (0.94 degrees predicted on still frames, 0.11 observed). The second differences have autocorrelation
+  -0.46, not the -0.67 of independent noise; a simulation shows that AR(1) noise cannot give this and would bias the jitter by under 4 times even at
+  correlation 0.9, so a slow or systematic error remains, without saying which. "Mostly systematic misfit" and "MediaPipe draws a plausible face" are now
+  labeled hypotheses. Full no-calibration comparison (raw landmarks, default camera) gives the same as before: distortion is small where the face is.
+  Calibration LM now stops at rounding level (12 iterations on exact views instead of 100 with overflows).
+
+**Tests.** New tests catch every surviving mutation of the review (B5 gap law and reference, B6 rates, noise and level, B7 threshold, positive class and
+missing head) and the three errors; 7 functions were extracted from experiment runners to make that possible.
+
+**Other.** The app no longer serves the Sigillum sessions unless started with NMPROJ_PRIVATE=1 (the review showed that angles and labels of a session
+could be read without names). A8 and B8 have result pages and the B8 report carries its disclosure. The A6 recommendation now describes the start that
+was measured (DLT when there is no previous pose).
+
+**Not done, and why.** No measurement of the reaction delay after a cue, no annotation of the behavior independent of the instructions, no new subjects:
+they need new recordings. No full landmark-to-index Monte Carlo propagation (planned in the proposal, still partial).

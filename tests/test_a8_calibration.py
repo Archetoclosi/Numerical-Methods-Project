@@ -67,3 +67,13 @@ def test_full_calibration_recovers_the_camera_and_matches_opencv():
     rms, K, d, *_ = cv2.calibrateCamera(obj, [x.astype(np.float32).reshape(-1, 1, 2) for x in imgs], (1920, 1080), None, None)
     assert abs(c.K[0, 0] - K[0, 0]) < 1 and abs(c.rms - rms) < 1e-3
     assert np.allclose(c.dist[:2], d.ravel()[:2], atol=0.01)
+
+
+def test_refinement_stops_on_exact_views():
+    # Review finding A8-2: without noise the residual reaches rounding level and LM ran to max_iter, overflowing its damping.
+    import warnings
+    board, imgs = views(noise=0.0)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        c = cal.calibrate(board, imgs)
+    assert c.iterations < 50 and c.rms < 1e-8

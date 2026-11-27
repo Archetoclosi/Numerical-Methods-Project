@@ -1,9 +1,10 @@
 {
- "date": "2026-11-26",
+ "date": "2026-11-27",
  "seed": 0,
  "trials": 386,
  "prediction": "With yaw alone the AUC is between 0.6 and 0.75; counting missing frames as looking away raises it above 0.8; the quadrature rule changes D/T by under 1% and the AUC by under 0.01.",
  "predicted_in_advance": true,
+ "disclosure": "",
  "figures": [
   {
    "title": "Distracted against safe runs",
@@ -14,10 +15,11 @@
  "tables": [
   {
    "title": "Separating distracted from safe runs",
-   "note": "266 safe and 120 distracted runs of at least 5 s, 3 subjects. Runs with too few head samples score only in (d). Share of missing frames alone: AUC 0.665.",
+   "note": "266 safe and 120 distracted runs of at least 5 s, 3 subjects. Runs with too few head samples score only in (d) and (e); 342 runs are scored by all. D/T is a smooth index (a logistic of |yaw|), not the share of time over 20 degrees. Share of missing frames alone: AUC 0.665 (0.625 on the common runs).",
    "columns": [
     "Pipeline",
     "AUC",
+    "AUC on the runs scored by all",
     "Balanced accuracy, threshold from the other subjects",
     "AUC per held-out subject",
     "Runs scored",
@@ -28,6 +30,7 @@
     [
      "(a) Stored yaw, trapezoid, gaps ignored",
      "0.530",
+     "0.532",
      "0.579",
      "0.54, 0.51, 0.51",
      "89%",
@@ -37,6 +40,7 @@
     [
      "(b) Recovered yaw, short gaps filled, trapezoid",
      "0.553",
+     "0.540",
      "0.614",
      "0.55, 0.57, 0.53",
      "90%",
@@ -46,6 +50,7 @@
     [
      "(c) As (b), smoothed (0.4 s, degree 2), Simpson",
      "0.553",
+     "0.538",
      "0.611",
      "0.55, 0.57, 0.53",
      "90%",
@@ -54,21 +59,23 @@
     ],
     [
      "(d) As (b), missing frames counted as looking away",
-     "0.591",
-     "0.646",
-     "0.60, 0.57, 0.58",
+     "0.609",
+     "0.548",
+     "0.667",
+     "0.60, 0.58, 0.63",
      "100%",
      "0.6%",
-     "1.7%"
+     "13.9%"
     ],
     [
      "(e) Exploratory, not predicted: as (d) on the larger of |yaw| and |pitch - session median|",
-     "0.652",
-     "0.660",
-     "0.57, 0.64, 0.70",
+     "0.665",
+     "0.624",
+     "0.700",
+     "0.58, 0.66, 0.73",
      "100%",
-     "1.2%",
-     "54.1%"
+     "1.0%",
+     "82.2%"
     ]
    ]
   },
@@ -94,16 +101,16 @@
    ]
   }
  ],
- "recommendation": "On these sessions the numerical choices of B2 to B6 do not decide anything: what is measured does. Before refining the numerics, the index needs pitch and an explicit rule for missing frames, tested on more subjects.",
+ "recommendation": "On these sessions the variants tried here (recovered or stored yaw, one smoothing, three quadrature rules) do not decide anything: what is measured does. Before refining the numerics, the index needs pitch and an explicit rule for missing frames, tested on more subjects. Pitch centered on the median of the whole session is an offline choice.",
  "valid": true,
  "failed": [],
  "claims": [
-  "With yaw alone the runs are barely separated: AUC 0.530 for the stored yaw and 0.553 for the recovered one, below the predicted 0.6 to 0.75. In distracted runs the median share of time with |yaw| over 20 degrees is only 0.5%.",
-  "Counting missing frames as looking away helps, but only to AUC 0.591, not above 0.8 as predicted; the share of missing frames alone does better (0.665).",
-  "Smoothing changes nothing that matters here (AUC 0.553 against 0.553).",
-  "The quadrature rule does not matter, as predicted: Simpson or Romberg instead of the trapezoid change D/T by 0.24% in the median run (at most 0.75 points) and the AUC by 0.0004.",
-  "Exploratory, not predicted: adding the pitch raises the AUC to 0.652 and the median D/T of distracted runs to 54%. People here seem to look down at the phone more than aside, which a yaw-only index cannot see.",
-  "Thresholds chosen on two subjects and applied to the third give a balanced accuracy of 0.58 to 0.66 across pipelines: with three subjects this is a weak test, and the index is far from a reliable alarm."
+  "With yaw alone the runs are barely separated: AUC 0.530 for the stored yaw and 0.553 for the recovered one, below the predicted 0.6 to 0.75. In distracted runs the median index is only 0.5% (a smooth score of |yaw| against 20 degrees, not a share of time).",
+  "Counting missing frames as looking away, at the edges of a run too, raises the AUC to 0.609, not above 0.8 as predicted; the share of missing frames alone does better (0.665). On the runs scored by every pipeline the gain over (b) shrinks to 0.548 against 0.540: most of it comes from runs where the head is almost never seen.",
+  "Smoothing with Simpson changes nothing that matters here (AUC 0.553 against 0.553).",
+  "The quadrature rule does not matter, as predicted: Simpson instead of the trapezoid changes D/T by 0.24% in the median run (at most 0.75 points), Romberg by 0.12% (at most 0.37); the AUC moves by at most 0.0004. These are agreements between rules, not errors against a known truth.",
+  "Exploratory, not predicted: adding the pitch raises the AUC to 0.665 (0.624 on the runs scored by all, against 0.548 for (d)). A hypothesis from labels and angles, not checked on video: people here look down at the phone more than aside, which a yaw-only index cannot see.",
+  "Thresholds chosen on two subjects and applied to the third give a mean balanced accuracy of 0.58 to 0.70 across pipelines: with three subjects this is a weak test, and the index is far from a reliable alarm."
  ],
- "verdict": "With yaw alone the runs are barely separated: AUC 0.530 for the stored yaw and 0.553 for the recovered one, below the predicted 0.6 to 0.75. In distracted runs the median share of time with |yaw| over 20 degrees is only 0.5%. Counting missing frames as looking away helps, but only to AUC 0.591, not above 0.8 as predicted; the share of missing frames alone does better (0.665). Smoothing changes nothing that matters here (AUC 0.553 against 0.553). The quadrature rule does not matter, as predicted: Simpson or Romberg instead of the trapezoid change D/T by 0.24% in the median run (at most 0.75 points) and the AUC by 0.0004. Exploratory, not predicted: adding the pitch raises the AUC to 0.652 and the median D/T of distracted runs to 54%. People here seem to look down at the phone more than aside, which a yaw-only index cannot see. Thresholds chosen on two subjects and applied to the third give a balanced accuracy of 0.58 to 0.66 across pipelines: with three subjects this is a weak test, and the index is far from a reliable alarm."
+ "verdict": "With yaw alone the runs are barely separated: AUC 0.530 for the stored yaw and 0.553 for the recovered one, below the predicted 0.6 to 0.75. In distracted runs the median index is only 0.5% (a smooth score of |yaw| against 20 degrees, not a share of time). Counting missing frames as looking away, at the edges of a run too, raises the AUC to 0.609, not above 0.8 as predicted; the share of missing frames alone does better (0.665). On the runs scored by every pipeline the gain over (b) shrinks to 0.548 against 0.540: most of it comes from runs where the head is almost never seen. Smoothing with Simpson changes nothing that matters here (AUC 0.553 against 0.553). The quadrature rule does not matter, as predicted: Simpson instead of the trapezoid changes D/T by 0.24% in the median run (at most 0.75 points), Romberg by 0.12% (at most 0.37); the AUC moves by at most 0.0004. These are agreements between rules, not errors against a known truth. Exploratory, not predicted: adding the pitch raises the AUC to 0.665 (0.624 on the runs scored by all, against 0.548 for (d)). A hypothesis from labels and angles, not checked on video: people here look down at the phone more than aside, which a yaw-only index cannot see. Thresholds chosen on two subjects and applied to the third give a mean balanced accuracy of 0.58 to 0.70 across pipelines: with three subjects this is a weak test, and the index is far from a reliable alarm."
 }

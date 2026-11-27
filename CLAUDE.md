@@ -71,13 +71,13 @@ Never commit face videos or images.
 
 ## Where things are
 
-- `PLAN.md`: steps A1-A8 and B1-B7, comparisons, metrics, expected outcomes. Update the status as work proceeds.
+- `PLAN.md`: steps A1-A8 and B1-B8, comparisons, metrics, expected outcomes. Update the status as work proceeds.
 - `DIARY.md`: decisions and results over time.
 - `TODO.md`: manual tasks for the user, in Italian. Add an item when something needs the user.
 
 ## UI
 
-Spec in `PLAN.md`. Official numbers, especially timings, come from CLI experiments, never from the UI.
+Spec in `PLAN.md`. The app serves the Sigillum sessions only with `NMPROJ_PRIVATE=1`; demos use synthetic data. Official numbers, especially timings, come from CLI experiments, never from the UI.
 
 ## Theory notes
 

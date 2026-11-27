@@ -125,8 +125,11 @@ def _jacobian(p, X3, images, h=1e-7):
     return r0, J
 
 
-def calibrate(board, images, max_iter=100, tol=1e-10):
-    """board: (n, 2) corner positions on the plane (mm); images: list of (n, 2) detected corners (px)."""
+def calibrate(board, images, max_iter=100, tol=1e-10, tol_step=1e-12):
+    """board: (n, 2) corner positions on the plane (mm); images: list of (n, 2) detected corners (px).
+
+    LM stops when the cost falls by under tol of itself, when a step is below tol_step of the parameters, when the cost reaches rounding
+    level, or when the damping grows past any useful size (no step can be accepted any more)."""
     Hs = [homography(board, x) for x in images]
     K0 = intrinsics(Hs)
     K0[0, 1] = 0.0  # zero skew, as OpenCV assumes
@@ -137,7 +140,10 @@ def calibrate(board, images, max_iter=100, tol=1e-10):
     r, J = _jacobian(p, X3, images)
     F = 0.5 * r @ r
     k = 0
+    floor = 1e-24 * len(r)  # cost at rounding level: squared residuals of about 1e-12 px
     for k in range(1, max_iter + 1):
+        if F <= floor or lam > 1e16:
+            break
         A, g = J.T @ J, J.T @ r
         D = np.diag(A).copy()
         try:
@@ -151,7 +157,7 @@ def calibrate(board, images, max_iter=100, tol=1e-10):
         if Fn < F and pred > 0:
             rho = (F - Fn) / pred
             p = p + step
-            done = (F - Fn) <= tol * F
+            done = (F - Fn) <= tol * F or np.linalg.norm(step) <= tol_step * (np.linalg.norm(p) + tol_step)
             F = Fn
             r, J = _jacobian(p, X3, images)
             lam *= max(1 / 3, 1 - (2 * rho - 1) ** 3)
@@ -160,7 +166,7 @@ def calibrate(board, images, max_iter=100, tol=1e-10):
                 break
         else:
             lam *= nu
-            nu *= 2
+            nu = min(2 * nu, 2.0**10)
     K, d, poses = _unpack(p, len(images))
     per = np.sqrt(np.mean(r.reshape(len(images), -1) ** 2, axis=1) * 2)
     return Calibration(K, d, poses, float(np.sqrt(np.mean(r**2) * 2)), per, k, K0)

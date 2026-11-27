@@ -1,20 +1,21 @@
 {
- "date": "2026-11-26",
+ "date": "2026-11-27",
  "seed": 20261206,
  "trials": 100,
  "prediction": "Plain Monte Carlo error falls like N^-1/2 for the mean of D and for the probability of a false alarm. Antithetic variates cut the variance of the mean by over 2 times but help little for the probability. Randomized Halton in about 160 dimensions has a slope between -0.5 and -0.8. The yaw noise from Project A at 1 px with 30 landmarks is between 0.4 and 1 degree.",
  "predicted_in_advance": true,
+ "disclosure": "",
  "figures": [
   {
    "title": "Error against the number of samples",
-   "note": "One 10 s window near the alarm threshold, noise 0.4\u00b0.",
+   "note": "One 10 s window whose index sits near a threshold, noise 0.4\u00b0.",
    "file": "convergence_dark.png"
   }
  ],
  "tables": [
   {
    "title": "Convergence",
-   "note": "100 repetitions per N, N from 16 to 16384; 148 noise values per window (the dimension). References from 2^20 samples (antithetic for the mean, plain for the probability). Variance reduction: plain squared error over method squared error, median over N.",
+   "note": "100 repetitions per N, N from 16 to 16384; 148 noise values per window (the dimension). References from 2^20 samples (antithetic for the mean, plain for the probability). Variance reduction: plain mean squared error over method mean squared error against those references, median over N. The scrambled sequences are SciPy's, as references.",
    "columns": [
     "Method",
     "Slope, mean",
@@ -25,24 +26,38 @@
    "rows": [
     [
      "Plain Monte Carlo",
-     "-0.50",
+     "-0.51",
      "-0.49",
      "1.0",
      "1.0"
     ],
     [
      "Antithetic variates",
-     "-0.49",
      "-0.50",
-     "291.9",
-     "1.2"
+     "-0.49",
+     "282.0",
+     "1.1"
     ],
     [
-     "Randomized Halton",
-     "-0.78",
+     "Randomized Halton (shifted)",
+     "-0.77",
      "-0.48",
      "0.1",
      "0.1"
+    ],
+    [
+     "Scrambled Halton, SciPy",
+     "-0.83",
+     "-0.54",
+     "5.8",
+     "1.2"
+    ],
+    [
+     "Scrambled Sobol, SciPy",
+     "-0.90",
+     "-0.54",
+     "2936.9",
+     "2.1"
     ]
    ]
   },
@@ -67,12 +82,16 @@
      "0.11 points"
     ],
     [
-     "Alarm threshold (90th percentile)",
+     "Level crossed by noise 10% of the time (90th percentile)",
      "11.44%"
     ],
     [
-     "False alarm probability at that threshold",
+     "Probability over that level (fixed by its definition)",
      "0.100"
+    ],
+    [
+     "Standard deviation if the error is shared by the whole window",
+     "0.32 points"
     ]
    ]
   },
@@ -86,11 +105,11 @@
    "rows": [
     [
      "0\u00b0",
-     "0.43\u00b0"
+     "0.45\u00b0"
     ],
     [
      "20\u00b0",
-     "0.42\u00b0"
+     "0.44\u00b0"
     ],
     [
      "40\u00b0",
@@ -99,15 +118,16 @@
    ]
   }
  ],
- "recommendation": "Plain Monte Carlo with antithetic pairs for means of the index; plain sampling for probabilities. Quasi-random points do not pay in this many dimensions.",
+ "recommendation": "For this window: antithetic pairs for means of the index, or a scrambled Sobol sequence; plain sampling for the probability over a level. Our shifted Halton does not pay in this many dimensions, but scrambled sequences do: the dimension alone does not rule out quasi-random points. One window and one noise model: not a general ranking.",
  "valid": true,
  "failed": [],
  "claims": [
-  "Plain Monte Carlo errors fall with slope -0.50 for the mean and -0.49 for the false alarm probability, as predicted (-1/2).",
-  "Antithetic variates cut the variance of the mean by 292 times, far beyond the predicted 2: at 0.4 degrees D is almost linear in the noise, and opposite samples cancel. For the probability the gain is 1.2, as predicted.",
-  "Randomized Halton in 148 dimensions reaches slope -0.78 for the mean, within the predicted -0.5 to -0.8, but from far behind: over the range tried its median variance is 11.7 times that of plain Monte Carlo. For the probability, an indicator with a jump, its slope is -0.48.",
-  "The yaw noise produced by Project A with 1 px on 30 landmarks is 0.35 to 0.43 degrees: at the low end of the predicted 0.4 to 1, partly below it, and close to the 0.4 measured on Sigillum. So 0.4 degrees is not optimistic, against the prediction.",
-  "At this noise the index barely moves: D/T is 11.28% without noise and 11.29% on average with it, with a spread of 0.11 points. Over a 10 s window, angle noise is a small source of false alarms next to the gaps of B5."
+  "Plain Monte Carlo errors fall with slope -0.51 for the mean and -0.49 for the probability over the 90th percentile, as predicted (-1/2).",
+  "Antithetic variates cut the mean squared error of the mean by 282 times, far beyond the predicted 2; a hypothesis consistent with this: at 0.4 degrees D is almost linear in the noise, and opposite samples cancel the linear term. For the probability the gain is 1.1, as predicted. The gain is not automatic: for an even integrand the pairs would double the variance.",
+  "Our randomized Halton (one random shift) in 148 dimensions reaches slope -0.77 for the mean, within the predicted -0.5 to -0.8, but from far behind: its median mean squared error is 12.5 times that of plain Monte Carlo. For the probability, an indicator with a jump, its slope is -0.48.",
+  "The dimension alone is not the reason: scrambled sequences from SciPy, in the same 148 dimensions, cut the mean squared error of the mean by 6 times (Halton) and 2937 times (Sobol), with slopes -0.83 and -0.90. At the largest N their errors approach that of the reference (about 1e-7), so these gains are if anything too low. A hypothesis for why they do well: the mean of D is a weighted sum of functions of one coordinate each, an easy case for quasi-random points.",
+  "The yaw noise produced by Project A with 1 px on 30 landmarks, from the true pose with the right face, is 0.35 to 0.45 degrees: at the low end of the predicted 0.4 to 1 and close to the 0.4 measured on Sigillum. In this synthetic setting 0.4 degrees is not optimistic; real bias and correlated errors are not covered.",
+  "At this noise the index barely moves: D/T is 11.28% without noise and 11.29% on average with it, with a spread of 0.11 points when the noise is independent per frame. If the same error is shared by the whole window, the spread is 0.32 points, 2.8 times larger: the conclusion depends on the noise model, and over one 10 s window both stay small next to the gaps of B5."
  ],
- "verdict": "Plain Monte Carlo errors fall with slope -0.50 for the mean and -0.49 for the false alarm probability, as predicted (-1/2). Antithetic variates cut the variance of the mean by 292 times, far beyond the predicted 2: at 0.4 degrees D is almost linear in the noise, and opposite samples cancel. For the probability the gain is 1.2, as predicted. Randomized Halton in 148 dimensions reaches slope -0.78 for the mean, within the predicted -0.5 to -0.8, but from far behind: over the range tried its median variance is 11.7 times that of plain Monte Carlo. For the probability, an indicator with a jump, its slope is -0.48. The yaw noise produced by Project A with 1 px on 30 landmarks is 0.35 to 0.43 degrees: at the low end of the predicted 0.4 to 1, partly below it, and close to the 0.4 measured on Sigillum. So 0.4 degrees is not optimistic, against the prediction. At this noise the index barely moves: D/T is 11.28% without noise and 11.29% on average with it, with a spread of 0.11 points. Over a 10 s window, angle noise is a small source of false alarms next to the gaps of B5."
+ "verdict": "Plain Monte Carlo errors fall with slope -0.51 for the mean and -0.49 for the probability over the 90th percentile, as predicted (-1/2). Antithetic variates cut the mean squared error of the mean by 282 times, far beyond the predicted 2; a hypothesis consistent with this: at 0.4 degrees D is almost linear in the noise, and opposite samples cancel the linear term. For the probability the gain is 1.1, as predicted. The gain is not automatic: for an even integrand the pairs would double the variance. Our randomized Halton (one random shift) in 148 dimensions reaches slope -0.77 for the mean, within the predicted -0.5 to -0.8, but from far behind: its median mean squared error is 12.5 times that of plain Monte Carlo. For the probability, an indicator with a jump, its slope is -0.48. The dimension alone is not the reason: scrambled sequences from SciPy, in the same 148 dimensions, cut the mean squared error of the mean by 6 times (Halton) and 2937 times (Sobol), with slopes -0.83 and -0.90. At the largest N their errors approach that of the reference (about 1e-7), so these gains are if anything too low. A hypothesis for why they do well: the mean of D is a weighted sum of functions of one coordinate each, an easy case for quasi-random points. The yaw noise produced by Project A with 1 px on 30 landmarks, from the true pose with the right face, is 0.35 to 0.45 degrees: at the low end of the predicted 0.4 to 1 and close to the 0.4 measured on Sigillum. In this synthetic setting 0.4 degrees is not optimistic; real bias and correlated errors are not covered. At this noise the index barely moves: D/T is 11.28% without noise and 11.29% on average with it, with a spread of 0.11 points when the noise is independent per frame. If the same error is shared by the whole window, the spread is 0.32 points, 2.8 times larger: the conclusion depends on the noise model, and over one 10 s window both stay small next to the gaps of B5."
 }

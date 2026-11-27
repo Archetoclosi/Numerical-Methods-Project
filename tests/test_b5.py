@@ -99,3 +99,60 @@ def test_rate_rules_are_the_ones_named():
 
 def test_simpson_with_two_samples_is_the_trapezoid():
     assert q.simpson([0, 2], [1, 3]) == 4.0
+
+
+def test_spline_rules_do_not_miss_a_peak_between_their_first_points():
+    # Review finding B5-1: adaptive Simpson (and Romberg's early stop) accepted after sampling only flat parts of the spline.
+    t = np.arange(0.0, 41.0)
+    th = np.zeros_like(t)
+    th[5] = 60.0  # one turn of the head, away from 0, 10, 20, 30, 40
+    rom, ada = index.rate(t, th, "romberg"), index.rate(t, th, "adaptive")
+    assert rom > 0.02 and ada > 0.02  # the spline peak is seen (before the fix both gave about 0.002)
+    assert abs(rom - ada) < 1e-5
+
+
+def test_b5_trial_50_regression():
+    # The saved B5 trial where adaptive Simpson returned 0.0024 instead of 0.19.
+    from nmproj.experiments import b5
+    from nmproj.problems import signal
+    rng = np.random.default_rng([b5.SEED, 50])
+    truth = signal.make_truth(rng, 30, spread=35)
+    r = signal.record(rng, truth, 30, 0.0, 0)
+    for sigma in (0.0, 0.4, 1.0):
+        x = truth(r.t) + sigma * rng.standard_normal(len(r.t))
+    vals = {rule: index.rate(r.t, x, rule) for rule in b5.RULES}
+    assert max(vals.values()) - min(vals.values()) < 0.005, vals
+
+
+def test_adaptive_simpson_with_breaks():
+    f = lambda x: np.exp(-((x - 0.31) / 0.003) ** 2)  # a narrow peak that the five points of a single start would miss
+    ref = 0.003 * np.sqrt(np.pi)
+    assert abs(q.adaptive_simpson(f, 0, 1, 1e-10)[0] - ref) > 1e-3
+    est, n = q.adaptive_simpson(f, 0, 1, 1e-10, breaks=np.linspace(0, 1, 101))
+    assert abs(est - ref) < 1e-8
+
+
+def test_away_policy_counts_holes_at_both_ends():
+    # Review finding B7-1: a window that starts or ends with missing frames.
+    t = np.arange(11.0)
+    y = np.where(t <= 5, 0.0, np.nan)
+    g0 = index.away(0)
+    assert index.rate(t, y, gaps="away") == pytest.approx((5 * g0 + 5) / 10, rel=1e-9)
+    assert index.rate(t, y[::-1], gaps="away") == pytest.approx((5 * g0 + 5) / 10, rel=1e-9)
+    assert index.rate(t, np.full(11, np.nan), gaps="away") == 1.0
+    assert index.rate(t, y) == pytest.approx(g0)  # "ignore" keeps only the covered time
+
+
+def test_b5_reference_is_a_rate():
+    # A constant yaw: D/T equals away(c) whatever the interval (catches a missing division by the length).
+    from nmproj.experiments import b5
+    assert b5.truth_rate(lambda s: 30.0 + 0 * s, 2.0, 9.0) == pytest.approx(index.away(30.0), rel=1e-10)
+
+
+def test_b5_gap_laws():
+    from nmproj.experiments import b5
+    turned, front = np.full(20000, 40.0), np.zeros(20000)
+    share = lambda th, law: b5.behavior_gaps(np.random.default_rng(1), th, law=law).mean()
+    assert share(turned, "behavior") > 10 * share(front, "behavior")      # the main case: gaps come with the head turned
+    assert share(front, "near zero") > 10 * share(turned, "near zero")
+    assert abs(share(turned, "independent") - share(front, "independent")) < 0.03

@@ -27,9 +27,11 @@ def spline_function(t, x):
 def rate(t, theta, rule="trapezoid", gaps="ignore", valid=None, tol=1e-6):
     """D / T: integral of away(theta) over the time covered, divided by that time.
 
-    gaps: "ignore" integrates only over intervals between consecutive valid samples; "linear" fills holes by linear
-    interpolation; "away" counts holes as looking away (g = 1 inside them). rule: trapezoid, simpson, romberg or
-    adaptive (the last two on the spline through the samples, one piece per run of valid samples).
+    gaps: "ignore" integrates only over intervals between consecutive valid samples; "linear" fills inner holes by linear
+    interpolation (holes at the ends stay missing); "away" counts holes as looking away (g = 1 inside them), including
+    those at the start and end of the window, which spans t[0] to t[-1]. rule: trapezoid, simpson, romberg or
+    adaptive (the last two on the spline through the samples, one piece per run of valid samples; adaptive Simpson
+    starts at every knot and Romberg tests its tolerance only once its step is below the mean knot spacing).
     """
     t, theta = np.asarray(t, float), np.asarray(theta, float)
     valid = np.isfinite(theta) if valid is None else np.asarray(valid, bool) & np.isfinite(theta)
@@ -50,11 +52,16 @@ def rate(t, theta, rule="trapezoid", gaps="ignore", valid=None, tol=1e-6):
         elif len(r) >= 4:
             S = spline_function(tt, theta[r])
             fn = lambda s: away(S(s))
-            total += quadrature.romberg(fn, tt[0], tt[-1], 16, tol)[0] if rule == "romberg" else quadrature.adaptive_simpson(fn, tt[0], tt[-1], tol * (tt[-1] - tt[0]))[0]
+            if rule == "romberg":
+                total += quadrature.romberg(fn, tt[0], tt[-1], 18, tol, min_level=int(np.ceil(np.log2(len(r) - 1))) + 1)[0]
+            else:
+                total += quadrature.adaptive_simpson(fn, tt[0], tt[-1], tol * (tt[-1] - tt[0]), breaks=tt)[0]
         else:
             total += quadrature.trapezoid(tt, gg)
         covered += tt[-1] - tt[0]
     if gaps == "away":
-        holes = sum(t[b[0]] - t[a[-1]] for a, b in zip(runs, runs[1:]))
+        if len(k) == 0:
+            return 1.0 if len(t) > 1 and t[-1] > t[0] else np.nan
+        holes = sum(t[b[0]] - t[a[-1]] for a, b in zip(runs, runs[1:])) + (t[k[0]] - t[0]) + (t[-1] - t[k[-1]])
         total, covered = total + holes, covered + holes
     return total / covered if covered > 0 else np.nan

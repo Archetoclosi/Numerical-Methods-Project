@@ -148,7 +148,7 @@ def run(out=Path("results/A6")):
     tabs.append(report.table("Fixed start on hard independent frames", ["Points", "Failures", "Iterations"], t3, "2000 frames: yaw up to 85 degrees, 40 to 100 cm, off axis, noise 1 px."))
     tm = {s: float(np.median(timing[s])) for s in STYLE}
     report.save(out, SEED, TRIALS, PREDICTION, claims(it, fail, tm, hf, lap), tables=tabs,
-                recommendation="Previous pose, with the fixed frontal pose when there is none. The measured DLT start falls back to the frontal pose only when it is unusable.",
+                recommendation="Previous pose; when there is none (the first frame, or after a lost one), the DLT of the frame, falling back to the fixed frontal pose only when the DLT is unusable. This is the path measured here.",
                 figures=[report.figure(out, "iterations", "Iterations against head speed", "", draw)])
 
 

@@ -40,8 +40,10 @@ class Counted:
         return self.f(x)
 
 
-def romberg(f, a, b, levels=12, tol=0.0):
-    """Romberg table from trapezoids on 1, 2, 4, ... intervals. Returns (estimate, table rows of the diagonal, evaluations)."""
+def romberg(f, a, b, levels=12, tol=0.0, min_level=1):
+    """Romberg table from trapezoids on 1, 2, 4, ... intervals. Returns (estimate, table rows of the diagonal, evaluations).
+
+    The tolerance is tested only from level min_level on: two coarse levels can agree while both miss what lies between their points."""
     f = Counted(f)
     h = b - a
     R = [[h / 2 * float(f(a) + f(b))]]
@@ -52,13 +54,20 @@ def romberg(f, a, b, levels=12, tol=0.0):
         for j in range(1, k + 1):
             row.append(row[j - 1] + (row[j - 1] - R[-1][j - 1]) / (4**j - 1))
         R.append(row)
-        if tol and abs(R[-1][-1] - R[-2][-1]) <= tol * max(abs(R[-1][-1]), 1e-300):
+        if tol and k >= min_level and abs(R[-1][-1] - R[-2][-1]) <= tol * max(abs(R[-1][-1]), 1e-300):
             break
     return R[-1][-1], [r[-1] for r in R], f.n
 
 
-def adaptive_simpson(f, a, b, tol=1e-8, max_depth=50):
-    """Adaptive Simpson with Richardson correction; tol is absolute. Returns (estimate, evaluations)."""
+def adaptive_simpson(f, a, b, tol=1e-8, max_depth=50, breaks=None):
+    """Adaptive Simpson with Richardson correction; tol is absolute. Returns (estimate, evaluations).
+
+    The local test only sees the points it has sampled, so a feature between them can go unnoticed. breaks (increasing, from a to b)
+    starts one adaptive integration per piece, each with a share of tol proportional to its length; for a spline, its knots."""
+    if breaks is not None:
+        breaks = np.asarray(breaks, float)
+        parts = [adaptive_simpson(f, x, y, tol * (y - x) / (b - a), max_depth) for x, y in zip(breaks, breaks[1:])]
+        return float(sum(p[0] for p in parts)), int(sum(p[1] for p in parts))
     f = Counted(f)
 
     def simp(a, fa, b, fb):

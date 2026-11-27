@@ -1,8 +1,8 @@
 // Shared page shell: navigation, tabs, sliders. No math here.
 export const $ = id => document.getElementById(id);
 const A = ['Projection', 'Linear start', 'Inner step', 'Solvers', 'Outliers', 'Warm start', 'Reliability', 'Recordings'];
-const B = ['Signal', 'Spline system', 'Gaps', 'Filters', 'Distraction index', 'Monte Carlo', 'Sessions'];
-const PAGES = { A1: './', A2: 'a2.html', A3: 'a3.html', A4: 'a4.html', A5: 'a5.html', A6: 'a6.html', A7: 'a7.html', B1: 'b1.html', B2: 'b2.html', B3: 'b3.html', B4: 'b4.html', B5: 'b5.html', B6: 'b6.html', B7: 'b7.html' };
+const B = ['Signal', 'Spline system', 'Gaps', 'Filters', 'Distraction index', 'Monte Carlo', 'Sessions', 'Gaze'];
+const PAGES = { A1: './', A2: 'a2.html', A3: 'a3.html', A4: 'a4.html', A5: 'a5.html', A6: 'a6.html', A7: 'a7.html', A8: 'a8.html', B1: 'b1.html', B2: 'b2.html', B3: 'b3.html', B4: 'b4.html', B5: 'b5.html', B6: 'b6.html', B7: 'b7.html', B8: 'b8.html' };
 export function nav(current) {
   for (const [id, p, t] of [['na', 'A', A], ['nb', 'B', B]])
     $(id).innerHTML = t.map((x, i) => {
@@ -48,6 +48,7 @@ export async function report(step) {
   const [p, v] = $('report').querySelectorAll('p');
   $('report').querySelector('h2').textContent = d.predicted_in_advance ? 'Prediction, from the diary' : 'Expectation';
   p.textContent = d.prediction;
+  if (d.disclosure) { const q = document.createElement('p'); q.className = 'note'; q.textContent = 'Disclosure: ' + d.disclosure; p.after(q); }
   if (d.valid) {
     const ul = document.createElement('ul');
     for (const c of d.claims) { const li = document.createElement('li'); li.textContent = c; ul.append(li); }

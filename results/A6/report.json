@@ -350,7 +350,7 @@
    ]
   }
  ],
- "recommendation": "Previous pose, with the fixed frontal pose when there is none. The measured DLT start falls back to the frontal pose only when it is unusable.",
+ "recommendation": "Previous pose; when there is none (the first frame, or after a lost one), the DLT of the frame, falling back to the fixed frontal pose only when the DLT is unusable. This is the path measured here.",
  "valid": true,
  "failed": [],
  "claims": [

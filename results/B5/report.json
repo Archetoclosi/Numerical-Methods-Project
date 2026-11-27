@@ -1,9 +1,10 @@
 {
- "date": "2026-11-26",
+ "date": "2026-11-27",
  "seed": 20261205,
  "trials": 200,
  "prediction": "Trapezoid order 2 and Simpson 4 on uniform steps, Simpson order 3 on irregular ones. Romberg on the spline stalls near order 4, and adaptive Simpson reaches 1e-8 with fewer evaluations. On noisy samples all rules agree within 1% of D while noise changes D by more. Gaps that depend on behavior, if ignored, make D over 20% too small; linear filling removes at most half of that bias.",
  "predicted_in_advance": true,
+ "disclosure": "",
  "figures": [
   {
    "title": "Order and cost",
@@ -86,6 +87,26 @@
      "2560",
      "1.8e-08",
      "2.0e-13"
+    ],
+    [
+     "5120",
+     "8.1e-11",
+     "1.3e-14"
+    ],
+    [
+     "10240",
+     "4.0e-11",
+     "6.7e-16"
+    ],
+    [
+     "20480",
+     "1.9e-11",
+     "2.2e-16"
+    ],
+    [
+     "40960",
+     "9.1e-12",
+     "1.1e-16"
     ]
    ]
   },
@@ -107,9 +128,9 @@
     ],
     [
      "Adaptive Simpson",
-     "1377",
-     "3825",
-     "11561"
+     "815",
+     "3507",
+     "11099"
     ]
    ]
   },
@@ -148,6 +169,48 @@
    ]
   },
   {
+   "title": "Tails: the worst trials",
+   "note": "Percentage points over 200 trials. Before the review, adaptive Simpson started from the two ends of a run and missed whole peaks (one trial off by 19 points); it now starts at every knot.",
+   "columns": [
+    "Noise",
+    "Largest |error|, trapezoid",
+    "Largest |error|, simpson",
+    "Largest |error|, romberg",
+    "Largest |error|, adaptive",
+    "Largest spread among rules",
+    "Trials with spread over 0.1 points"
+   ],
+   "rows": [
+    [
+     "0\u00b0",
+     "0.164",
+     "0.190",
+     "0.112",
+     "0.112",
+     "0.160",
+     "10"
+    ],
+    [
+     "0.4\u00b0",
+     "0.267",
+     "0.243",
+     "0.190",
+     "0.190",
+     "0.178",
+     "8"
+    ],
+    [
+     "1\u00b0",
+     "0.570",
+     "0.665",
+     "0.590",
+     "0.590",
+     "0.225",
+     "28"
+    ]
+   ]
+  },
+  {
    "title": "Gaps that depend on behavior",
    "note": "Trapezoid, noise 0.4\u00b0. Frames missing: 15% in the median trial, mostly while the head is turned.",
    "columns": [
@@ -172,19 +235,54 @@
      "+0.7 to +16.3"
     ]
    ]
+  },
+  {
+   "title": "Sensitivity: other laws for the gaps",
+   "note": "Median signed error of D/T, trapezoid, noise 0.4\u00b0. The sign and size of the error of each policy follow from the law of the gaps, not from their amount.",
+   "columns": [
+    "Gaps",
+    "Frames missing, median",
+    "Ignore",
+    "Linear",
+    "Away"
+   ],
+   "rows": [
+    [
+     "more likely with the head turned",
+     "15%",
+     "-7.11 points",
+     "-1.00 points",
+     "+7.20 points"
+    ],
+    [
+     "independent of the yaw",
+     "14%",
+     "+0.14 points",
+     "-0.23 points",
+     "+12.35 points"
+    ],
+    [
+     "more likely with the head near zero",
+     "16%",
+     "+1.92 points",
+     "-0.17 points",
+     "+15.19 points"
+    ]
+   ]
   }
  ],
- "recommendation": "Any rule on the samples is accurate enough for the index; the trapezoid is the simplest. Effort belongs to the gaps: fill short ones linearly and model the long ones, which in these synthetic signals hide the head turned away.",
+ "recommendation": "On these synthetic signals, with adaptive Simpson started at the knots, every rule on the samples agrees well within the effect of the gaps; the trapezoid is the simplest. An adaptive rule needs a start that sees every piece: its local test is not a global guarantee. Effort belongs to the gaps: short ones filled linearly were the best policy here, but which policy is right depends on why frames go missing, which these tests assume rather than measure.",
  "valid": true,
  "failed": [],
  "claims": [
   "On 2.3 to 7.9 s the trapezoid has order 2.00 and Simpson 4.00 with uniform steps, as predicted; the h^2 term of Euler-Maclaurin, (b-a)^2/(12 n^2) |f'(b) - f'(a)|, predicts the trapezoid error within 0.0%.",
-  "With the plain |yaw| Simpson stalls near 2e-08 however many intervals are used, because |yaw| has a corner where the yaw crosses zero; with sqrt(yaw\u00b2 + 1) it goes on to 2e-13. This is why the index rounds |yaw| by 1 degree.",
-  "On 0 to 10 s, where g is flat at both ends (|g'| about 0.003), the trapezoid error falls 173 times from 80 to 160 intervals, as if of order 4, and reaches order 2 only at the finest grids (2.00): the h^2 term is tiny there and the h^4 term dominates first.",
+  "With the plain |yaw| Simpson loses its order: from 80 to 40960 intervals its error falls with a fitted slope of 2.6 against 4.4 for sqrt(yaw\u00b2 + 1), irregularly (it barely moves from 1280 to 2560 intervals, 1.8e-08 to 1.8e-08, then drops 200 times), because the corner where the yaw crosses zero falls at a different place in each grid. It still converges (9e-12 at 40960). Rounding |yaw| by 1 degree is a choice of model that restores a smooth integrand.",
+  "On 0 to 10 s, where g is flat at both ends (|g'| about 0.003), the trapezoid error falls 173 times from 80 to 160 intervals (apparent order 7.4) and reaches order 2 only at the finest grids (2.00). At 80 intervals the h^2 endpoint term of Euler-Maclaurin is 3.8e-06, far below the actual error 3.4e-04: the coarse grids do not yet resolve the narrow turns of the head, and no single term of the expansion explains them.",
   "With random irregular steps Simpson has a fitted order of 3.28 on 2.3 to 7.9 s (predicted 3) and the trapezoid 2.33; each grid is drawn anew, so these slopes are noisy.",
-  "Romberg on the spline gains order about 4 to 5 per level once the steps are small (levels 8 to 12: 5.5, 4.8, 4.3, 3.1), not more: the spline is only C2 at its knots. Adaptive Simpson needs fewer evaluations, as predicted, but only slightly: 3825 against 4097 for 1e-8, 11561 against 16385 for 1e-10.",
-  "On samples all four rules agree: the median spread among them in one trial is 0.023 percentage points of D/T. Noise of 0.4 degrees moves D/T by about +0.001 points in the median, also tiny: the prediction that noise matters more than 1% of D was wrong at this noise level.",
-  "Gaps that depend on behavior matter far more: ignoring them makes D/T 7.1 points too small (38% of its average), as predicted. Linear filling leaves -1.0 points, removing 86% of the bias, much more than the predicted half. Counting them as looking away overshoots by +7.2."
+  "Romberg on the spline gains order 5.5, 4.8, 4.3, 3.1 per level from level 8 to 12, falling, not the growing order of a smooth integrand: the spline is only C2 at its knots. Adaptive Simpson started at every knot needs fewer evaluations, as predicted, but only slightly: 3507 against 4097 for 1e-8, 11099 against 16385 for 1e-10.",
+  "On samples the four rules agree closely: the spread among them in one trial is 0.023 percentage points of D/T in the median and 0.18 at worst over 200 trials at 0.4 degrees (0.22 at 1 degree). Noise of 0.4 degrees moves D/T by 0.034 points in the median (absolute change), also small: the prediction that noise matters more than 1% of D was wrong at this noise level.",
+  "Gaps that depend on behavior matter far more: ignoring them makes D/T 7.1 points too small in the median trial (38% of its average), as predicted. Linear filling brings the median signed error to -1.0 points, much better than the predicted half. Counting them as looking away overshoots by +7.2.",
+  "That result belongs to the assumed law of the gaps. With a similar share of missing frames but gaps independent of the yaw, ignoring them is almost unbiased (+0.14 points); with gaps more likely near zero yaw it overshoots (+1.92). Linear filling stays within 1.00 points in all three laws."
  ],
- "verdict": "On 2.3 to 7.9 s the trapezoid has order 2.00 and Simpson 4.00 with uniform steps, as predicted; the h^2 term of Euler-Maclaurin, (b-a)^2/(12 n^2) |f'(b) - f'(a)|, predicts the trapezoid error within 0.0%. With the plain |yaw| Simpson stalls near 2e-08 however many intervals are used, because |yaw| has a corner where the yaw crosses zero; with sqrt(yaw\u00b2 + 1) it goes on to 2e-13. This is why the index rounds |yaw| by 1 degree. On 0 to 10 s, where g is flat at both ends (|g'| about 0.003), the trapezoid error falls 173 times from 80 to 160 intervals, as if of order 4, and reaches order 2 only at the finest grids (2.00): the h^2 term is tiny there and the h^4 term dominates first. With random irregular steps Simpson has a fitted order of 3.28 on 2.3 to 7.9 s (predicted 3) and the trapezoid 2.33; each grid is drawn anew, so these slopes are noisy. Romberg on the spline gains order about 4 to 5 per level once the steps are small (levels 8 to 12: 5.5, 4.8, 4.3, 3.1), not more: the spline is only C2 at its knots. Adaptive Simpson needs fewer evaluations, as predicted, but only slightly: 3825 against 4097 for 1e-8, 11561 against 16385 for 1e-10. On samples all four rules agree: the median spread among them in one trial is 0.023 percentage points of D/T. Noise of 0.4 degrees moves D/T by about +0.001 points in the median, also tiny: the prediction that noise matters more than 1% of D was wrong at this noise level. Gaps that depend on behavior matter far more: ignoring them makes D/T 7.1 points too small (38% of its average), as predicted. Linear filling leaves -1.0 points, removing 86% of the bias, much more than the predicted half. Counting them as looking away overshoots by +7.2."
+ "verdict": "On 2.3 to 7.9 s the trapezoid has order 2.00 and Simpson 4.00 with uniform steps, as predicted; the h^2 term of Euler-Maclaurin, (b-a)^2/(12 n^2) |f'(b) - f'(a)|, predicts the trapezoid error within 0.0%. With the plain |yaw| Simpson loses its order: from 80 to 40960 intervals its error falls with a fitted slope of 2.6 against 4.4 for sqrt(yaw\u00b2 + 1), irregularly (it barely moves from 1280 to 2560 intervals, 1.8e-08 to 1.8e-08, then drops 200 times), because the corner where the yaw crosses zero falls at a different place in each grid. It still converges (9e-12 at 40960). Rounding |yaw| by 1 degree is a choice of model that restores a smooth integrand. On 0 to 10 s, where g is flat at both ends (|g'| about 0.003), the trapezoid error falls 173 times from 80 to 160 intervals (apparent order 7.4) and reaches order 2 only at the finest grids (2.00). At 80 intervals the h^2 endpoint term of Euler-Maclaurin is 3.8e-06, far below the actual error 3.4e-04: the coarse grids do not yet resolve the narrow turns of the head, and no single term of the expansion explains them. With random irregular steps Simpson has a fitted order of 3.28 on 2.3 to 7.9 s (predicted 3) and the trapezoid 2.33; each grid is drawn anew, so these slopes are noisy. Romberg on the spline gains order 5.5, 4.8, 4.3, 3.1 per level from level 8 to 12, falling, not the growing order of a smooth integrand: the spline is only C2 at its knots. Adaptive Simpson started at every knot needs fewer evaluations, as predicted, but only slightly: 3507 against 4097 for 1e-8, 11099 against 16385 for 1e-10. On samples the four rules agree closely: the spread among them in one trial is 0.023 percentage points of D/T in the median and 0.18 at worst over 200 trials at 0.4 degrees (0.22 at 1 degree). Noise of 0.4 degrees moves D/T by 0.034 points in the median (absolute change), also small: the prediction that noise matters more than 1% of D was wrong at this noise level. Gaps that depend on behavior matter far more: ignoring them makes D/T 7.1 points too small in the median trial (38% of its average), as predicted. Linear filling brings the median signed error to -1.0 points, much better than the predicted half. Counting them as looking away overshoots by +7.2. That result belongs to the assumed law of the gaps. With a similar share of missing frames but gaps independent of the yaw, ignoring them is almost unbiased (+0.14 points); with gaps more likely near zero yaw it overshoots (+1.92). Linear filling stays within 1.00 points in all three laws."
 }

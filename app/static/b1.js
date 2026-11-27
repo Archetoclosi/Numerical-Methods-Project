@@ -55,6 +55,7 @@ async function update() {
     if (!r.ok) throw new Error('Check the parameters: the seed must be a whole number, 0 or more.');
     const d = await r.json();
     if (me !== last) return;
+    if (d.private_off) throw new Error('Private sessions are off. Start the server with NMPROJ_PRIVATE=1 to explore them on this computer; never on a shared screen.');
     if (d.missing_data) throw new Error('The Sigillum sessions are not on this computer. Write their folder in sigillum_path.txt or set SIGILLUM_RESULTS.');
     if (d.unreadable) throw new Error(`The ${d.unreadable}.`);
     if (d.empty) throw new Error(`This session has ${d.length.toFixed(0)} s: choose an earlier start.`);

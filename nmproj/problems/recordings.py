@@ -25,6 +25,16 @@ class Take:
     events: list         # (label, start, end, target or None)
     excluded: list       # (label, occurrence) from notes.json
 
+    def kept_events(self):
+        """The instructions without the excluded ones; every analysis takes its segments from here."""
+        out, seen = [], {}
+        for e in self.events:
+            n = seen.get(e[0], 0)
+            seen[e[0]] = n + 1
+            if (e[0], n) not in self.excluded:
+                out.append(e)
+        return out
+
     def mask(self, label, skip=0.0, occurrences=None):
         """Frames inside the instructions with this label, skipping the first seconds of each and the excluded ones."""
         m = np.zeros(len(self.t), bool)

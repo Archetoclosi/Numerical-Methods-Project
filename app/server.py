@@ -1,4 +1,5 @@
 """Local UI. All the math stays in nmproj. Start: uvicorn app.server:app"""
+import os
 from pathlib import Path
 from typing import Literal
 
@@ -9,6 +10,18 @@ from fastapi.staticfiles import StaticFiles
 from nmproj.experiments import a6 as a6exp, a7 as a7exp
 from nmproj.methods import dlt, index, interp, lsq, montecarlo, ode, reliability, robust, smooth, solvers, tridiag
 from nmproj.problems import camera, face_model, motion, sigillum, signal, synthetic
+
+# The Sigillum sessions hold behavioral data of real people (angles and labels, no names). The app serves them only when asked
+# explicitly, so that a demonstration or a shared screen uses synthetic data by default.
+PRIVATE = os.environ.get("NMPROJ_PRIVATE") == "1"
+
+
+def _sessions():
+    """The session files, or a reason why they are not served."""
+    if not PRIVATE:
+        return None, {"private_off": True}
+    files = sigillum.session_files()
+    return (files, None) if files else (None, {"missing_data": True})
 from nmproj.problems.metrics import rotation_error_deg, translation_error
 
 ROOT = Path(__file__).parents[1]
@@ -208,9 +221,9 @@ def b1(source: Literal["synthetic", "sigillum"] = "synthetic", duration: float =
         rng = np.random.default_rng(seed)
         r = signal.record(rng, signal.make_truth(rng, duration), duration, sigma, gap_rate, max_gap)
         return {"t": r.t.tolist(), "x": _series(r.x), "truth": r.truth(r.t).tolist(), "stored": None, "missing": float(1 - r.valid.mean())}
-    files = sigillum.session_files()
-    if not files:
-        return {"missing_data": True}
+    files, why = _sessions()
+    if why:
+        return why
     try:
         segs = sigillum.load(session % len(files))
     except sigillum.SessionError as e:
@@ -315,9 +328,9 @@ def b6(sigma: float = Query(0.4, ge=0.05, le=4), n: int = Query(1024, ge=16, le=
 @app.get("/api/b7")
 def b7(session: int = Query(0, ge=0, le=500)):
     from nmproj.experiments import b7 as b7exp
-    files = sigillum.session_files()
-    if not files:
-        return {"missing_data": True}
+    files, why = _sessions()
+    if why:
+        return why
     try:
         segs = sigillum.load(session % len(files))
     except sigillum.SessionError as e:
