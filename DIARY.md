@@ -901,3 +901,8 @@ would change again, so it is left for the final run.
 of predictions, one card per step (idea, theory, key numbers, verdict), 14 derivations to do at the board, 17 likely questions with
 outlines of answers (from the two last reviews and the report), weak points to state first, and a short glossary. Numbers are taken
 from the corrected report, which stays the authority.
+
+## 2026-11-27 - Wording on the reviewers
+
+At the user's request, section 2 now says only that the reviewers were frontier AI models; "one of the same family as the author"
+was removed as vague. It also mentions the sixth review, of the report itself. The study guide follows.

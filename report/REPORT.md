@@ -86,9 +86,9 @@ depending on the round and the files; of the 22 mutations written by the final r
 thought of. The three serious errors that the final review found were not caught by any test (Appendix A).
 
 **Independent reviews.** One author wrote the code, the tests and the verdicts, so five independent reviews were run on copies of the
-project without the author's notes. The reviewers were AI models working from a written brief: one of the same family as the author, the
-others external. Two reviewed Project A in parallel, one reviewed it again, one reviewed B1 to B4, and a final one reviewed B5 to B8, A8 and
-the whole. Every review found real errors. Each finding was rechecked before acting on it. After the first four reviews, predictions for the
+project without the author's notes. The reviewers were frontier AI models working from a written brief. Two reviewed Project A in parallel,
+one reviewed it again, one reviewed B1 to B4, and a final one reviewed B5 to B8, A8 and the whole; a sixth review checked this report
+against the saved results. Every review found real errors. Each finding was rechecked before acting on it. After the first four reviews, predictions for the
 corrections were committed before the corrected code; after the final one, corrections and their checks went into a single commit.
 
 # 3. Data

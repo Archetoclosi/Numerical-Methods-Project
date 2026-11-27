@@ -52,13 +52,11 @@ siamo d'accordo, siamo coerenti, non necessariamente giusti."
   la frase, quindi protegge dalla deriva silenziosa, non da un'idea sbagliata.
 - **Test e mutation testing.** 324 test. Mutazioni note: 97 su 98 rilevate (l'ultima è equivalente, non cambia il comportamento). Mutazioni
   casuali: 64–88%. Le tre gravi trovate dalla revisione finale non erano coperte da nessun test.
-- **Revisioni indipendenti.** Cinque revisioni del codice più una della relazione, fatte da modelli AI su copie senza note. Ogni rilievo
+- **Revisioni indipendenti.** Cinque revisioni del codice più una della relazione, fatte da modelli AI di frontiera su copie senza note. Ogni rilievo
   ricontrollato prima di agire.
 
-> **Attenzione.** La sezione 2 della relazione (paragrafo *Independent reviews*) dice in modo esplicito che i revisori erano modelli AI,
-> e che uno di loro era "of the same family as the author": da questo si deduce che anche l'autore è un modello AI, anche se non è
-> scritto apertamente. Preparati a spiegare come hai lavorato tu e a commentare qualunque parte del codice e delle scelte: è la domanda
-> più prevedibile di tutte.
+> **Attenzione.** La sezione 2 della relazione (paragrafo *Independent reviews*) dice che i revisori erano modelli AI di frontiera.
+> Preparati a spiegare come hai lavorato tu e a commentare qualunque parte del codice e delle scelte: è la domanda più prevedibile di tutte.
 
 ---
 
