@@ -846,3 +846,12 @@ in their reports. A8 and B8 re-run for this; their verdicts hold and their numbe
 
 Section 4.4 written in the comparison structure from results/A4/report.json and the diary; it states that the A4 prediction predates
 the rule of committing predictions. pandoc and LaTeX are not installed on this computer: the PDF build is still to be set up.
+
+## 2026-11-27 - Report: first complete draft
+
+The user chose to keep the report in Markdown (no PDF). `report/REPORT.md` now has every section: abstract, introduction, method of work,
+data, A1 to A8, B1 to B8, the cross-project section, limits, conclusions, the table of errors found and corrected, the coverage of the course,
+reproduction and references; about 16 000 words. Numbers come from the saved reports. Read-through corrections before committing: the random
+mutation rates are 64 to 88% (not 77 to 92), units inflate kappa by seven orders of magnitude (not eight), and no experiment measured whether
+LM lost the pose on the recordings, so that phrase was removed. The B8 prediction is attributed correctly: the gaze predictions were committed
+after the pilot take, before the six analyzed takes.

@@ -1,6 +1,6 @@
 # Plan
 
-Status: A1 to A8 and B1 to B8 done; final review done and its findings corrected (2026-11-27). Next: the report. Rules and data notes are in `CLAUDE.md`, history in `DIARY.md`,
+Status: A1 to A8 and B1 to B8 done, final review corrected, first complete draft of the report in report/REPORT.md (2026-11-27). Rules and data notes are in `CLAUDE.md`, history in `DIARY.md`,
 the user's manual tasks in `TODO.md`. Expected outcomes are predictions to test, not results.
 
 ## Project A

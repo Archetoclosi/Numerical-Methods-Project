@@ -3,59 +3,114 @@ title: "Head pose and its time series: a comparison of numerical methods"
 subtitle: "Numerical Methods for Scientific Computing, LM-18, 2026/27"
 ---
 
-<!--
-OUTLINE, 2026-11-27. Every section below lists: the message (one sentence), what it contains, its figures and tables,
-where the material is (diary entries, results/<step>/report.json), and what it must not claim. Prose replaces the notes
-section by section. Markdown with LaTeX math; PDF with pandoc. Target: about 30 pages of main text, appendices apart.
-
-Rules carried over from the diary:
-- each comparison follows: problem, methods (cost, assumptions), prediction, experiment, results (a figure and a table), verdict, gaps;
-- numbers come from results/*/report.json, never retyped from memory; claims keep their hedges ("hypothesis", "in this setting");
-- predictions are quoted as written before the experiment, with the disclosures where something was seen earlier.
--->
 
 # Abstract
 
-<!-- 150 words. Two projects on one pipeline: pose of a head from 2D landmarks (nonlinear least squares), then the
-time series of its angles. ~40 methods compared under equal conditions on synthetic problems with known truth, then
-on real data without truth. Three findings to name: (1) a result where the expected winner lost (e.g. A4 basin, B3
-linear interpolation); (2) what transferred to real data and what did not (A8); (3) the review process found and
-corrected real errors. -->
+Two linked projects compare numerical methods on one pipeline. Project A estimates the pose of a head from 2D facial landmarks, a
+nonlinear least squares problem in six unknowns; Project B processes the resulting time series of angles into an index of time spent
+looking away. About forty methods are compared under equal conditions. The topics include normalized DLT; Cholesky, QR and SVD for the
+inner step; Gauss-Newton, Levenberg-Marquardt, gradient, nonlinear conjugate gradients and ADAM; robust losses; reliability scores and
+inverse iteration; tridiagonal solvers; interpolation; ODE integrators for a filter; local polynomial fits; quadrature; and Monte Carlo
+and quasi-Monte Carlo. Each comparison states a prediction before the experiment, on synthetic problems with known truth, and the
+results are then checked on real data without truth: 97 recorded sessions of three people and six takes of our own. Several expected
+winners lost: Levenberg-Marquardt and nonlinear CG reached far beyond the predicted basin, linear interpolation beat splines on noisy
+gaps, and the explicit integrators did not blow up after a hole. On real landmarks two synthetic motivations did not transfer: robust
+losses found no outliers, and the covariance did not describe the variation of the pose. Independent reviews found real errors, which
+were corrected and are reported.
 
 # 1. Introduction
 
-<!-- Message: the application motivates the problems; the subject is the comparison of methods.
-- The proposal (driver attention) and what the data allow: Sigillum is privacy in front of a screen, with features only
-  (no landmarks, no video, EMA-filtered angles). State the gap between the two; the report does not validate a driving system.
-- Pipeline figure: report/figures/pipeline.png (tools/pipeline_figure.py).
-- Project A on single frames, Project B on the series: disjoint parts of the syllabus.
-- Reading guide: synthetic first (truth known), real data last (A8, B7, B8: agreement, not accuracy).
-Sources: proposta_progetti_NMSC.md sections 1-3; DIARY first entries (scope, BIWI not available). -->
+The course proposal describes a system that watches a driver through a camera, estimates where the head points, and turns the
+estimates into a measure of distraction. Behind it are two numerical problems of different kinds, and the project treats them as two
+projects that share data and infrastructure but use disjoint parts of the syllabus.
+
+**Project A** works on a single frame. Given 2D positions of facial landmarks and a 3D model of a face, it finds the rotation and
+translation of the head that best reproduce them: a perspective-n-point problem solved by nonlinear least squares. Its comparisons
+concern linear starts, the inner linear step, the iterative solvers, robust losses, warm starts and the reliability of a fitted pose.
+
+**Project B** works on the series of angles that Project A produces, frame after frame. The series has irregular steps, missing
+frames and an exponential filter already applied. Its comparisons concern the spline system, gap filling, the filter seen as an ODE, local
+polynomial fits, the quadrature of the index and Monte Carlo estimates of its uncertainty.
+
+![The pipeline: Project A turns each frame into a pose, Project B turns the poses into an index.](figures/pipeline.png)
+
+**What the data allow.** The real sessions come from Sigillum, a system that protects a screen from onlookers. They are not
+driving data. Sigillum stored features, not images or landmarks: yaw and pitch from MediaPipe's own pose, already filtered, with
+scenario labels. The report therefore does not validate a driving system. It compares methods on problems with known truth, and then asks
+what the comparisons say on the data that exist. A public head-pose benchmark (BIWI) was planned as ground truth but could not be
+obtained. To have landmarks at all, the two authors recorded six takes of their own with a calibrated webcam.
+
+**What matters most.** The professor's stated priority is the comparison between methods; the application is context. Every
+comparison follows the same structure: the problem and why the pipeline needs it, the methods with their cost and assumptions, a
+prediction written before the experiment, the experiment under equal conditions, the results (a figure and a table), and a verdict that
+explains any gap from the prediction. Results are reported as they came, including when the expected winner lost.
+
+**Reading guide.** Section 2 describes how the work was done, section 3 the data. Sections 4 and 5 hold the comparisons, synthetic first;
+the steps on real data (A8, B7, B8) come last in each project and measure agreement, not accuracy. Section 6 draws lessons across the two
+projects, section 7 states the limits. Appendix A lists the errors found and corrected, Appendix B maps the work to the syllabus, and
+Appendix C explains how to reproduce it.
 
 # 2. How the work was done
 
-<!-- Message: the method of work is part of the result; it is what lets a reader trust a verdict.
-- Predictions written in the diary before each experiment (DIARY "design and predictions" entries); A2 is the exception,
-  marked predicted_in_advance = false.
-- Verdicts in code: each claim is a sentence, its numbers and a boolean check (report.py); a claim that stops holding
-  fails the run. Its limit, from the final review: the check is written by the author and does not prove the sentence.
-- Equal conditions: same problems, starts, tolerances, stopping rules; hyperparameters tuned on separate problems (A4_tune).
-- Methods written from scratch; libraries (LAPACK, SciPy, OpenCV) as references only.
-- Tests: identity tests, analytic checks, and mutation testing (98 known mutations, random AST mutations, 22 by the final
-  reviewer): what it measures, and that it found weak spots.
-- Independent reviews: three on A, one on B1-B4, one final; each found real errors. Summarized in Appendix A.
-Sources: CLAUDE.md rules; DIARY entries on reviews and mutation testing; tools/mutations.py. -->
+**Predictions before experiments.** For every step a prediction was written in a diary before the code that tests it, and from
+the corrections of Project A onwards it was committed to version control before that code. The diary records when a prediction came
+after the data: A2's expectation on noise, and the predictions of A1 to A6, whose precedence rests on the diary alone. It also records when
+a result was partly seen before its evaluation (two gaze predictions in B8). A refuted prediction is a result, and the report quotes each
+prediction as it was written.
+
+**Verdicts checked by the code.** Each experiment ends with a verdict made of claims. A claim is a hand-written sentence, the measured
+numbers that fill it, and a boolean check that the numbers support it. If a rerun changes the data so that a claim no longer holds, the run
+says so and the claim must be rewritten. Recommendations are kept apart and carry no check. The final review noted the limit of this:
+the check is written by the same author as the sentence and does not prove it. It guards against silent drift, not against a wrong idea.
+
+**Equal conditions.** Within a comparison every method gets the same problems, starting points, tolerance and stopping rule.
+Hyperparameters, such as ADAM's rate, were tuned on problems separate from the test ones. Seeds are fixed, trials are many, and results are
+medians with quantiles. Costs are counted as evaluations of the residual and of the Jacobian as well as time, because times of Python code
+say little about compiled implementations.
+
+**Methods from scratch.** Every method being compared is our own code: SVD, QR, Cholesky, the solvers, IRLS, inverse iteration,
+the tridiagonal solvers, interpolation, the integrators, quadrature, the Halton sequence, and Zhang's calibration. Libraries serve as
+references: LAPACK through NumPy and SciPy, OpenCV's `solvePnP` and calibration, SciPy's scrambled sequences.
+
+**Tests and mutation testing.** 324 tests check identities (exactness of rules on polynomials, agreement with libraries, analytic
+Jacobians against finite differences) and the design of the experiments. Their strength was measured by mutation testing: an error is
+inserted on purpose, and the tests should fail. A list of 98 known mutations is caught in full; random mutations were caught at 64 to 88%
+depending on the round and the files; of the 22 mutations written by the final reviewer, 8 first survived and are now caught. Tests miss what nobody
+thought of. The three serious errors that the final review found were not caught by any test (Appendix A).
+
+**Independent reviews.** One author wrote the code, the tests and the verdicts, so five independent reviews were run on copies of the
+project without the author's notes. The reviewers were AI models working from a written brief: one of the same family as the author, the
+others external. Two reviewed Project A in parallel, one reviewed it again, one reviewed B1 to B4, and a final one reviewed B5 to B8, A8 and
+the whole. Every review found real errors. Each finding was rechecked before acting on it, and predictions for the corrections were committed
+before the corrected code.
 
 # 3. Data
 
-<!-- Message: three sources, with different kinds of truth.
-- Synthetic (main): canonical MediaPipe face (468 points, rigid subsets of 6, 30, 100), poses, noise and outlier models
-  (A); head-motion signals with dt and gaps drawn from Sigillum statistics, copula of dt and gaps (B).
-- Sigillum (B1, B7): 97 sessions, 3 subjects, scenario labels, EMA-filtered yaw and pitch; pitfalls (EMA inversion,
-  placeholders, non-random missing frames). Table: B1 "Frames without head, by scenario".
-- Own recordings (A8, B8): Mac webcam, 2 people, 3 takes each, guided protocol with voice; calibration with a printed
-  chessboard; exclusions in notes.json. Consent; videos never leave the computer.
-Figure: B1 "Frame intervals and gaps". Must not claim: that 3 + 2 people are a population. -->
+Three sources give three different kinds of truth.
+
+**Synthetic data** are the main source, because only they have an exact truth. For Project A, poses of the MediaPipe canonical face
+seen by a known camera, with controlled noise and outliers (section 4). For Project B, head-motion signals made of fixations and turns
+with small sway. Their frame steps and gaps are drawn from the distributions measured in B1. Steps and gaps are drawn jointly through a Gaussian copula,
+because consecutive steps are correlated, and gaps follow the same definition as in the data, from the last valid sample to the next valid one.
+
+**Sigillum sessions** (B1, B7): 97 sessions of three people, about 152 000 frames, recorded by a screen-privacy system under scripted
+scenarios: safe, distracted (a phone), photographing, several viewers. Each frame holds a timestamp, the scenario label, whether a head was
+found, and yaw and pitch from MediaPipe's transformation matrix after an exponential moving average with $\alpha = 0.5$. Pitfalls handled by
+the reader: the filtered angles must be inverted ($x_k = 2y_k - y_{k-1}$), which amplifies rounding and is valid only between consecutive
+frames; angles are placeholders when no head was found; frames go missing far more often when distracted; sessions are split at
+restarts, backward steps and gaps over 1 s and never interpolated across; labels describe the scenario, not what happened at each
+frame. The data stay in their own repository. Our results contain aggregates only, sessions are numbered, and subjects are never named.
+
+**Our recordings** (A8, B8): six takes of about four minutes, two people (A and B), three takes each, two with glasses and one without,
+recorded on a laptop webcam at 1920×1080 and 30 frames per second. A script read by a synthetic voice guides each take: still; nine screen
+targets followed with the eyes; head turns, nods and tilts; a hand and a phone over the face; a phone looked at with the eyes only and with
+the head; natural use with phone cues at random times; the nine targets again. Every instruction is saved with its start and end. The
+camera was calibrated from 35 photos of a printed chessboard (A8). Automatic framing and video effects were switched off and checked
+before recording. A pilot take was used only to revise the script; one segment of one take was excluded because the person was still
+settling. Both people consented. The videos and photos show faces and never leave the recording computer.
+
+Neither real source is a population: three people in one case, two in the other, with scenario or instruction labels. Real-data results
+are demonstrations of what the methods do, not estimates of how they would perform on people in general.
 
 # 4. Project A: head pose from landmarks
 
@@ -894,7 +949,8 @@ error. Five scores, each the logistic $g$ of an angle: yaw; $\sqrt{\text{yaw}^2 
 vertical eyes; head plus both. A score is averaged over each instructed stretch (24 phone cues, 30 natural stretches, the first 1.5 s
 skipped) and judged by its AUC.
 
-**Prediction** (A8 prediction 7 and gaze predictions 1 to 3, committed before the recordings). Adding pitch separates the phone cues with
+**Prediction** (A8 prediction 7, committed before any recording; gaze predictions 1 to 3, committed after the pilot take and before
+the six takes analyzed here). Adding pitch separates the phone cues with
 AUC over 0.8 while yaw alone stays under 0.7. The horizontal iris ratio follows the targets with correlation over 0.9, the vertical one
 0.5 to 0.8. With the eyes only, the head pitch changes by under 10 degrees while the vertical ratio moves by over 3 standard deviations;
 with the head, the pitch changes by over 20. Head plus gaze gains at least 0.1 of AUC over head alone.
@@ -940,44 +996,150 @@ not a tested one. Two people and instructed cues make this a demonstration, not 
 
 # 6. Across the two projects
 
-<!-- Message: what the comparisons teach together.
-- Validated vs agreement: synthetic truth, OpenCV/LAPACK references, MediaPipe, instructions — four different things.
-- Conditioning, stability, uncertainty: kappa(J) and kappa(J)^2 (A3), scaling (A4, A7), covariance (A7, A8).
-- What transferred from synthetic to real: starts and solvers yes; outlier models and noise-based uncertainty no (A8);
-  gap handling mattered on both (B5, B7).
-- The application chain: pose error (A) is small next to gaps and labels in the index (B6, B7). -->
+**Validated against what.** Four kinds of reference appear in this report, and they support different claims. A synthetic truth
+validates accuracy, but only for the model that generated it. A library (LAPACK, SciPy, OpenCV) validates an implementation, not a choice
+of method: our calibration equals OpenCV's, which says our code is right, not that the camera model is. MediaPipe's own pose shares our
+landmarks and face model, so agreeing with it (A8) shows consistency, not accuracy. Instructions and scenario labels (B7, B8) say what a
+person was asked to do, not what they did. The strongest statements in this report are the synthetic ones; the real-data ones are
+deliberately weaker.
+
+**Conditioning, stability, uncertainty.** Three ideas that are easy to merge recur on both sides. Conditioning belongs to the
+problem: Hartley's normalization (A2) and the scaling of $J$ (A3, A4, A7) change the numbers we compute, and A3 shows that units alone can
+inflate $\kappa$ by seven orders of magnitude without making anything harder. Stability belongs to the algorithm: the normal equations
+square $\kappa$, QR does not (A3), and centering time is needed even for QR when $\kappa$ itself reaches $10^{24}$ (B4b). Uncertainty
+belongs to the data: a covariance turns noise into an error bar, and it is right only when the noise model is (A7 on synthetic data, A8
+on real data, where it failed).
+
+**What transferred to real data.** Some synthetic conclusions held on our recordings: LM from the previous frame is fast (6.2 iterations per frame), the calibration matters for distance and not for angles, and gaps matter more than quadrature (B5 and B7). Two did not: the
+outliers that motivated the robust losses (A5) did not appear in MediaPipe's output, and the independent-noise model behind the
+covariance (A7) did not describe the frame-to-frame variation (A8). A comparison under a model is only as useful as the model.
+
+**Where the error of the index comes from.** Following the pipeline end to end, the numerical errors shrink at every step. The
+inner step loses no digits at realistic poses (A3), the solvers converge to the minimizer (A4), and the quadrature rules agree within a
+fraction of a percentage point (B5, B7). Angle noise moves the index by about a tenth of a point (B6). Missing frames move it by several
+points, and how depends on why they are missing (B5); on real sessions, what is measured (pitch, missing frames) decides far more than
+any numerical choice (B7, B8). The numerical methods are not where this application fails; they are what makes that visible.
 
 # 7. Limits
 
-<!-- One page, plainly: few people (3 Sigillum, 2 own), labels are scenarios or instructions, no true pose on real data,
-synthetic models chosen by us (gap laws, noise), Python timings, landmark-to-index Monte Carlo propagation only partial,
-no PINN. List of what the report cannot claim (from the final review). -->
+- **People.** Three people in the Sigillum sessions, two in our recordings. No real-data result is a population estimate, and per-person
+  differences (B8, eyes only) cannot be separated from per-person habits.
+- **Labels.** Scenario labels and instruction times, not annotations of behavior. The delay between an instruction and the movement was
+  not measured; a fixed cut of 1.5 s was used and its sensitivity reported.
+- **No true pose on real data.** Accuracy is established only on synthetic problems; on recordings we measure agreement, residuals and
+  jitter.
+- **Synthetic models are ours.** The noise and outlier models (A), the signal generator and the laws of the gaps (B) were chosen by us,
+  partly from measured statistics. B5 shows how much a conclusion can depend on such a choice.
+- **Timings** are of Python code on one machine. Counts of evaluations are the comparable measure.
+- **Not covered.** The proposal planned a Monte Carlo propagation from landmark noise through the pose to the index; B6 propagates
+  angle noise and checks the landmark-to-angle step separately, but not end to end. No neural networks or PINNs. Dense LU with pivoting
+  is present only through the tridiagonal and rational reference solvers.
+- **What the report cannot claim:** a validated accuracy of pose or gaze on real people; false alarm rates of any real system;
+  thresholds that transfer between people, cameras or conditions; a general ranking of methods beyond the cases tried; that
+  quasi-Monte Carlo is useless in high dimension; that MediaPipe's errors are systematic or free of outliers; independence of frames or of
+  instructed stretches; blind confirmation of predictions that were partly seen.
 
 # 8. Conclusions
 
-<!-- Half a page: one line per project on the method to use and when; the three findings of the abstract. -->
+**Project A.** For the pose of a head from 30 landmarks, the methods to use are LM with Marquardt scaling, started from the previous
+frame or from a normalized DLT, with Cholesky for the inner step at realistic poses. LM costs what Gauss-Newton costs near the solution and
+reaches as far as the line-search methods from 150 degrees away. When outliers are expected, Tukey from a good start or Huber otherwise; the
+sandwich covariance of a Huber fit ranks poses by their error, but no fixed threshold transfers, and on real MediaPipe landmarks neither
+the outliers nor the noise model of the synthetic tests appeared.
+
+**Project B.** For the index, Thomas' algorithm for the spline system, linear filling of short gaps at the noise level of the data, a
+filter computed by the exact formula of its ODE, and the trapezoid on the samples. Every rule integrates far more accurately than the data
+allow, while the treatment of missing frames changes the index by several points. Antithetic pairs or a scrambled Sobol sequence estimate
+its mean; our shifted Halton does not. On real sessions, pitch and missing frames carry more information than any numerical refinement
+of a yaw-only index.
+
+**Three findings** stand out. Expected winners lost in instructive ways: LM and nonlinear CG reached far beyond the predicted basin,
+linear interpolation beat splines on noisy gaps, and an explicit integrator after a hole makes one amplified error rather than blowing up.
+Synthetic conclusions transfer only as far as their models: on real landmarks, robust losses and the covariance lost their motivation.
+And the review process mattered: independent reviews found real errors in code, tests and claims, among them a trial where adaptive
+quadrature missed a whole peak and a swap of axes in the eye model, and correcting them changed conclusions, not only numbers.
 
 # Appendix A. Errors found and corrected
 
-<!-- Table: error, how found (review, test, mutation), effect on results, fix, diary date. Includes: Wolfe stall, DLT sign,
-FR without restart, IRLS false convergence, Huber covariance (sandwich), B4b reused noise, biased delay, GS transient,
-Halton input, Simpson corner (later corrected again), adaptive Simpson, edge gaps, B8 eye axes, glasses flag.
-Shows the process; the professor values honesty about gaps. -->
+Each row was found, checked and corrected as recorded in the diary on the date given. Results in the main text are those after the
+corrections.
+
+| Step | Error | Found by | Effect | Correction | Date |
+|---|---|---|---|---|---|
+| A2 | Sign of the DLT matrix from $\det M$ flipped faces behind the camera | author, while testing | 14% of noisy cases | sign from positive depth | 2026-11-25 |
+| A4 | Line search stalled near the minimum with noise | author | first-order methods seemed to stall | decrease test tolerates $1000\,\varepsilon F$ | 2026-11-25 |
+| A4 | FR without restart | reviews 1 and 2 | FR failed from 150° (47%) | restart every 6 steps | 2026-11-25 |
+| A5 | IRLS reported convergence after a failed inner solve | reviews 1 and 2 | false successes | failed inner solves rejected | 2026-11-25 |
+| A7 | Covariance without the right Jacobian of the rotation | review 2 | small bias at large yaw | right Jacobian | 2026-11-25 |
+| A7 | Threshold and AUC mixed outlier groups | review 1 | the 0.965 mostly measured the presence of outliers | groups reported separately; conclusions redone | 2026-11-25 |
+| A7 | Inverse power stopped without certifying accuracy | review 2 | worst error $4\times10^{-3}$ | residual rule, two starts | 2026-11-25 |
+| A7 | "Huber covariance" was not that estimator's covariance | review 3 | calibration ratio 3.06 clustered | sandwich formula | 2026-11-25 |
+| tests | 9 of 45 mutations caught | review 1 | weak tests | identity tests; 98 of 98 known mutations | 2026-11-25 |
+| B4b | One noise realization reused in every trial | review of B1–B4 | noise left 0.47 instead of 0.58 | fresh noise, check from the weights | 2026-11-26 |
+| B1 | Generator correlation and gap definition differed from the data | review of B1–B4 | gaps too long | latent correlation 0.576; measured definition | 2026-11-26 |
+| B2 | Gauss-Seidel rate stated as a law; Young's ω stated too generally | review of B1–B4 | wording | measured rate; ω a candidate | 2026-11-26 |
+| B5 | Adaptive Simpson missed a whole peak of the spline | final review | one trial 0.24% instead of 19.1% | start at every knot; Romberg's early stop guarded | 2026-11-27 |
+| B5 | "Simpson stalls with \|yaw\|" and the $h^4$ explanation | final review | false explanations | lost order; pre-asymptotic grids | 2026-11-27 |
+| B6 | Halton conclusion generalized to all quasi-Monte Carlo | final review | wrong recommendation | scrambled sequences added | 2026-11-27 |
+| B7 | Holes at the edges of a run not counted as away | final review | AUC (d) 0.591 → 0.609 | window spans the whole run | 2026-11-27 |
+| B7 | Pitch masked before filling | final review | (e) and (d) saw different holes | fill first, one mask | 2026-11-27 |
+| B8 | Yaw and pitch subtracted from the wrong eye axes | final review | AUC head and eyes 0.950 → 0.996 | axes swapped back; ideal-sensor test | 2026-11-27 |
+| A8 | Calibration LM ran to its limit at rounding level | final review | 100 iterations, overflow | stopping rules | 2026-11-27 |
+| app | Private session angles served without names but without a switch | final review | exposure risk on a shared screen | off unless enabled | 2026-11-27 |
 
 # Appendix B. Coverage of the course
 
-<!-- Table: syllabus topic -> where (step, file) -> depth. Floating point (A1, A3, B4b); norms, eigenvalues, QR, SVD (A2, A3,
-A7); direct methods (A3, B2); Jacobi, GS, SOR (B2); Gershgorin, inverse power (A7, B2); interpolation and Runge (B3);
-splines and least squares (B2, B3, B4b, A4, A5, A8); gradient, CG (nonlinear), ADAM (A4); Newton-type methods (A4);
-quadrature (B5); Monte Carlo (B6); ODEs, RK, multistep (B4a). Not covered: PINN, dense pivoted LU as a comparison. -->
+| Topic | Where | Depth |
+|---|---|---|
+| Floating point, truncation, cancellation | A1 (finite differences, Rodrigues), A3, B4b | measured optima and digit loss |
+| Norms, condition numbers | A2, A3, A7, B4b | scaled against raw $\kappa$; $\kappa^2$ of the normal equations |
+| QR, SVD, eigenvalues | A2 (our SVD), A3, A7 | implemented; checked against LAPACK |
+| Direct methods: Cholesky, tridiagonal elimination | A3, B2 | implemented; dense pivoted LU not compared |
+| Jacobi, Gauss-Seidel, SOR | B2 | radii, bounds, non-normal transients |
+| Gershgorin, inverse power iteration | A7, B2 | a negative result for Gershgorin |
+| Interpolation: Lagrange, Newton, Runge, Chebyshev | B3 | stability, cost, noise |
+| Splines and least squares | B2, B3, B4b, A4, A5, A8 | natural and not-a-knot; linear and nonlinear LS; IRLS |
+| Gradient methods, CG, ADAM | A4 | nonlinear CG with Wolfe search; scaling; restarts |
+| Newton-type methods for nonlinear problems | A4 | Gauss-Newton and LM (not full Newton) |
+| Quadrature: composite, Romberg, adaptive | B5 | orders, corners, endpoint effects, a failure of adaptivity |
+| Monte Carlo, variance reduction, quasi-Monte Carlo | B6 | slopes, antithetic variates, Halton and scrambled sequences |
+| ODEs: Euler, Runge-Kutta, multistep | B4a | orders, stability regions, variable steps, a hole |
+| Neural networks, PINNs | – | not covered |
 
 # Appendix C. Reproducing the results
 
-<!-- Commands (README), seeds, environments (.venv, .venv-capture), which steps need private data (B1, B7, A8, B8),
-the UI (NMPROJ_PRIVATE), test and mutation commands. -->
+```
+uv venv --python 3.11 .venv
+uv pip install --python .venv/bin/python -r requirements.lock.txt
+.venv/bin/python -m pytest                        # 324 tests
+.venv/bin/python -m nmproj run A4                 # any of A1 to A8, B1 to B8 (and A4_tune); results in results/<step>/
+.venv/bin/python tools/mutations.py               # the 98 known mutations
+.venv/bin/python -m uvicorn app.server:app        # the interactive pages, synthetic data only
+```
+
+Every experiment fixes its seed and saves `report.json` (prediction, claims, tables, figures, recommendation) next to its data.
+B1 and B7 need the Sigillum sessions, whose folder is given in a local file that is not distributed. A8 and B8 need the recordings,
+which never leave the recording computer; their capture uses a separate environment (`tools/requirements-capture.lock.txt`). The pages
+show the private sessions only when the server is started with `NMPROJ_PRIVATE=1`. The full history of decisions, predictions and results
+is in `DIARY.md`.
 
 # References
 
-<!-- Hartley (normalized DLT), Zhang (calibration), Nocedal and Wright (LM, CG, Wolfe), Huber; Rousseeuw (MAD), Young
-(SOR), Trefethen (non-normal matrices; Runge, Chebyshev), Owen (scrambled QMC), Hairer-Norsett-Wanner (RK, AB2 variable step),
-Savitzky-Golay, MediaPipe Face Landmarker, Kingma-Ba (ADAM), course notes. -->
+- Hartley, R. (1997). In defense of the eight-point algorithm. *IEEE TPAMI* 19(6).
+- Hartley, R., Zisserman, A. (2004). *Multiple View Geometry in Computer Vision*, 2nd ed. Cambridge University Press.
+- Zhang, Z. (2000). A flexible new technique for camera calibration. *IEEE TPAMI* 22(11).
+- Nocedal, J., Wright, S. J. (2006). *Numerical Optimization*, 2nd ed. Springer.
+- Madsen, K., Nielsen, H. B., Tingleff, O. (2004). *Methods for Non-Linear Least Squares Problems*. DTU.
+- Kingma, D. P., Ba, J. (2015). Adam: a method for stochastic optimization. *ICLR*.
+- Huber, P. J., Ronchetti, E. M. (2009). *Robust Statistics*, 2nd ed. Wiley.
+- Golub, G. H., Van Loan, C. F. (2013). *Matrix Computations*, 4th ed. Johns Hopkins.
+- Higham, N. J. (2002). *Accuracy and Stability of Numerical Algorithms*, 2nd ed. SIAM.
+- Trefethen, L. N., Embree, M. (2005). *Spectra and Pseudospectra*. Princeton.
+- Trefethen, L. N. (2013). *Approximation Theory and Approximation Practice*. SIAM.
+- Young, D. M. (1971). *Iterative Solution of Large Linear Systems*. Academic Press.
+- Hairer, E., Nørsett, S. P., Wanner, G. (1993). *Solving Ordinary Differential Equations I*, 2nd ed. Springer.
+- Savitzky, A., Golay, M. J. E. (1964). Smoothing and differentiation of data by simplified least squares procedures. *Analytical Chemistry* 36(8).
+- Davis, P. J., Rabinowitz, P. (1984). *Methods of Numerical Integration*, 2nd ed. Academic Press.
+- Owen, A. B. (2013). *Monte Carlo Theory, Methods and Examples*. Online book.
+- Lugaresi, C. et al. (2019). MediaPipe: a framework for building perception pipelines. arXiv:1906.08172.
+- Course notes, Numerical Methods for Scientific Computing, 2026/27.
