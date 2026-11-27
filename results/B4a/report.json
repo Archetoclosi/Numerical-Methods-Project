@@ -1,9 +1,10 @@
 {
- "date": "2026-11-26",
+ "date": "2026-11-27",
  "seed": 20261203,
  "trials": 100,
  "prediction": "Orders 1, 1, 2, 4, 2 with the true input; RK4 falls to 2 with sampled input. Explicit Euler and Heun are stable for h/tau below 2, RK4 below 2.79, AB2 below 1, implicit and exact always; a 1 s hole with tau = 92 ms makes explicit methods blow up unless the filter restarts. The fixed-alpha EMA is implicit Euler with tau = h, so its time constant varies by about 25% with the jitter. With jitter the exact solution with linear input is closest to the continuous filter, implicit Euler the furthest among stable ones.",
  "predicted_in_advance": true,
+ "disclosure": "",
  "figures": [
   {
    "title": "Stability and a hole in the data",

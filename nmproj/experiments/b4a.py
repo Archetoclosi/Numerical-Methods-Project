@@ -68,7 +68,7 @@ def run(out=Path("results/B4a")):
     E = lambda m, g=False, rs=False: float(np.median(errs[m, g, rs]))
     SP = lambda m, rs=False: float(np.median(spike[m, rs]))
     SR = lambda m, rs=False: float(np.median(spike_ref[m, rs]))
-    q = signal.draw(signal.DT_QUANTILES, np.random.default_rng(1), 100000, signal.DT_CORRELATION)
+    q = signal.draw(signal.DT_QUANTILES, np.random.default_rng(1), 100000, signal.LATENT_CORRELATION)
     eff = {"implicit Euler reading, tau = h": np.quantile(q, [.05, .5, .95]), "exact reading, tau = -h / ln(1 - alpha)": np.quantile(q / np.log(2), [.05, .5, .95])}
 
     def draw(plt):

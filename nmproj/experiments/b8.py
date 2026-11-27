@@ -194,6 +194,7 @@ def claims(d):
     gain, gain_f = a["head and eyes"] - a["yaw and pitch"], f["head and eyes"] - f["yaw and pitch"]
     hx = [i["held_out_h"] for n, _, i in fits if n != "B_2"]
     bad = next(i["held_out_h"] for n, _, i in fits if n == "B_2")
+    vg = [(i["head_only_v"] - i["held_out_v"], n) for n, _, i in fits]
     return [
         ("Adding pitch to yaw separates the phone cues from natural use with AUC {b:.3f}, over the predicted 0.8; but yaw alone already reaches {y:.3f}, against the predicted under 0.7. Here people turned the head towards the phone, unlike the Sigillum sessions of B7 (0.55); our cues were instructed, not spontaneous.",
          {"b": a["yaw and pitch"], "y": a["yaw only"]}, a["yaw and pitch"] > 0.8 and a["yaw only"] > 0.7),
@@ -201,9 +202,10 @@ def claims(d):
          {"e": a["head and eyes"], "g": f["head and eyes"], "d": gain, "h": gain_f}, gain >= 0.1 and gain_f < 0.1),
         ("Not predicted: the two eye axes act differently. The horizontal eye direction alone lowers the AUC to {h:.3f}, the vertical one alone raises it to {v:.3f}. A hypothesis, not tested: in natural use the eyes move across the screen, which a horizontal angle counts as looking away.",
          {"h": a["head and horizontal eyes"], "v": a["head and vertical eyes"]}, a["head and horizontal eyes"] < a["yaw and pitch"] < a["head and vertical eyes"]),
-        ("On the last nine targets, four minutes after the calibration, head plus horizontal eyes points within {lo:.1f} to {hi:.1f} degrees RMS in five takes (head alone {ho:.1f} to {hh:.1f}); in B 2 the horizontal fit fails ({b2:.1f}). Vertically the error stays at {vlo:.1f} to {vhi:.1f} degrees, close to head alone.",
-         {"lo": min(hx), "hi": max(hx), "ho": min(i["head_only_h"] for _, _, i in fits), "hh": max(i["head_only_h"] for _, _, i in fits), "b2": bad, "vlo": min(i["held_out_v"] for _, _, i in fits), "vhi": max(i["held_out_v"] for _, _, i in fits)},
-         max(hx) < 5 and bad > 10),
+        ("On the last nine targets, four minutes after the calibration, head plus horizontal eyes points within {lo:.1f} to {hi:.1f} degrees RMS in five takes (head alone {ho:.1f} to {hh:.1f}); in B 2 the horizontal fit fails ({b2:.1f}). Vertically the error stays at {vlo:.1f} to {vhi:.1f} degrees, and the gain over head alone varies by take: from {gmin:.1f} degrees ({nmin}) to {gmax:.1f} ({nmax}).",
+         {"lo": min(hx), "hi": max(hx), "ho": min(i["head_only_h"] for _, _, i in fits), "hh": max(i["head_only_h"] for _, _, i in fits), "b2": bad, "vlo": min(i["held_out_v"] for _, _, i in fits), "vhi": max(i["held_out_v"] for _, _, i in fits),
+          "gmin": min(vg)[0], "nmin": min(vg)[1].replace("_", " "), "gmax": max(vg)[0], "nmax": max(vg)[1].replace("_", " ")},
+         max(hx) < 5 and bad > 10 and min(vg)[0] < 2 < 5 < max(vg)[0]),
         ("The horizontal iris ratio follows the screen targets with correlation {lo:.3f} to {hi:.3f} in every take, as predicted. The vertical one is weaker than predicted: {vlo:.2f} to {vhi:.2f}, under 0.5 in {nv} takes of six; one hypothesis, not tested here, is that the lids move with the eyes.",
          {"lo": min(rh), "hi": max(rh), "vlo": min(rv), "vhi": max(rv), "nv": sum(x < 0.5 for x in rv)}, min(rh) > 0.9 and sum(x < 0.5 for x in rv) >= 4),
         ("Asked to look at the phone with the eyes only, A keeps the head pitch still (change {a1:+.1f} to {a2:+.1f} degrees), B does not ({b1:+.1f} to {b2:+.1f}). Even for A the vertical iris ratio moves by only {v1:+.1f} to {v2:+.1f} standard deviations, not over 3 as predicted: on these takes it does not pick up the eyes looking down.",

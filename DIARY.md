@@ -871,3 +871,8 @@ Predictions for the rerun, committed before the code change:
    constant change by sampling noise only (under 1%).
 2. B2 on jittered nodes: Jacobi radius still 0.500 and Jacobi iterations within 2 of 39; Gauss-Seidel and SOR within 2 of 25 and 21;
    every other B2 claim keeps its verdict.
+Results of the rerun, against the predictions: both confirmed. B4a's quantiles of the effective time constant are unchanged to the printed
+digits. B2: Jacobi radius 0.500, iterations identical (39, 25, 21); the infinity-norm bound of Gauss-Seidel on the jittered nodes moves
+from 0.433 to 0.430 and the Gershgorin bound with a gap at a not-a-knot end from 0.91 to 0.92; every claim holds. B2's timing claim now
+says what the table shows (Jacobi slower up to 300 unknowns, about as fast as Thomas from 1000 up, no lasting advantage); B8's vertical
+claim gives the gain per take (0.5 degrees for B 1 to 7.3 for A 3). Tests: 324 pass.

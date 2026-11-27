@@ -21,7 +21,7 @@ PREDICTION = ("Gershgorin bounds the Jacobi radius by 1/2 for any spacing; with 
 def times(kind, n, rng):
     if kind == "uniform":
         return np.arange(n) * 0.064
-    t = np.r_[0.0, np.cumsum(signal.draw(signal.DT_QUANTILES, rng, n - 1, signal.DT_CORRELATION))]
+    t = np.r_[0.0, np.cumsum(signal.draw(signal.DT_QUANTILES, rng, n - 1, signal.LATENT_CORRELATION))]
     if kind == "gap in the middle":
         t[n // 2:] += 2.0
     elif kind == "gap at the end":
@@ -146,6 +146,8 @@ def claims(d):
          {"g": a("gap at the end", E, 300, "gersh"), "r": a("gap at the end", E, 300, "rho_j"), "j": a("gap at the end", E, 300, "jacobi_it"), "s": a("gap at the end", E, 300, "sor_it"), "t": a("gap at the end", N, 300, "sor_it")},
          a("gap at the end", E, 300, "gersh") > 0.8 and a("gap at the end", E, 300, "jacobi_it") <= 41 and a("gap at the end", E, 300, "sor_it") > a("gap at the end", N, 300, "sor_it") + 3),
         ("All iterative solutions are within {w:.0e} of Thomas, and Thomas within {l:.0e} of LAPACK.", {"w": worst, "l": lap}, worst < 1e-11 and lap < 1e-13),
-        ("Thomas gives the direct solution, to rounding, in two O(n) passes and is the cheapest of our sequential codes; our vectorized Jacobi is faster in Python above a few hundred unknowns ({j:.0f} against {t:.0f} µs at 1000), and LAPACK beats both ({l:.0f} µs).",
-         {"j": T[1000]["jacobi"], "t": T[1000]["thomas"], "l": T[1000]["lapack"]},
-         T[1000]["thomas"] < T[1000]["gauss_seidel"] and T[1000]["jacobi"] < T[1000]["thomas"] and T[1000]["lapack"] < T[1000]["jacobi"])]
+        ("Thomas gives the direct solution, to rounding, in two O(n) passes and is the cheapest of our sequential codes. Our vectorized Jacobi is slower up to 300 unknowns and "
+         "about as fast from 1000 up ({j1:.0f} against {t1:.0f} µs at 1000, {j3:.0f} against {t3:.0f} at 3000, {j10:.0f} against {t10:.0f} at 10000): no lasting advantage. LAPACK beats both ({l:.0f} µs at 1000).",
+         {"j1": T[1000]["jacobi"], "t1": T[1000]["thomas"], "j3": T[3000]["jacobi"], "t3": T[3000]["thomas"], "j10": T[10000]["jacobi"], "t10": T[10000]["thomas"], "l": T[1000]["lapack"]},
+         T[1000]["thomas"] < T[1000]["gauss_seidel"] and all(T[n]["jacobi"] > T[n]["thomas"] for n in (10, 30, 100, 300))
+         and all(0.7 < T[n]["jacobi"] / T[n]["thomas"] < 1.5 for n in (1000, 3000, 10000)) and T[1000]["lapack"] < T[1000]["thomas"])]
