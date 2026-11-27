@@ -55,8 +55,10 @@ siamo d'accordo, siamo coerenti, non necessariamente giusti."
 - **Revisioni indipendenti.** Cinque revisioni del codice più una della relazione, fatte da modelli AI su copie senza note. Ogni rilievo
   ricontrollato prima di agire.
 
-> **Attenzione.** La relazione dice che autore e revisori sono modelli AI ("uno della stessa famiglia dell'autore"). Preparati a spiegare
-> come hai lavorato tu e a commentare qualunque parte del codice e delle scelte: è la domanda più prevedibile di tutte.
+> **Attenzione.** La sezione 2 della relazione (paragrafo *Independent reviews*) dice in modo esplicito che i revisori erano modelli AI,
+> e che uno di loro era "of the same family as the author": da questo si deduce che anche l'autore è un modello AI, anche se non è
+> scritto apertamente. Preparati a spiegare come hai lavorato tu e a commentare qualunque parte del codice e delle scelte: è la domanda
+> più prevedibile di tutte.
 
 ---
 
