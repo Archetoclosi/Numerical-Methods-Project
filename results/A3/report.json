@@ -4,7 +4,13 @@
  "trials": 60,
  "prediction": "Cholesky errors grow like kappa squared, QR and SVD like kappa, when the residual is small. With a large residual all three grow like kappa squared. Cholesky fails near kappa 1e8. Scaling the columns changes kappa but not the errors. At realistic poses Cholesky is accurate enough and cheapest.",
  "predicted_in_advance": true,
- "figures": [],
+ "figures": [
+  {
+   "title": "Error of the step against the condition number",
+   "note": "Relative error of the Gauss-Newton step by Cholesky, QR and SVD, on random matrices and on two degenerate faces.",
+   "file": "errors_dark.png"
+  }
+ ],
  "tables": [],
  "recommendation": "Cholesky at realistic poses, QR near degeneracy.",
  "valid": true,

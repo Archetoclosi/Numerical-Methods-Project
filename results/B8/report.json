@@ -5,7 +5,13 @@
  "prediction": "From A8: adding pitch separates the phone cues from natural use with AUC over 0.8, yaw alone stays under 0.7. Gaze: the horizontal iris ratio follows the targets with correlation over 0.9, the vertical one 0.5 to 0.8; with the eyes only the head pitch changes by under 10 degrees while the vertical iris ratio moves by over 3 standard deviations, with the head it changes by over 20; head plus gaze gains at least 0.1 of AUC over head alone.",
  "predicted_in_advance": true,
  "disclosure": "Gaze predictions 1 and 2 were partly seen before this evaluation, while checking the quality of the takes (A_1) and the compliance of all takes; prediction 3 (the AUC gain) and A8 prediction 7 were not. No method or threshold was changed after those looks. After the final review, the eye fit was corrected (yaw and pitch had been subtracted from the wrong axes) and the analysis extended (horizontal and vertical eyes apart, held-out targets, common segments, per-take results, start cut); the numbers here are those after the correction.",
- "figures": [],
+ "figures": [
+  {
+   "title": "How well each score separates the phone cues",
+   "note": "Filled: AUC over the 54 instructions of all takes; open: over frames; grey: each take alone (twenty pairs or fewer). Dotted: chance.",
+   "file": "scores_dark.png"
+  }
+ ],
  "tables": [
   {
    "title": "Phone cues against natural use",

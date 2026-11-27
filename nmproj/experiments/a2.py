@@ -137,4 +137,5 @@ def run(out=Path("results/A2")):
           {"a": fail("small", 1.0, H), "b": fail("small", 1.0, "sqpnp")},
           fail("small", 1.0, H) > 0.5 and fail("small", 1.0, "sqpnp") < 0.05)],
         predicted_in_advance=False,
-        recommendation="Hartley costs little and helps conditioning; the linear pose is only a starting point.")
+        recommendation="Hartley costs little and helps conditioning; the linear pose is only a starting point.",
+        figures=[{"title": "Rotation error against noise", "note": "Median rotation error of the DLT variants against landmark noise, for 6, 30 and 100 points.", "file": "noise_dark.png"}])

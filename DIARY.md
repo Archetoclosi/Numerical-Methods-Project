@@ -838,3 +838,6 @@ comparison structure, a cross-project section, limits, conclusions, and appendic
 course and reproduction. Markdown with LaTeX math, PDF through pandoc; about 30 pages of main text. Missing material
 noted in the outline: figures for A8 and B8, a pipeline diagram, and the A2 and A3 figures, which exist but are not listed
 in their reports.
+Figures added for the report: A8 (yaw of one take against MediaPipe, with instruction bands; the difference is slow and stepwise),
+B8 (AUC per score with per-take points), the pipeline diagram (tools/pipeline_figure.py); the A2 and A3 figures are now listed
+in their reports. A8 and B8 re-run for this; their verdicts hold and their numbers did not change.

@@ -190,4 +190,5 @@ def run(out=Path("results/A3")):
          "{a:.0f} microseconds against {b:.0f} for QR and {c:.0f} for SVD, in our Python code; with NumPy's LAPACK calls the three take {l0:.0f}, {l1:.0f} and {l2:.0f}.",
          {"k": pose_k, "e": pose_e, "a": tm[60, C], "b": tm[60, Q], "c": tm[60, V], "l0": lapack["cholesky"], "l1": lapack["qr"], "l2": lapack["svd"]},
          pose_k < 20 and pose_e < 1e-13 and tm[60, C] < tm[60, Q] < tm[60, V])],
-        recommendation="Cholesky at realistic poses, QR near degeneracy.")
+        recommendation="Cholesky at realistic poses, QR near degeneracy.",
+        figures=[{"title": "Error of the step against the condition number", "note": "Relative error of the Gauss-Newton step by Cholesky, QR and SVD, on random matrices and on two degenerate faces.", "file": "errors_dark.png"}])

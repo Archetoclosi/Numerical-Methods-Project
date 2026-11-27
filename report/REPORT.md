@@ -27,7 +27,7 @@ corrected real errors. -->
 <!-- Message: the application motivates the problems; the subject is the comparison of methods.
 - The proposal (driver attention) and what the data allow: Sigillum is privacy in front of a screen, with features only
   (no landmarks, no video, EMA-filtered angles). State the gap between the two; the report does not validate a driving system.
-- Pipeline figure: landmarks -> PnP (A) -> yaw/pitch series -> gaps, filter, index D/T (B). New diagram, to draw.
+- Pipeline figure: report/figures/pipeline.png (tools/pipeline_figure.py).
 - Project A on single frames, Project B on the series: disjoint parts of the syllabus.
 - Reading guide: synthetic first (truth known), real data last (A8, B7, B8: agreement, not accuracy).
 Sources: proposta_progetti_NMSC.md sections 1-3; DIARY first entries (scope, BIWI not available). -->
@@ -70,7 +70,7 @@ No comparison of methods; it is the floating-point section of the syllabus. -->
 ## 4.2 A2. A linear start: DLT with and without Hartley normalization
 <!-- Message: normalization fixes conditioning (sigma1/sigma11 1.3e4 -> 7.1) but not the noise error at 30 points;
 it helps translation and at 100 points; 6 points are hopeless for a linear method (SQPnP as reference).
-Figure: results/A2/noise.png (not yet listed in report.json). Table: to build from summary.csv.
+Figure: results/A2/noise.png. Table: to build from summary.csv.
 Note: expectation, not prediction (A2 was run before the rule). -->
 
 ## 4.3 A3. The inner step: normal equations, QR, SVD
@@ -108,7 +108,7 @@ synthetic motivations for robust losses and the covariance did not carry over: n
 the frame-to-frame variation (0.94 vs 0.11 degrees).
 Tables: calibration; pose vs MediaPipe by yaw (not a validation); default camera (distance +23%); residuals and jitter
 (VIDEO tracking smooths 7 times; autocorrelation -0.46 and the AR(1) check); robust fits; starts.
-To add: one figure (e.g. yaw of one take, ours vs MediaPipe, with instruction bands) — no face images.
+Figure: results/A8/take.png (yaw of take A_1, ours vs MediaPipe, with instruction bands; the difference is slow and stepwise, not noise).
 Must not claim: absolute accuracy, that the error is systematic (a hypothesis), that robust fits are useless. -->
 
 # 5. Project B: the time series of the angles
@@ -161,7 +161,7 @@ Must not claim: a reliable alarm; pitch as a finding (exploratory). -->
 <!-- Message: on instructed cues yaw and pitch reach 0.88; both eye directions 0.996 over instructions (0.955 over frames);
 horizontal eyes alone hurt, vertical help; the vertical iris ratio barely moves when only the eyes look down.
 Tables: AUC by score and start cut; per take; eyes vs targets with held-out error; eyes-only vs head.
-To add: one figure (AUC per score with per-take points).
+Figure: results/B8/scores.png (AUC per score, over instructions and frames, per-take points).
 Disclosure: gaze predictions 1-2 partly seen before evaluation. Must not claim: a gaze measurement, significance. -->
 
 # 6. Across the two projects

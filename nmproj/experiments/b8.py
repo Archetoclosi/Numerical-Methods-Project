@@ -162,7 +162,24 @@ def run(out=Path("results/B8")):
         for r in tb["rows"]:
             print("  ".join(map(str, r)))
     d = dict(auc_seg=auc_seg, auc_frame=auc_frame, fits=fits, comply=comply, per_take=per_take)
+    def draw(plt):
+        fig, ax = plt.subplots(figsize=(9, 3.8), constrained_layout=True)
+        y = np.arange(len(SCORES))[::-1]
+        rng = np.random.default_rng(SEED)
+        for i, k in enumerate(SCORES):
+            pts = np.array([a[k] for _, a in per_take])
+            ax.scatter(pts, y[i] + rng.uniform(-0.18, 0.18, len(pts)), s=14, color="#8d98a8", zorder=2, label="one take, over instructions" if i == 0 else None)
+            ax.scatter(auc_frame[k], y[i], s=150, facecolors="none", edgecolors="#3987e5", lw=1.5, zorder=5, label="all takes, over frames" if i == 0 else None)
+            ax.scatter(auc_seg[SKIP][k], y[i], s=70, color="#3987e5", zorder=4, label="all takes, over instructions" if i == 0 else None)
+        ax.axvline(0.5, color="#8d98a8", lw=1, ls=":")
+        ax.set_yticks(y, SCORES)
+        ax.set(xlabel="AUC, phone cues against natural use", xlim=(0, 1.02))
+        ax.legend(frameon=False, fontsize=8, loc="lower left")
+        return fig
+
     report.save(out, SEED, len(Ts), PREDICTION, claims(d), tables=tabs, disclosure=DISCLOSURE,
+                figures=[report.figure(out, "scores", "How well each score separates the phone cues",
+                                       "Filled: AUC over the 54 instructions of all takes; open: over frames; grey: each take alone (twenty pairs or fewer). Dotted: chance.", draw)],
                 recommendation="Candidates for a phone cue on our takes: yaw and pitch, with both eye directions as a candidate addition; the horizontal one alone does not help. "
                                "The vertical iris ratio between the lids tracks the targets poorly; an eyeball fit is a plausible next step, not a tested one. "
                                "Two people and instructed cues: a demonstration, not a validation.")

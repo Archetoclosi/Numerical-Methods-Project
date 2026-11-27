@@ -71,7 +71,7 @@ def take_job(folder):
         res = camera.residuals(th, X, u, K)
         J = camera.jacobian(th, X, K)
         mp = Rotation.from_matrix(rec.mediapipe_rotation(tk.matrix[k])).as_rotvec()
-        row = dict(take=tk.name, frame=int(k), label=lab[k], it_warm=r.iterations, rms=float(np.sqrt(np.mean(res.reshape(-1, 2) ** 2) * 2)),
+        row = dict(take=tk.name, frame=int(k), t=float(tk.t[k]), label=lab[k], it_warm=r.iterations, rms=float(np.sqrt(np.mean(res.reshape(-1, 2) ** 2) * 2)),
                    cov=rel.scores(th, J, res)["covariance"], mp_angle=rotation_error_deg(th[:3], mp), dist=float(np.linalg.norm(th[3:])),
                    **dict(zip(("yaw", "pitch", "roll"), euler(th[:3]))), **dict(zip(("mp_yaw", "mp_pitch", "mp_roll"), euler(mp))))
         if j % 10 == 0:  # costlier comparisons on every tenth frame
@@ -112,7 +112,7 @@ def take_job(folder):
         jit[name + "_ac1"] = float(np.corrcoef(d2a[1:, 0], d2a[:-1, 0])[0, 1]) if len(A) > 5 else np.nan
         jit[name + "_cov"] = float(np.median(covs)) if covs else np.nan
         jit[name + "_cov_yaw"] = float(np.median(cov_yaw)) if cov_yaw else np.nan
-    return rows, dict(take=tk.name, **jit)
+    return rows, dict(take=tk.name, events=[(e[0], e[1], e[2]) for e in tk.kept_events()], **jit)
 
 
 def run(out=Path("results/A8")):
@@ -144,7 +144,7 @@ def run(out=Path("results/A8")):
     per = [[t, int(np.sum(np.array([r["take"] for r in rows]) == t)),
             f"{np.median(col('rms')[np.array([r['take'] for r in rows]) == t]):.1f}",
             f"{np.median(dy[(np.array([r['take'] for r in rows]) == t) & under45]):.1f}°"] for t in takes]
-    J = {k: np.array([j[k] for j in jit]) for k in jit[0] if k != "take"}
+    J = {k: np.array([j[k] for j in jit]) for k in jit[0] if k not in ("take", "events")}
     rms_clean = float(np.median(col("rms")[clean]))
     tabs = [cal["table"],
             report.table("Our pose against MediaPipe's, frames without occlusion", ["|yaw| (MediaPipe)", "Frames", "Median |yaw difference|", "Median angle between the rotations"],
@@ -180,7 +180,37 @@ def run(out=Path("results/A8")):
     ar = ar1_jitter(0.9)
     d = dict(ar=ar, med_under45=float(np.median(dy[under45])), ydr=ydr, drr=drr, cal=cal, by_bin=by_bin, within5=within5, yd=yd, dr=dr, rms=rms_clean, J=J, cov=float(np.median(col("cov")[clean])), hub=frac(hub, occl), tuk=frac(tuk, occl),
              itw=float(np.mean(col("it_warm")[sub])), itd=float(np.mean(col("it_dlt")[sub])))
+    show = takes[0]
+    T = np.array([r["take"] == show for r in rows])
+    ev = next(j["events"] for j in jit if j["take"] == show)
+
+    def draw(plt):
+        fig, axs = plt.subplots(2, 1, figsize=(10, 5.6), sharex=True, constrained_layout=True, gridspec_kw={"height_ratios": [3, 1.3]})
+        bands = {"yaw": "#3987e5", "pitch": "#c98500", "hand": "#d95926", "phone_cover": "#d95926", "phone_look": "#199e70"}
+        for ax in axs:
+            for lab_, a, b in ev:
+                if lab_ in bands:
+                    ax.axvspan(a, b, color=bands[lab_], alpha=0.12, lw=0)
+        t = col("t")[T]
+        axs[0].plot(t, col("mp_yaw")[T], color="#8d98a8", lw=2.5, label="MediaPipe matrix")
+        axs[0].plot(t, yaw[T], color="#3987e5", lw=1, label="LM, 30 landmarks, calibrated camera")
+        axs[0].set(ylabel="yaw (degrees)")
+        axs[0].legend(frameon=False, fontsize=8, loc="upper right")
+        axs[1].plot(t, yaw[T] - mpyaw[T], color="#3987e5", lw=0.8)
+        axs[1].axhline(0, color="#8d98a8", lw=0.8)
+        axs[1].set(ylabel="difference (degrees)", xlabel="time (s)", ylim=(-8, 8))
+        span = lambda lab_: next(((x[1], x[2]) for x in ev if x[0] == lab_), None)
+        marks = [("turns", span("yaw")), ("nods", span("pitch")), ("phone looks", span("phone_look"))]
+        if span("hand") and span("phone_cover"):
+            marks.append(("hand, phone over face", (span("hand")[0], span("phone_cover")[1])))
+        for name, ab in marks:
+            if ab:
+                axs[0].text((ab[0] + ab[1]) / 2, axs[0].get_ylim()[1], name, ha="center", va="bottom", fontsize=8)
+        return fig
+
     report.save(out, SEED, len(rows), PREDICTION, claims(d), tables=tabs,
+                figures=[report.figure(out, "take", f"One take, {show}: our yaw against MediaPipe's",
+                                       "Shaded: head turns (blue), pitch (amber), hand or phone over the face (red), looks at the phone (green). Not a validation: both fit the same landmarks to the same face.", draw)],
                 recommendation="On real MediaPipe landmarks: LM from the previous frame with the calibrated camera. The calibration matters for distance, hardly for angles. "
                                "Robust losses and the covariance angle, useful on the synthetic problems, did not show their use here; without a true pose we cannot say whether they would help, "
                                "only that the covariance does not describe the frame-to-frame variation, which points to a slow or systematic error.")

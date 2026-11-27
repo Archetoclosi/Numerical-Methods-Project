@@ -4,7 +4,13 @@
  "trials": 300,
  "prediction": "Normalization lowers the condition number by orders of magnitude, so rounding errors shrink. A common expectation is that the pose also becomes less sensitive to noise.",
  "predicted_in_advance": false,
- "figures": [],
+ "figures": [
+  {
+   "title": "Rotation error against noise",
+   "note": "Median rotation error of the DLT variants against landmark noise, for 6, 30 and 100 points.",
+   "file": "noise_dark.png"
+  }
+ ],
  "tables": [],
  "recommendation": "Hartley costs little and helps conditioning; the linear pose is only a starting point.",
  "valid": true,
