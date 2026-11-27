@@ -855,3 +855,19 @@ reproduction and references; about 16 000 words. Numbers come from the saved rep
 mutation rates are 64 to 88% (not 77 to 92), units inflate kappa by seven orders of magnitude (not eight), and no experiment measured whether
 LM lost the pose on the recordings, so that phrase was removed. The B8 prediction is attributed correctly: the gaze predictions were committed
 after the pilot take, before the six analyzed takes.
+
+## 2026-11-27 - Review of the report (GPT) and predictions for the corrections
+
+A review of `report/REPORT.md` against the saved results (`../nm-review-report/REVIEW.md`, not in the repository) found 24 groups of
+findings, none serious; each was rechecked on the files before acting. One is a code error: B2 and B4a pass the measured Pearson
+correlation 0.45 to `signal.draw`, which expects the latent copula parameter (0.576); the other steps use the latent one. Two saved claims
+say more than their tables: B2's "vectorized Jacobi faster above a few hundred unknowns" (true at 1000 only, slower at 3000 and 10000)
+and B8's "vertical error close to head alone" (A_3 drops from 12.1 to 4.8 degrees). The rest are wording, missing conditions and
+attributions in the report. The review also found that the corrections after the final review were not preceded by a separate commit of
+predictions (they are in 2195722 together with the code); section 2 claimed otherwise.
+
+Predictions for the rerun, committed before the code change:
+1. The copula changes only the correlation of consecutive steps, not their marginal distribution. B4a's quantiles of the effective time
+   constant change by sampling noise only (under 1%).
+2. B2 on jittered nodes: Jacobi radius still 0.500 and Jacobi iterations within 2 of 39; Gauss-Seidel and SOR within 2 of 25 and 21;
+   every other B2 claim keeps its verdict.
