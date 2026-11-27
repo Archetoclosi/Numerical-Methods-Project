@@ -894,3 +894,10 @@ only sampling can reach it; D/T is a mean deviation score, not the share of time
 takes of two consenting participants (user's choice), not of the authors. The A8 summary was shortened in sections 6 and 8.
 Not done: the B2 figure places the labels of the two steepest lines outside the plot; fixing it means rerunning B2, whose timings
 would change again, so it is left for the final run.
+
+## 2026-11-27 - Study guide for the oral exam
+
+`report/GUIDA_ORALE.md`, in Italian for the user (like TODO.md): the two-minute summary, what each data source can show, the three cases
+of predictions, one card per step (idea, theory, key numbers, verdict), 14 derivations to do at the board, 17 likely questions with
+outlines of answers (from the two last reviews and the report), weak points to state first, and a short glossary. Numbers are taken
+from the corrected report, which stays the authority.
