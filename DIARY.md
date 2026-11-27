@@ -830,3 +830,11 @@ was measured (DLT when there is no previous pose).
 
 **Not done, and why.** No measurement of the reaction delay after a cue, no annotation of the behavior independent of the instructions, no new subjects:
 they need new recordings. No full landmark-to-index Monte Carlo propagation (planned in the proposal, still partial).
+
+## 2026-11-27 - Report: structure
+
+`report/REPORT.md` holds the outline: introduction, method of work, data, one section per step (A1 to A8, B1 to B8) in the
+comparison structure, a cross-project section, limits, conclusions, and appendices on the errors found, the coverage of the
+course and reproduction. Markdown with LaTeX math, PDF through pandoc; about 30 pages of main text. Missing material
+noted in the outline: figures for A8 and B8, a pipeline diagram, and the A2 and A3 figures, which exist but are not listed
+in their reports.
