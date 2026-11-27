@@ -876,3 +876,21 @@ digits. B2: Jacobi radius 0.500, iterations identical (39, 25, 21); the infinity
 from 0.433 to 0.430 and the Gershgorin bound with a gap at a not-a-knot end from 0.91 to 0.92; every claim holds. B2's timing claim now
 says what the table shows (Jacobi slower up to 300 unknowns, about as fast as Thomas from 1000 up, no lasting advantage); B8's vertical
 claim gives the gain per take (0.5 degrees for B 1 to 7.3 for A 3). Tests: 324 pass.
+
+## 2026-11-27 - Report corrected after its review
+
+All findings of the report review were applied, after checking each on the files. Section 2 now separates the three cases of
+predictions (diary only for A1 to A6; committed before the code from the corrections of A onwards; B8 partly seen) and states that the
+corrections after the final review had no separate commit of predictions. Facts corrected: 97 of 98 known mutations (one equivalent),
+Hartley scales the model to sqrt(3), residual r = u - u_hat as in the code, A3 sweep to 1e14 and the median 0.155, A3's prediction that
+QR and SVD would lose their advantage (they did not), A6 has three gaps per motion and fails at 0.1 degrees, mean and median labels in A6
+and A8, B2 cases (uniform and jittered) kept apart, B6 gains are ratios of mean squared errors (12.5 is about 3.5 in RMS), B5 Romberg
+orders belong to the noisy spline, Appendix C step names. Conditions restored: IRLS inner tolerances, AB2's limit at constant step, B4b
+coverage, B5 quantiles of linear filling, sandwich as a local approximation with the scale fixed, AR(1) as the only correlated model
+checked, A7 and B3 predictions partly seen in reviewers' results, A8 calibration photos already checked before the predictions, B8's
+prediction named MediaPipe's pitch. Claims softened: robust fits on the recordings show no large change, which does not prove there were
+no outliers; the end-to-end error budget was not measured; the mean of D/T is a sum of one-dimensional integrals, so it is not true that
+only sampling can reach it; D/T is a mean deviation score, not the share of time over 20 degrees. The recordings are now described as
+takes of two consenting participants (user's choice), not of the authors. The A8 summary was shortened in sections 6 and 8.
+Not done: the B2 figure places the labels of the two steepest lines outside the plot; fixing it means rerunning B2, whose timings
+would change again, so it is left for the final run.

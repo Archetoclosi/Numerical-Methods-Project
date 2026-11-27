@@ -11,11 +11,13 @@ nonlinear least squares problem in six unknowns; Project B processes the resulti
 looking away. About forty methods are compared under equal conditions. The topics include normalized DLT; Cholesky, QR and SVD for the
 inner step; Gauss-Newton, Levenberg-Marquardt, gradient, nonlinear conjugate gradients and ADAM; robust losses; reliability scores and
 inverse iteration; tridiagonal solvers; interpolation; ODE integrators for a filter; local polynomial fits; quadrature; and Monte Carlo
-and quasi-Monte Carlo. Each comparison states a prediction before the experiment, on synthetic problems with known truth, and the
-results are then checked on real data without truth: 97 recorded sessions of three people and six takes of our own. Several expected
+and quasi-Monte Carlo. Each comparison states its prediction and how it was documented (exceptions to a prediction made in advance are
+declared), on synthetic problems with known truth; the results are then checked on real data without truth: 97 recorded sessions of three
+people and six takes of two consenting participants recorded for this project. Several expected
 winners lost: Levenberg-Marquardt and nonlinear CG reached far beyond the predicted basin, linear interpolation beat splines on noisy
-gaps, and the explicit integrators did not blow up after a hole. On real landmarks two synthetic motivations did not transfer: robust
-losses found no outliers, and the covariance did not describe the variation of the pose. Independent reviews found real errors, which
+gaps, and the explicit integrators did not blow up after a hole. On six real takes two synthetic motivations did not show: robust
+fits never differed from least squares by more than 5 degrees, which does not prove that no landmark was wrong, and the covariance did not
+describe the variation of the pose. Independent reviews found real errors, which
 were corrected and are reported.
 
 # 1. Introduction
@@ -38,11 +40,11 @@ polynomial fits, the quadrature of the index and Monte Carlo estimates of its un
 driving data. Sigillum stored features, not images or landmarks: yaw and pitch from MediaPipe's own pose, already filtered, with
 scenario labels. The report therefore does not validate a driving system. It compares methods on problems with known truth, and then asks
 what the comparisons say on the data that exist. A public head-pose benchmark (BIWI) was planned as ground truth but could not be
-obtained. To have landmarks at all, the two authors recorded six takes of their own with a calibrated webcam.
+obtained. To have landmarks at all, six takes of two consenting participants were recorded with a calibrated webcam.
 
 **What matters most.** The professor's stated priority is the comparison between methods; the application is context. Every
 comparison follows the same structure: the problem and why the pipeline needs it, the methods with their cost and assumptions, a
-prediction written before the experiment, the experiment under equal conditions, the results (a figure and a table), and a verdict that
+prediction (with its date and how it was documented), the experiment under equal conditions, the results (a figure and a table), and a verdict that
 explains any gap from the prediction. Results are reported as they came, including when the expected winner lost.
 
 **Reading guide.** Section 2 describes how the work was done, section 3 the data. Sections 4 and 5 hold the comparisons, synthetic first;
@@ -52,18 +54,23 @@ Appendix C explains how to reproduce it.
 
 # 2. How the work was done
 
-**Predictions before experiments.** For every step a prediction was written in a diary before the code that tests it, and from
-the corrections of Project A onwards it was committed to version control before that code. The diary records when a prediction came
-after the data: A2's expectation on noise, and the predictions of A1 to A6, whose precedence rests on the diary alone. It also records when
-a result was partly seen before its evaluation (two gaze predictions in B8). A refuted prediction is a result, and the report quotes each
-prediction as it was written.
+**Predictions before experiments.** Predictions were written in a diary, and each step states how its prediction was documented.
+Three cases differ. (1) For A1 to A6 the predictions were written before the code, but the diary was not yet under version control,
+so their precedence rests on the diary alone; A1 is a check with no prediction, and A2's expectation on noise was written after the
+results, as A2 says. (2) From the corrections of Project A onwards, and for B1 to B8, predictions were committed before the code that
+tests them; some corrective predictions had already been suggested by a reviewer's results, and are marked as such. (3) Two gaze
+predictions in B8 were written before the evaluation but after part of the data had been seen while checking the takes. The corrections
+after the final review had no separate commit of predictions. A refuted prediction is a result; the report summarizes each prediction
+and the diary holds the originals and their later corrections.
 
 **Verdicts checked by the code.** Each experiment ends with a verdict made of claims. A claim is a hand-written sentence, the measured
 numbers that fill it, and a boolean check that the numbers support it. If a rerun changes the data so that a claim no longer holds, the run
 says so and the claim must be rewritten. Recommendations are kept apart and carry no check. The final review noted the limit of this:
 the check is written by the same author as the sentence and does not prove it. It guards against silent drift, not against a wrong idea.
 
-**Equal conditions.** Within a comparison every method gets the same problems, starting points, tolerance and stopping rule.
+**Equal conditions.** Within a comparison every method gets the same data and, where it applies, the same starting points. A4 uses one
+stopping rule for all its solvers; where a step departs from this (the inner tolerances of IRLS in A5, the definition of failure in A6),
+the section says so.
 Hyperparameters, such as ADAM's rate, were tuned on problems separate from the test ones. Seeds are fixed, trials are many, and results are
 medians with quantiles. Costs are counted as evaluations of the residual and of the Jacobian as well as time, because times of Python code
 say little about compiled implementations.
@@ -74,15 +81,15 @@ references: LAPACK through NumPy and SciPy, OpenCV's `solvePnP` and calibration,
 
 **Tests and mutation testing.** 324 tests check identities (exactness of rules on polynomials, agreement with libraries, analytic
 Jacobians against finite differences) and the design of the experiments. Their strength was measured by mutation testing: an error is
-inserted on purpose, and the tests should fail. A list of 98 known mutations is caught in full; random mutations were caught at 64 to 88%
+inserted on purpose, and the tests should fail. A list of 98 known mutations is caught except one that is equivalent (it does not change the behavior); random mutations were caught at 64 to 88%
 depending on the round and the files; of the 22 mutations written by the final reviewer, 8 first survived and are now caught. Tests miss what nobody
 thought of. The three serious errors that the final review found were not caught by any test (Appendix A).
 
 **Independent reviews.** One author wrote the code, the tests and the verdicts, so five independent reviews were run on copies of the
 project without the author's notes. The reviewers were AI models working from a written brief: one of the same family as the author, the
 others external. Two reviewed Project A in parallel, one reviewed it again, one reviewed B1 to B4, and a final one reviewed B5 to B8, A8 and
-the whole. Every review found real errors. Each finding was rechecked before acting on it, and predictions for the corrections were committed
-before the corrected code.
+the whole. Every review found real errors. Each finding was rechecked before acting on it. After the first four reviews, predictions for the
+corrections were committed before the corrected code; after the final one, corrections and their checks went into a single commit.
 
 # 3. Data
 
@@ -90,15 +97,17 @@ Three sources give three different kinds of truth.
 
 **Synthetic data** are the main source, because only they have an exact truth. For Project A, poses of the MediaPipe canonical face
 seen by a known camera, with controlled noise and outliers (section 4). For Project B, head-motion signals made of fixations and turns
-with small sway. Their frame steps and gaps are drawn from the distributions measured in B1. Steps and gaps are drawn jointly through a Gaussian copula,
-because consecutive steps are correlated, and gaps follow the same definition as in the data, from the last valid sample to the next valid one.
+with small sway. Their frame steps and gaps are drawn from the distributions measured in B1. Consecutive steps are correlated through a
+Gaussian copula (latent parameter 0.576, which gives the measured Pearson correlation 0.45); gaps are drawn separately and follow the same
+definition as in the data, from the last valid head sample to the next one. B5 studies three other laws for the gaps.
 
 **Sigillum sessions** (B1, B7): 97 sessions of three people, about 152 000 frames, recorded by a screen-privacy system under scripted
 scenarios: safe, distracted (a phone), photographing, several viewers. Each frame holds a timestamp, the scenario label, whether a head was
 found, and yaw and pitch from MediaPipe's transformation matrix after an exponential moving average with $\alpha = 0.5$. Pitfalls handled by
 the reader: the filtered angles must be inverted ($x_k = 2y_k - y_{k-1}$), which amplifies rounding and is valid only between consecutive
 frames; angles are placeholders when no head was found; frames go missing far more often when distracted; sessions are split at
-restarts, backward steps and gaps over 1 s and never interpolated across; labels describe the scenario, not what happened at each
+restarts, backward steps and breaks of over 1 s between consecutive records, and never interpolated across (a gap of the head, between
+two records with a valid head and records without one in between, is a different thing and can be longer); labels describe the scenario, not what happened at each
 frame. The data stay in their own repository. Our results contain aggregates only, sessions are numbered, and subjects are never named.
 
 **Our recordings** (A8, B8): six takes of about four minutes, two people (A and B), three takes each, two with glasses and one without,
@@ -120,7 +129,7 @@ rotation $R(\omega)$ of Rodrigues' formula and the intrinsic matrix $K$,
 $$
 \hat u_i(\theta) = \pi\big(K\,(R(\omega) X_i + t)\big), \qquad \pi(x, y, z) = (x/z,\; y/z),
 $$
-and the pose minimizes $F(\theta) = \tfrac12 \lVert r(\theta) \rVert^2$ with $r = (\hat u_i - u_i)_{i=1..n} \in \mathbb{R}^{2n}$:
+and the pose minimizes $F(\theta) = \tfrac12 \lVert r(\theta) \rVert^2$ with $r = (u_i - \hat u_i)_{i=1..n} \in \mathbb{R}^{2n}$:
 a nonlinear least squares problem in six unknowns, solved once per frame. Its Jacobian $J = \partial r / \partial \theta$ is
 computed analytically. The derivative of $R(\omega)$ with respect to $\omega$ uses the right Jacobian of the rotation group,
 $\partial (R X) / \partial \omega = -R\,[X]_\times J_r(\omega)$, with $[\cdot]_\times$ the cross-product matrix.
@@ -161,7 +170,7 @@ projection as $u \sim M X$ with an unknown $3\times4$ matrix $M$ and takes the r
 of a $2n \times 12$ matrix $A$. The pose then follows from $M$ (rotation by orthogonal projection, sign by positive depth).
 
 **Methods.** Four variants of $A$: raw pixels; pixels with Hartley's normalization (points shifted to their centroid and scaled to
-mean distance $\sqrt2$, in the image and in the model); $K$ removed (normalized image coordinates); $K$ removed plus Hartley. The
+mean distance $\sqrt2$ in the image and $\sqrt3$ in the model); $K$ removed (normalized image coordinates); $K$ removed plus Hartley. The
 SVD is our own (Householder QR followed by one-sided Jacobi) and is checked against LAPACK. OpenCV's SQPnP, a nonlinear method that
 enforces the rotation constraints, is the reference. The quantity that measures conditioning is $\sigma_1/\sigma_{11}$, because
 $\sigma_{12}$ belongs to the solution and vanishes without noise.
@@ -202,7 +211,7 @@ enough information; the failure belongs to the 12-parameter linear model. A like
 constraints and minimizes an algebraic error on a shallow face.
 
 **Choice.** The DLT with $K$ removed and Hartley normalization is the start for A4 and A6 with 30 or 100 points. It is a start,
-not an estimate: from it LM reaches the minimizer (A6). The sign of $M$ was first taken from $\det M$, which flipped the face behind the
+not an estimate: from it LM reaches the minimizer (A6). The sign of $M$ was first taken from the determinant of its left $3\times3$ block, which flipped the face behind the
 camera in 14% of noisy cases. Positive depth replaced it before the results above were produced.
 
 ## 4.3 A3. The inner step: normal equations, QR, SVD
@@ -220,12 +229,12 @@ solved decides how many digits survive when $J$ is ill conditioned.
 
 **Prediction** (diary, 2026-11-25, before the code). At zero residual the Cholesky error grows like $\kappa^2$ (slope 2) and QR and
 SVD like $\kappa$ (slope 1). With a large residual the least squares problem itself has sensitivity $\kappa^2$, so all three show
-slope 2. Cholesky breaks down near $\kappa = \varepsilon^{-1/2} \approx 10^8$. Scaling the columns changes $\kappa$ but not the errors.
+slope 2 and lose their advantage. Cholesky breaks down near $\kappa = \varepsilon^{-1/2} \approx 10^8$. Scaling the columns changes $\kappa$ but not the errors.
 At realistic poses the scaled $\kappa$ is moderate and Cholesky is accurate enough and the cheapest. A seventh prediction, that a flat
 face moving away would become degenerate, was refuted on a first look before the experiment; a second family (a face squeezed towards a
 line) was added with its own prediction, written before it ran.
 
-**Experiment.** Random matrices of prescribed $\kappa$ from 1 to $10^{12}$, with zero residual and with a residual ratio from
+**Experiment.** Random matrices of prescribed $\kappa$ from 1 to $10^{14}$, with zero residual and with a residual ratio from
 $10^{-6}$ to 10; the two face families; realistic poses. 60 trials per case. Errors are measured in the scaled norm.
 
 ![Relative error of the step against the condition number, for the three methods.](../results/A3/errors.png)
@@ -237,13 +246,13 @@ $10^{-6}$ to 10; the two face families; realistic poses. 60 trials per case. Err
 | $10^2$ | $1.8\times10^{-13}$ | $1.5\times10^{-15}$ | $3.5\times10^{-15}$ |
 | $10^4$ | $1.3\times10^{-9}$ | $5.7\times10^{-14}$ | $1.5\times10^{-13}$ |
 | $10^6$ | $1.9\times10^{-5}$ | $7.3\times10^{-12}$ | $2.0\times10^{-11}$ |
-| $10^8$ | 0.16 | $9.0\times10^{-10}$ | $2.1\times10^{-9}$ |
+| $10^8$ | 0.155 | $9.0\times10^{-10}$ | $2.1\times10^{-9}$ |
 | $10^9$ | 17 (breakdown in 48%) | $7.0\times10^{-9}$ | $1.0\times10^{-8}$ |
 | time, 60 rows, our code | 19 µs | 56 µs | 555 µs |
 | time, 60 rows, NumPy/LAPACK | 4 µs | 10 µs | 9 µs |
 
 **Verdict.** At zero residual the slopes are 1.98 for Cholesky, 0.93 for QR and 0.92 for SVD, as predicted. With a large residual
-QR and SVD also rise to slope 1.86 and 1.87, but they lose only the slope, not the advantage. At $\kappa = 10^6$ with a residual equal
+QR and SVD also rise to slope 1.86 and 1.87, as predicted, but they lose only the slope, not the advantage, against the prediction. At $\kappa = 10^6$ with a residual equal
 to $\lVert J d\rVert$ they are still 34 times more accurate than Cholesky, and the factor is set by the residual: from $2\times10^6$ at a
 residual ratio of $10^{-6}$ down to 1.2 at a ratio of 10. This is the second term of the QR bound in the table above, made visible.
 Cholesky breaks down later than predicted: never at $10^8$, where its error is already 15%, and in 48% of cases at $10^9$.
@@ -251,7 +260,7 @@ Cholesky breaks down later than predicted: never at $10^8$, where its error is a
 Units alone are harmless. For a flat face moving away, raw $\kappa$ reaches $2\times10^8$ but the scaled $\kappa$ stays 3.7, and Cholesky
 keeps an error of $4\times10^{-16}$. Scaling leaves Cholesky and QR unchanged and improves our Jacobi SVD by a factor of 3.8. A real
 degeneracy (points near a line) makes the scaled $\kappa$ grow like the inverse width, and there Cholesky loses twice the digits. At
-realistic poses the scaled $\kappa$ is about 5 and every error stays within $2\times10^{-15}$.
+realistic poses the scaled $\kappa$ is about 5 and the median error of every method stays within $2\times10^{-15}$ (single trials up to $7\times10^{-15}$).
 
 **Choice.** Cholesky inside GN and LM at realistic poses: it is the cheapest of our codes (19 against 56 and 555 µs) and loses
 nothing there. QR near a true degeneracy. Our timings are for Python code and say little about compiled libraries, where the three
@@ -269,7 +278,7 @@ more than any other choice in Project A.
 | Method | Step | Cost per iteration | Assumes |
 |---|---|---|---|
 | Gauss-Newton (GN) | $J^\top J\,h = -J^\top r$, full step | one $r$, one $J$, a $6\times6$ solve | small residual, good start |
-| Levenberg-Marquardt (LM) | $(J^\top J + \lambda D^2)\,h = -J^\top r$, accepted if $F$ falls | as GN, plus rejected trials | none beyond smoothness |
+| Levenberg-Marquardt (LM) | $(J^\top J + \lambda D^2)\,h = -J^\top r$, accepted if $F$ falls | as GN, plus rejected trials | smoothness; a start in the basin of the wanted minimum |
 | Gradient descent (GD) | $p = -\nabla F$, strong Wolfe line search | several $r$, some $J$ | scaled variables |
 | Nonlinear CG, Fletcher-Reeves (FR) and Polak-Ribière+ (PR) | $p_k = -\nabla F_k + \beta_k p_{k-1}$, same line search, restart every 6 steps | as GD | as GD |
 | ADAM | moment estimates of $\nabla F$, fixed rate | one $r$, one $J$ | a tuned rate |
@@ -278,10 +287,10 @@ LM uses Marquardt's scaling ($D$ = column norms of $J$) and Nielsen's update of 
 variables $D\theta$, with $D$ taken at the start: rotation (radians) and translation (centimetres) differ in units, and raw variables are
 kept only as an ablation. The line search satisfies the strong Wolfe conditions with $c_1 = 10^{-4}$, $c_2 = 0.1$. ADAM's rate was tuned on
 problems separate from the test ones. The common stopping rule is a scaled gradient $\lVert D^{-1} J^\top r \rVert < 10^{-8}$ px, with at
-most 1000 iterations. A run succeeds when it ends within $10^{-3}$ degrees of the minimizer.
+most 1000 iterations. A run succeeds when it ends within $10^{-3}$ degrees of the reference minimizer, which is LM started from the
+true pose (a reference, not a certified global minimum).
 
-**Prediction** (diary, 2026-11-25, written before the A4 code; that diary entry predates the rule of committing predictions, so its
-precedence rests on the diary alone).
+**Prediction** (diary, 2026-11-25, before the code).
 GN and LM converge with order about 2 at zero residual, and GN becomes linear with a small ratio when there is noise. GD needs a few
 hundred iterations on scaled variables and fails within 1000 on raw ones. CG takes a few tens of iterations. ADAM with a constant rate does
 not reach the tolerance. LM's basin is at least as large as GN's beyond 45 degrees, and nobody is reliable beyond 90. Stopping on the
@@ -352,10 +361,12 @@ FR result and the 50% translation test were redone after review 2 (Appendix A), 
 residual a quadratic weight, so a few such points can pull the whole pose.
 
 **Methods.** M-estimators minimize $\sum_i \rho(\lVert r_i \rVert / s)$ over the landmarks, where $r_i \in \mathbb{R}^2$ is the
-residual of landmark $i$ and $s$ a robust scale (1.4826 times the median absolute deviation, updated at every pass). They are solved by
+residual of landmark $i$ and $s$ a robust scale (1.4826 times the median of the absolute residual components, which assumes they are
+centred at zero; updated at every pass). They are solved by
 iteratively reweighted least squares (IRLS): weights $w_i = \psi(z_i)/z_i$ from the current residuals, then a weighted LM solve, until
-the weights settle. Huber's loss ($c = 1.345$) is convex and grows linearly beyond $c$; Tukey's biweight ($c = 4.685$) redescends to a
-constant, so far points get zero weight but the problem is no longer convex. OpenCV's RANSAC, which searches among subsets of points
+the pose stops changing. Huber's loss ($c = 1.345$) is convex in the residual and grows linearly beyond $c$; Tukey's biweight ($c = 4.685$)
+redescends to a constant, so far points get zero weight. The pose problem is not convex in any case, since the projection is nonlinear;
+Tukey adds a nonconvex loss and makes the start matter even more. OpenCV's RANSAC, which searches among subsets of points
 instead of reweighting them, is a reference outside the comparison. An IRLS pass whose inner LM fails is rejected (a fault found by
 review 2, Appendix A).
 
@@ -364,9 +375,10 @@ degrades at once while Huber stays below 2 degrees up to 20 or 30%, then fails. 
 high fractions but depends on the start. IRLS costs 3 to 6 times the iterations of least squares.
 
 **Experiment.** 150 trials per case, 30 landmarks, 1 px noise, outliers from 0 to 50%, scattered or clustered. Each method starts 10
-degrees from the truth and, separately, from the DLT, which has seen the outliers too.
+degrees from the truth and, separately, from the DLT, which has seen the outliers too. Least squares uses LM with the common rule of A4;
+IRLS runs at most 5 LM iterations per pass with tolerance $10^{-6}$ and stops when the pose changes little.
 
-![Median rotation error against the share of outliers, start 10 degrees from the truth.](../results/A5/outliers.png)
+![Top: median rotation error against the share of outliers, start 10 degrees from the truth. Bottom: share of errors over 5 degrees.](../results/A5/outliers.png)
 
 *Table 4.5. Median rotation error (degrees), start 10 degrees away; share of errors over 5 degrees in brackets.*
 
@@ -387,8 +399,8 @@ as predicted, because the displaced points agree with each other and look like a
 over 5 degrees, against none with scattered ones. Tukey is the better loss from 5% scattered outliers on (20%: 0.66 against 0.89 degrees;
 40%: 0.85 against 1.96), and its dependence on the start is real. At 30% clustered it reaches 1.4 degrees from 10 degrees away, 10.6 from
 the DLT and 7.3 when started from Huber's answer. From the truth it gets even 40% clustered right (0.8). Good solutions exist, and the
-start decides whether a nonconvex loss finds them. Huber costs 3.1 times the LM iterations of least squares, at the low end of the
-prediction. At 20% scattered every loss constant tried, from 0.7 to 2 times the usual one, beats least squares. At 30% clustered the
+start decides whether a nonconvex loss finds them. With 20% scattered outliers Huber costs 3.1 times the LM iterations of least squares, at the low end of
+the prediction; the inner tolerances differ, so this ratio belongs to these settings, not to IRLS in general. At 20% scattered every loss constant tried, from 0.7 to 2 times the usual one, beats least squares. At 30% clustered the
 result depends strongly on the constant (Tukey from 0.8 to 15.5 degrees).
 
 **Choice.** Tukey from a good start when outliers are expected; Huber when the start is uncertain. Neither handles large clustered
@@ -400,19 +412,20 @@ occlusions: there RANSAC, a different idea, stays at 1 degree. A previous frame 
 and on what the DLT costs.
 
 **Methods.** LM from three starts: the DLT of the frame, the previous pose (warm start), and a fixed frontal pose at 60 cm. When there is
-no previous pose (the first frame, or after a lost one), the warm start uses the DLT, falling back to the fixed pose only when the DLT
-is unusable.
+no previous pose (the first frame), the warm start uses the DLT; after missing frames it keeps the last available pose. Only when the DLT
+is unusable does it fall back to the fixed pose.
 
 **Prediction** (diary, 2026-11-25, before the code). The warm start needs fewer iterations only for slow motion and ties at high speed.
 It always wins on total time, because the DLT costs much more than LM. The fixed start works with more iterations. With 6 points the
 DLT fails often and the warm start does not. After 0.5 s of lost frames the warm start needs more iterations but does not fail.
 
 **Experiment.** Smooth head motions at 16 frames per second (the Sigillum median interval is 64 ms), peak speeds from 20 to 600 degrees
-per second, 1 px noise; 20 motions of 100 frames per case; a 0.5 s gap in each motion.
+per second, 1 px noise; 20 motions of 100 frames per case; in the cases with gaps, three gaps of 8 frames (0.5 s) in each motion. A run fails when
+it ends more than 0.1 degrees from the reference pose (A4 used $10^{-3}$ degrees, so the rates of the two steps are not the same measure).
 
 ![LM iterations against peak head speed, for the three starts.](../results/A6/iterations.png)
 
-*Table 4.6. Mean LM iterations and time per frame (30 points unless stated).*
+*Table 4.6. Mean LM iterations and median time per frame (30 points unless stated).*
 
 | Start | 20 deg/s | 600 deg/s | after a 0.5 s gap (200 deg/s) | 6 points, 20 deg/s | time per frame |
 |---|---|---|---|---|---|
@@ -426,7 +439,7 @@ Python Jacobi SVD and 0.11 ms with LAPACK, which brings the totals to 0.46 again
 not in general. The fixed start never failed, also on 2000 hard independent frames (yaw up to 85 degrees, 40 to 100 cm, off axis): 0% of
 failures with 30 points and 0.05% with 6, well below the bounds predicted after the reviews. This reflects LM's wide basin (A4). With 6
 points the DLT start fails in 1.5% of frames, less than predicted, at the price of 10 to 12 iterations. After a 0.5 s gap the warm start
-needs more iterations (7.0 against 5.0 at 200 deg/s) and never fails in the 60 gaps of each case.
+needs more iterations (7.0 against 5.0 at 200 deg/s) and never fails in the 60 gaps of each case (20 motions, three gaps each).
 
 **Choice.** The previous pose; when there is none, the DLT, with the fixed pose as its fallback. This is the path measured here, and the
 one used on our recordings (A8, where it saves 1.3 iterations per frame).
@@ -437,14 +450,19 @@ one used on our recordings (A8, where it saves 1.3 iterations per frame).
 is a threshold on the eye width in the image. Which score actually ranks poses by their error?
 
 **Methods.** Scores of a fitted pose: raw and scaled $\kappa(J)$; the smallest singular value of the scaled $J$; the residual scale $s$;
-the eye width; and the covariance angle, the root mean square angular error predicted by the local covariance,
+the eye width; and the covariance angle, the root mean square angular error predicted by the local covariance (an RMS angle, not
+the standard deviation of yaw),
 $\sqrt{\operatorname{tr}\big(J_r C_{\omega\omega} J_r^\top\big)}$ with $C = s^2 (J^\top J)^{-1}$ for least squares. For Huber the
-covariance is the sandwich $M^{-1} B M^{-1}$, with $M$ the derivative of the estimating equation and $B = s_\psi^2 J^\top J$. A bad
+covariance is a sandwich $M^{-1} B M^{-1}$ in the local linearization of the residuals, with the scale and the threshold held fixed:
+$M \approx \sum_i J_i^\top D\psi_i J_i$ (second derivatives of the residuals dropped) and $B \approx s_\psi^2 J^\top J$, which also assumes
+independent scores with a common isotropic covariance. Its calibration is checked on the synthetic groups below. A bad
 pose has a rotation error over 5 degrees; a score is judged by the area under its ROC curve (AUC). For the smallest eigenvalue of
 the scaled $J^\top J$: Gershgorin's discs as a cheap bound, inverse power iteration (two starts, residual stopping rule), our SVD, and
 LAPACK as reference.
 
-**Prediction** (committed before the redone code, after review 1 and 2; the original A7 conclusions were withdrawn, Appendix A).
+**Prediction** (committed before the redone code, after reviews 1 and 2; the original A7 conclusions were withdrawn, Appendix A).
+Two of these predictions had already been seen in the reviewers' results, and the diary marks them so: the AUC of the Huber covariance
+(0.95 in review 1) and the iterations of inverse power (12 to 15 under the old rule).
 With Huber the covariance reaches AUC at least 0.85 with outliers. One threshold does not transfer: in at least one group it rejects over
 half of the good poses. With a face 10% wider than the model the AUC drops below 0.8. Off axis the inverse power has a median under 20
 iterations and is less than 5 times faster than our SVD. After review 3, for the sandwich: calibration ratio between 0.9 and 1.15
@@ -487,7 +505,7 @@ for these matrices; this is a negative result worth stating. Inverse power needs
 predicted 20, and is only 1.1 times faster than our SVD; LAPACK is about 70 times faster than both.
 
 **Choice.** Huber with the sandwich covariance angle when outliers are expected, read as a local uncertainty that assumes the right face,
-camera and independent noise. Not as a fixed threshold across conditions. Section 4.8 shows that on real landmarks this assumption fails.
+camera and independent noise. Not as a fixed threshold across conditions. Section 4.8 shows that on our six takes this assumption does not hold.
 
 ## 4.8 A8. The methods on our recordings
 
@@ -502,26 +520,27 @@ frame: LM with 30 landmarks and the calibrated camera, started from the previous
 camera; the DLT start on every tenth frame; MediaPipe's own transformation matrix converted to our frame
 ($R = C\,\hat R_{\text{MP}}\,C$ with $C = \mathrm{diag}(1,-1,-1)$ and its isotropic scale removed).
 
-**Prediction** (committed before any recording, 2026-11-26). Calibration within 1% of OpenCV on the focal length, held-out photos within
+**Prediction** (committed before any video was recorded, 2026-11-26; the calibration photos had already been taken and checked with
+OpenCV, which gave the focal length 1449.7 px). Calibration within 1% of OpenCV on the focal length, held-out photos within
 1 px. Agreement with MediaPipe within 5 degrees in yaw under 45 degrees, worse near the profile. The default camera changes yaw by under 2
 degrees but distance by over 20%. Residuals 3 to 10 px, and the covariance angle too small. With the hand or phone over the face, Huber or
 Tukey move the pose by over 5 degrees in at least a third of the frames. The previous-pose start needs fewer iterations than the DLT.
 
-![Yaw of one take, our LM fit against MediaPipe's matrix; bottom, their difference.](../results/A8/take.png)
+![Yaw of one take, our LM fit against MediaPipe's matrix; bottom, their difference (LM minus MediaPipe).](../results/A8/take.png)
 
 *Table 4.8. Results on the recordings (medians unless stated).*
 
 | Quantity | Value |
 |---|---|
-| Focal length, ours / OpenCV | 1449.7 / 1449.7 px (RMS 0.734 px both); held-out photos median 0.54, worst 1.51 px |
+| Focal length, ours / OpenCV | 1449.7 / 1449.7 px (RMS 0.734 px both); held-out photos (camera from the other photos, pose of the left-out photo refitted) median 0.54, worst 1.51 px |
 | Yaw within 5° of MediaPipe, clean frames under 45° | 100% (median difference 0.8°; profile 1.5°) |
 | Default camera: yaw change, distance ratio | 0.41°, 1.23 |
 | Residual per landmark, clean / occluded | 5.9 / 6.4 px |
-| Still frames, frame by frame: yaw sd predicted by the covariance / observed jitter | 0.94° / 0.11° |
+| Still frames, frame by frame: yaw sd predicted by the covariance / jitter estimated from second differences | 0.94° / 0.11° |
 | Lag-1 autocorrelation of the yaw second differences (independent noise: −0.67) | −0.46 |
 | Landmark jitter while still, tracking (VIDEO) / frame by frame (IMAGE) | 0.05 / 0.34 px |
-| Huber or Tukey over 5° from least squares, occluded frames | 0% |
-| LM iterations, previous frame / DLT start | 6.18 / 7.47 |
+| Huber or Tukey over 5° from least squares, occluded frames (rounded share) | 0% |
+| LM iterations, previous frame / DLT start (means; medians 6 / 7) | 6.18 / 7.47 |
 
 **Verdict.** Our calibration matches OpenCV to the digits shown, as predicted. Held-out photos reproject with median 0.54 px but up to
 1.51, so the 1 px bound holds for most photos, not all. Our yaw agrees with MediaPipe's within 5 degrees on all clean frames under 45
@@ -529,30 +548,33 @@ degrees. This is not a validation: both fit the same landmarks to the same canon
 puts the head 23% farther away, as predicted. The warm start saves 1.3 iterations per frame, as predicted.
 
 Two predictions failed, and both failures matter for the project. The covariance does not describe the frame-to-frame variation: it
-predicts a yaw standard deviation of 0.94 degrees on still frames, while the yaw jitters by 0.11. Correlated noise cannot explain the gap.
-The second differences have autocorrelation −0.46, and a simulation shows that AR(1) noise never exceeds −0.5 and would bias the jitter
-estimate by under 4 times even at correlation 0.9, short of the factor 8 observed. A slow or systematic error remains, visible in the
+predicts a yaw standard deviation of 0.94 degrees on still frames, while the jitter estimated from second differences is 0.11; that
+estimate does not see slow components. AR(1) noise does not explain the gap: the second differences have autocorrelation −0.46, AR(1)
+noise never goes above −0.5, and at correlation 0.9 it would bias the jitter estimate by under 4 times, short of the factor 8 observed.
+These checks do not rule out more general models of correlated noise. A slow or systematic error remains, visible in the
 figure as a stepwise difference from MediaPipe; the data cannot tell which. A plausible hypothesis, not tested, is that MediaPipe's landmarks do not follow a rigid
-canonical face. With the hand or phone over the face, the robust fits move the pose by over 5 degrees in none of the frames: they find no
-outliers of the kind simulated in A5. Another hypothesis, not checked, is that MediaPipe draws a plausible whole face even when part of it
+canonical face. With the hand or phone over the face, the robust fits move the pose by over 5 degrees in none of the frames (to the rounding of
+the share): the effect of the outliers simulated in A5 does not show. This does not prove that no landmark was wrong, nor rule out errors
+common to all the fits. Another hypothesis, not checked, is that MediaPipe draws a plausible whole face even when part of it
 is covered. Which pose is right cannot be told without a true pose. MediaPipe's tracking also smooths its landmarks seven times, so
 consecutive frames are not independent.
 
 **Choice and consequence.** On real MediaPipe landmarks: LM from the previous frame with the calibrated camera. The calibration matters
-for distance, hardly for angles. Two synthetic motivations did not carry over: robust losses found no outliers to remove, and the
-covariance angle did not describe the variation of the pose. Without a true pose we cannot say whether they would help; we can say that
+for distance, hardly for angles. Two synthetic motivations did not show on these six takes: robust fits never moved the pose by over
+5 degrees, and the covariance angle did not describe the variation of the pose. Without a true pose we cannot say whether they would help; we can say that
 A5 and A7 rest on a noise model that these landmarks do not follow.
 
 # 5. Project B: the time series of the angles
 
 **The problem.** Project A gives one pose per frame. Project B works on the resulting series of angles, $\theta(t_k)$, with three
 properties that the textbook methods do not assume: the steps $h_k = t_{k+1} - t_k$ vary, frames go missing in runs, and the stored
-angles have already been filtered. The end product is a distraction index: the time spent looking away over a window,
+angles have already been filtered. The end product is a distraction index, a time spent looking away weighted by a smooth score $g$,
 $$
 D = \int_{t_0}^{t_1} g\big(\theta(t)\big)\,dt, \qquad g(\theta) = \tfrac12\Big(1 + \tanh\frac{\sqrt{\theta^2 + 1} - 20}{2 \cdot 3}\Big),
 $$
 a smooth step at 20 degrees of $|\theta|$ (rounded by 1 degree so that $g$ has no corner; see B5), reported as $D/T$ with $T$ the time
-covered. Every step of B is a choice in computing it: how to fill the gaps (B2, B3), how to filter (B4a, B4b), how to integrate (B5), how
+covered. $D/T$ is the mean of $g$ over the window ($g(0) \approx 0.002$, $g(20) \approx 0.5$): a mean deviation score, not the exact share of
+time over 20 degrees, and not a validated measure of distraction. Every step of B is a choice in computing it: how to fill the gaps (B2, B3), how to filter (B4a, B4b), how to integrate (B5), how
 uncertain the result is (B6), and what it tells on real sessions (B7, B8).
 
 ## 5.1 B1. What the recorded series look like
@@ -564,11 +586,13 @@ steps, gaps and noise, and it records the pitfalls of the data.
 distracted, photographing, several viewers, none), whether a head was found, and yaw and pitch from MediaPipe's matrix, already filtered
 by an exponential moving average $y_k = \alpha x_k + (1-\alpha) y_{k-1}$ with $\alpha = 0.5$. The raw angle is recovered as
 $x_k = 2y_k - y_{k-1}$, which amplifies rounding and is valid only between consecutive frames. Sessions are split at restarts, negative
-steps and gaps over 1 s, and never interpolated across.
+steps and breaks of over 1 s between consecutive records, and never interpolated across. The gaps measured below are gaps of the head:
+from the last record with a valid head to the next one, with records without a head in between; they can be longer than 1 s.
 
 **Prediction** (committed before the code, 2026-11-25). Over half of the gaps last under 0.25 s, but over half of the missing time is
 in gaps over 1 s. The recovered yaw has noise under 0.5 degrees in safe frames, 2 to 4 times that of the stored yaw (2.68 for ideal
-white noise). Consecutive frame intervals are almost uncorrelated.
+white noise). Consecutive frame intervals are almost uncorrelated. The session and frame counts and the share of frames without a
+head were already known when this was written.
 
 ![Distributions of frame intervals and gap durations, all sessions.](../results/B1/distributions.png)
 
@@ -580,13 +604,13 @@ white noise). Consecutive frame intervals are almost uncorrelated.
 | Correlation of consecutive intervals, median over sessions | 0.45 |
 | Gaps up to 0.25 s: share of gaps / of missing time | 63% / 10% |
 | Gaps over 1 s: share of gaps / of missing time | 11% / 76% |
-| Yaw noise in safe frames, stored / recovered | 0.145° / 0.391° (ratio 2.58) |
+| Yaw noise in safe frames, stored / recovered | 0.145° / 0.391° (median of the per-session ratios 2.58) |
 | Frames without a head: safe / distracted / photographing | 15.7% / 42.5% / 34.5% |
 
 **Verdict.** Gaps are short in number and long in time, as predicted: 63% of them last up to 0.25 s, but 76% of the missing time is in
 gaps over 1 s. The recovered yaw has 0.39 degrees of noise in safe frames, 2.58 times the stored one, close to the 2.68 of white noise.
-Consecutive frame intervals are correlated (0.45), against the prediction, so the synthetic generator draws them jointly (a Gaussian
-copula with that correlation). The finding that matters most for B is that missing frames depend on behavior: 42.5% of the frames are
+Consecutive frame intervals are correlated (0.45), against the prediction, so the synthetic generator correlates them through a
+Gaussian copula (latent parameter 0.576, which gives that Pearson correlation). The finding that matters most for B is that missing frames depend on behavior: 42.5% of the frames are
 without a head in distracted scenarios against 15.7% in safe ones. An index that ignores gaps will undercount distraction unless its rule
 for gaps accounts for this (B5, B7). Scenario labels describe what the person was asked to do, not what they did at each frame.
 
@@ -612,28 +636,31 @@ conditions.
 
 ![Left: residual against iteration for one system with 300 jittered nodes. Right: time against size.](../results/B2/convergence.png)
 
-*Table 5.2. Iterations to a relative residual of $10^{-12}$ and time per solve (298 unknowns, jittered, natural ends).*
+*Table 5.2. Iterations to a relative residual of $10^{-12}$ and time per solve (298 unknowns, natural ends unless stated).*
 
 | | Thomas | Jacobi | Gauss-Seidel | SOR | LAPACK |
 |---|---|---|---|---|---|
-| radius (theory) | – | 0.500 | 0.250 | about 0.07 | – |
-| iterations | direct | 39 | 25 | 21 | direct |
-| residual ratio per step, measured | – | – | 0.327 | – | – |
-| time, 300 unknowns | 122 µs | 245 µs | 2795 µs | 2551 µs | 15 µs |
+| radius, uniform nodes (theory) | – | 0.500 | 0.250 | about 0.07 | – |
+| iterations, uniform / jittered | direct | 39 / 39 | 25 / 25 | 21 / 21 | direct |
+| Gauss-Seidel residual ratio per step (infinity-norm bound), uniform | – | – | 0.328 (0.333) | – | – |
+| same, jittered | – | – | 0.327 (0.430) | – | – |
+| time, 300 jittered unknowns | 135 µs | 245 µs | 2980 µs | 2758 µs | 14 µs |
 | not-a-knot, gap at the end: iterations | direct | 39 | 25 | 27 | direct |
 
 **Verdict.** Gershgorin's bound of 1/2 is attained (radius 0.500) and Jacobi takes 39 iterations, as predicted. Gauss-Seidel and SOR
-take 25 and 21 instead of about 20 and 12. Gauss-Seidel shrinks the residual by 0.33 per step, which matches its infinity-norm bound 1/3
-and not its spectral radius 1/4. The iteration matrices are not normal, so over a finite number of steps the error follows the norm, not
-the radius; the radius governs only the asymptotic rate. NumPy's eigenvalues of these matrices even drift from the exact $\rho_J^2$. SOR
-therefore saves 16% of Gauss-Seidel's iterations, not half, and the best $\omega$ of a scan gives 22 against 21. A long gap next to a
-not-a-knot end raises the Gershgorin bound to 0.91, yet the Jacobi radius stays 0.500 and Jacobi still takes 39 iterations. SOR suffers
+take 25 and 21 instead of about 20 and 12. On uniform nodes Gauss-Seidel shrinks the residual by 0.328 per step, close to its
+infinity-norm bound 1/3 and well above its spectral radius 1/4; on jittered nodes the ratio is 0.327 with a bound of 0.430. The iteration
+matrices are not normal, so over a finite number of steps the residual can shrink more slowly than the radius says, depending on the
+starting error; the radius governs only the asymptotic rate, and the bound does not set the ratio. NumPy's eigenvalues of these matrices even drift from the exact $\rho_J^2$. SOR
+therefore saves 16% of Gauss-Seidel's iterations, not half, and the best $\omega$ of a scan gives 22 against 21 (uniform nodes). A long gap next to a
+not-a-knot end raises the Gershgorin bound to 0.92, yet the Jacobi radius stays 0.500 and Jacobi still takes 39 iterations. SOR suffers
 instead (27 against 21), because Young's formula assumes properties that this matrix does not have: it is only a candidate there. All
 iterative solutions agree with Thomas within $10^{-12}$, and Thomas with LAPACK within $2\times10^{-16}$.
 
 **Choice.** Thomas: a direct solution to rounding in two $O(n)$ passes, safe without pivoting because the matrix is strictly diagonally
 dominant with both end conditions. The iterative methods are a lesson on non-normal convergence, not a practical option here. Our
-vectorized Jacobi is faster than our Thomas in Python above about 1000 unknowns, and LAPACK beats both by an order of magnitude.
+vectorized Jacobi is slower than our Thomas up to 300 unknowns and about as fast from 1000 up, with no lasting advantage; LAPACK beats
+both by an order of magnitude.
 
 ## 5.3 B3. Filling gaps: Lagrange, Newton, Chebyshev, splines
 
@@ -641,7 +668,7 @@ vectorized Jacobi is faster than our Thomas in Python above about 1000 unknowns,
 meaningful at all?
 
 **Methods.** Hold the last value; linear interpolation; polynomials through $k$ samples on each side (cubic $k=2$, degree 5 $k=3$,
-degree 7 $k=4$), in Lagrange and Newton form; natural and not-a-knot splines over 2 s of context. Chebyshev nodes illustrate the Runge
+degree 7 $k=4$), in Lagrange and Newton form; natural and not-a-knot splines over up to 2 s of context on each side of the gap. Chebyshev nodes illustrate the Runge
 phenomenon; they need samples at chosen times, so they are possible only after resampling.
 
 **Prediction** (committed before the code). Lagrange and Newton agree to rounding, and Newton adds a node in $O(n)$.
@@ -652,7 +679,7 @@ than splines. The next divided difference estimates the error within a factor 10
 **Experiment.** 300 synthetic head signals per case, one gap each from 0.1 to 4 s; noise 0, 0.05 and 0.4 degrees (white), and 0.4
 degrees correlated (AR(1), 0.8) as a sensitivity test.
 
-![Median error inside the gap against gap duration, white noise of 0.4 degrees.](../results/B3/gaps.png)
+![Median RMS error inside the gap against gap duration, without noise and with white noise of 0.4 degrees.](../results/B3/gaps.png)
 
 *Table 5.3. Median error in the gap (degrees); 95th percentile in brackets where shown.*
 
@@ -679,7 +706,8 @@ one averages the least. The ranking depends on the noise: at 0.05 degrees the cu
 the tails, where the cubic is better (95th percentile 2.31 against 2.80 at 0.4 s). Without noise the higher-order methods win on short
 gaps, but the spline is not within 20% of the cubic, against the prediction. Beyond 1 s every method errs by degrees, because the
 turns of the head inside the gap leave no trace in the samples. The divided-difference estimate is within a factor 10 of the actual
-error in 96% of short noise-free gaps (median ratio 0.97). Its behavior with noise was not tested.
+error in 96% of short noise-free gaps (median ratio 0.97). Its behavior with noise was not tested. With correlated noise (AR(1), 0.8),
+added after review with a prediction partly seen in the reviewer's results, the cubic beats linear at 2 s but not at 1 s.
 
 **Choice.** With noise near 0.4 degrees, linear interpolation for the typical case and a cubic if the worst cases matter; with smaller
 noise, a cubic or a spline. Gaps over about 1 s should not be filled; B7 fills only gaps up to 0.5 s.
@@ -694,7 +722,7 @@ $\alpha = h/(\tau + h)$; Heun; RK4; Adams-Bashforth 2 with variable steps (start
 constant or linear between samples, computed in a form without cancellation.
 
 **Prediction** (committed before the code). Orders 1, 1, 2, 4, 2 with the true input; RK4 falls to 2 when the input is linear between
-samples. Stable for $h/\tau$ below 2 (explicit Euler, Heun), 2.79 (RK4) and 1 (AB2); implicit Euler and the exact formulas always. A 1 s
+samples. Stable for $h/\tau$ below 2 (explicit Euler, Heun), 2.79 (RK4) and 1 (AB2, at constant step); implicit Euler and the exact formulas always. A 1 s
 hole with $\tau = 92$ ms makes the explicit methods blow up unless the filter restarts. The fixed $\alpha$ is implicit Euler with
 $\tau = h$, so its time constant varies by about 25% with the jitter. With jitter the exact solution with linear input is closest to the
 continuous filter, and implicit Euler the furthest among the stable ones.
@@ -704,7 +732,7 @@ signals with the jittered steps of B1, with and without a 1 s hole, against the 
 
 ![Left: amplification factor against h/tau for each method. Right: one signal through a 1 s hole.](../results/B4a/stability.png)
 
-*Table 5.4. Orders, stability and error against the continuous filter (jittered steps, $\tau = 92$ ms).*
+*Table 5.4. Orders; stability on the negative real axis at constant step; RMS error against the continuous filter and absolute error of the first output after a hole against the noise-free signal (jittered steps, $\tau = 92$ ms).*
 
 | Method | Order (true / linear input) | Stable for $h/\tau$ up to | RMS error, no hole | First output after a 1 s hole |
 |---|---|---|---|---|
@@ -716,7 +744,8 @@ signals with the jittered steps of B1, with and without a 1 s hole, against the 
 | exact, linear input | 2.00 / 2.00 | ∞ | 0.028° | 0.4° |
 | fixed $\alpha = 0.5$ | – | ∞ | 0.402° | 2.6° |
 
-**Verdict.** Orders and stability limits are as theory gives, and RK4 drops to order 2 when the input between samples is only linear:
+**Verdict.** Orders and stability limits are as theory gives (for AB2 the limit 1 holds at constant step; with variable steps its
+stability also depends on the ratio of consecutive steps), and RK4 drops to order 2 when the input between samples is only linear:
 the method cannot be more accurate than its data. A 1 s hole is one step with $h/\tau \approx 11$, not a sequence of steps. The first
 output after it is wrong by the amplification factor at that $h/\tau$: 8 degrees for explicit Euler, 40 for Heun and 368 for RK4. The
 prediction that the explicit methods blow up was wrong: one step outside the stability region is one amplified error, which then decays.
@@ -735,7 +764,8 @@ if it may wait half a window. How do the two compare, and how should the fit be 
 
 **Methods.** Least squares polynomials of degree 2 or 3 over a sliding window of 0.2 to 1 s, centered (offline, output known half a
 window later) or causal (up to the newest sample). Each fit is solved by the normal equations (Cholesky) or by QR, on raw or centered
-time. The exact filter of B4a with three values of $\tau$ and the fixed-$\alpha$ EMA are the alternatives.
+time (centered and scaled by the half-width of the window). The exact filter of B4a with three values of $\tau$ and the fixed-$\alpha$
+EMA are the alternatives.
 
 **Prediction** (committed before the code). With raw times the normal equations lose digits after a few minutes; centering fixes it,
 and QR does not need it. Centered windows have no delay but wait half a window; causal ones lag. At equal noise reduction a causal
@@ -744,7 +774,7 @@ degree-2 fit lags less than the EMA. Degree 3 removes less noise than degree 2 a
 **Experiment.** 40 synthetic signals with 0.4 degrees of noise; noise left measured on unit white noise, fresh in every trial, and
 compared with its expected value from the filter weights; delay by a least squares shift against the truth.
 
-![Noise left against delay: each point is one method and setting.](../results/B4b/tradeoff.png)
+![Noise left against delay (the shift that best aligns the output with the truth, not the time before an output is available): each point is one method and setting.](../results/B4b/tradeoff.png)
 
 *Table 5.5. Selected settings.*
 
@@ -760,14 +790,18 @@ $2.4\times10^9$ at $t_0 = 10$ s and $1.4\times10^{24}$ at one hour. The normal e
 from 60 s on; QR errs by $3\times10^{-4}$ at one hour; with centered time both agree with NumPy to $5\times10^{-16}$.
 
 **Verdict.** Centering is necessary even for QR, against the prediction: QR has $\varepsilon\,\kappa$ behavior, and $\kappa$ itself
-reaches $10^{24}$. The noise left matches the value expected from the weights within 3.6% for every method. The EMA removes more noise
-than the centered fit (0.58 against 0.62), yet the fit is much closer to the truth: 0.26 degrees against 0.98. The EMA's error is
+reaches $10^{24}$. The noise left matches the value expected from the weights within 3.6% for every method, slightly more than the 3%
+predicted after review. The EMA removes more noise than the centered fit (0.58 against 0.62), yet the fit is much closer to the truth:
+0.26 degrees against 0.98 (0.96 on the samples where every method has an output). The EMA's error is
 mostly lag (58 ms) on a moving head, not noise. Causal fits lag little (28 ms for degree 2 over 1 s) because they fit up to the newest
 sample, but none of those tried removes as much noise as the EMA (best 0.67), so the comparison at equal noise could not be made.
 Degree 3 leaves more noise than degree 2 at equal window in all six settings. An earlier version reported 0.47 of noise left for
 both the EMA and the fit; it came from one noise realization reused in every trial and was corrected after review (Appendix A).
 
-**Choice.** A candidate, not validated on real data: offline, centered degree-2 fits of about 0.4 s on centered time; online, a short
+Short windows often have too few samples: degree 2 over 0.2 s gives an output on only 11% of the samples centered and 63% causal,
+and those points appear in the figure; the recommended 0.4 s centered window has an output on 99%.
+
+**Choice.** A candidate, not validated on real data: offline, centered degree-2 fits of about 0.4 s on centered and scaled time; online, a short
 exponential filter.
 
 ## 5.6 B5. The index as an integral: trapezoid, Simpson, Romberg, adaptive
@@ -790,14 +824,15 @@ ignored, make $D$ over 20% too small; linear filling removes at most half of tha
 signal; 200 synthetic 30 s signals with noise of 0, 0.4 and 1 degree; gaps from a two-state chain whose chance of starting rises with
 $|\theta|$ (more frames lost with the head turned, as B1 found), plus two other laws as a sensitivity check.
 
-![Left: error of trapezoid and Simpson against the number of intervals. Right: Romberg and adaptive Simpson on the spline, error against evaluations.](../results/B5/quadrature.png)
+![Left: error of trapezoid and Simpson against the number of intervals, smooth piece. Right: Romberg and adaptive Simpson on the spline, error against the exact integral of the spline (not the synthetic truth) versus evaluations.](../results/B5/quadrature.png)
 
 *Table 5.6a. Rules.*
 
 | Quantity | Trapezoid | Simpson | Romberg (spline) | Adaptive Simpson (spline) |
 |---|---|---|---|---|
-| order, uniform steps (2.3 to 7.9 s) | 2.00 | 4.00 | 5.5, 4.8, 4.3, 3.1 per level | – |
-| order, random irregular steps | 2.33 | 3.28 | – | – |
+| order, uniform steps, smooth piece (2.3 to 7.9 s) | 2.00 | 4.00 | – | – |
+| order, random irregular steps, same piece | 2.33 | 3.28 | – | – |
+| order per level 8 to 12, spline through one noisy 10 s signal | – | – | 5.5, 4.8, 4.3, 3.1 | – |
 | evaluations to $10^{-8}$ / $10^{-10}$ | – | – | 4097 / 16385 | 3507 / 11099 |
 | largest error of $D/T$ over 200 trials, 1° noise | 0.57 points | 0.67 | 0.59 | 0.59 |
 
@@ -829,17 +864,18 @@ on the whole run. In one saved trial its first five points all fell on flat part
 whole peak was never sampled: $D/T$ came out 0.24% instead of 19.1%. The local estimate $|S_2 - S_1|/15$ is not a global guarantee; it
 only sees what it samples. Started at every knot of the spline, with a share of the tolerance proportional to each piece, it now agrees
 with the other rules. Romberg had the same weakness through its early stop, and now tests its tolerance only once its step is below the
-knot spacing.
+mean knot spacing.
 
-On samples, with that fix, the four rules agree closely: the median spread among them in one trial is 0.023 percentage points, and
-0.22 at worst over 200 trials at 1 degree of noise. Noise of 0.4 degrees moves $D/T$ by 0.034 points (median absolute change), also
+On samples, with that fix, the four rules agree closely. At 0.4 degrees of noise the spread among them in one trial is 0.023 percentage
+points in the median and 0.18 at worst over 200 trials; at 1 degree the worst is 0.22. Noise of 0.4 degrees moves $D/T$ by 0.034 points (median absolute change), also
 small, so the prediction that noise matters more than 1% of $D$ was wrong.
 
 **Verdict on the gaps.** With gaps that come with the head turned, ignoring them makes $D/T$ 7.1 points too small in the median
-trial (38% of its average), as predicted. Linear filling brings the median error to −1.0 points, much better than the predicted half.
+trial (38% of its average), as predicted. Linear filling brings the median error to −1.0 points, much better than the predicted half, though single trials range from
+−5.4 to +1.4 points (5% to 95%).
 Counting them as away overshoots by 7.2. The sensitivity check shows that this ranking belongs to the assumed law. With a similar share of
 missing frames but gaps independent of the yaw, ignoring them is almost unbiased (+0.14 points), and counting them as away overshoots
-by 12. Only linear filling stays within 1 point under all three laws.
+by 12. Only linear filling keeps its median error within 1 point under all three laws.
 
 **Choice.** On samples, the trapezoid: every rule is accurate far beyond the effect of the gaps, and it is the simplest. An adaptive
 rule needs a start that sees every piece. The effort belongs to the gaps: fill the short ones, and decide on the long ones from why
@@ -848,7 +884,9 @@ frames go missing. These tests assume a reason rather than measure it.
 ## 5.7 B6. How uncertain is the index: Monte Carlo, antithetic variates, quasi-Monte Carlo
 
 **Problem.** Angle noise makes $D/T$ random. Its mean and the probability that it crosses a level are integrals over the noise of every
-frame in the window, here 148 dimensions, which only sampling can reach.
+frame in the window, formally in 148 dimensions. The probability has no simple structure and is a natural task for sampling. The mean
+does: since $D/T$ is a fixed weighted sum of $g$ at each frame, its mean is a sum of one-dimensional integrals, which deterministic
+quadrature could also compute. Here both serve as a benchmark for the samplers.
 
 **Methods.** Plain Monte Carlo; antithetic variates (pairs $Z$ and $-Z$, same total number of evaluations); our randomized Halton
 sequence (radical inverse in the first 148 primes, one Cranley-Patterson random shift per replicate, mapped to normals by the inverse
@@ -863,7 +901,8 @@ so 0.4 degrees is optimistic.
 
 ![RMS error against the number of samples, for the mean of D/T (left) and the probability over its 90th percentile (right).](../results/B6/convergence.png)
 
-*Table 5.7. Convergence (N from 16 to 16 384).*
+*Table 5.7. Convergence (N from 16 to 16 384). Gains are ratios of mean squared errors, median over N; the ratio of RMS errors is
+their square root (282 in mean squared error is about 17 in RMS).*
 
 | Method | Slope, mean | Slope, probability | Gain in mean squared error, mean | Gain, probability |
 |---|---|---|---|---|
@@ -878,12 +917,13 @@ so 0.4 degrees is optimistic.
 samples cancel the linear term. For the probability, an indicator, the gain is 1.1, as predicted. The gain is not automatic: for an even
 integrand the pairs would double the variance.
 
-Our randomized Halton reaches a slope of −0.77, within the predicted range, but from far behind: its error is 12.5 times that of plain
-Monte Carlo over the range tried. The first version of this report concluded that quasi-random points do not pay in this many dimensions.
+Our randomized Halton reaches a slope of −0.77, within the predicted range, but from far behind: its mean squared error is 12.5 times
+that of plain Monte Carlo (about 3.5 times in RMS) over the range tried. The first verdict of B6 concluded that quasi-random points do not pay in this many dimensions.
 The final review showed that the conclusion was wrong. Scrambled sequences in the same 148 dimensions gain 5.8 times (Halton) and 2937
 times (Sobol), with slopes −0.83 and −0.90. At the largest $N$ their errors approach that of the reference itself, so these gains are if
 anything too low. The dimension alone does not rule out quasi-Monte Carlo. A plausible reason it works here is that the mean of $D$ is a
-weighted sum of functions of one coordinate each, an easy case for quasi-random points. What failed was our construction with one random
+weighted sum of functions of one coordinate each, an easy case for quasi-random points (and, as noted above, one that one-dimensional
+quadrature could handle directly). What failed was our construction with one random
 shift. The yaw noise from Project A is 0.35 to 0.45 degrees, so in this synthetic setting 0.4 degrees is not optimistic, against the
 prediction. Real bias and correlated errors are not covered (A8 suggests both exist).
 
@@ -924,7 +964,8 @@ raises it above 0.8; the quadrature rule changes $D/T$ by under 1% and the AUC b
 | share of missing frames alone | 0.665 | 0.625 | – |
 
 **Verdict.** With yaw alone the runs are barely separated (AUC 0.53 to 0.55), below the predicted 0.6 to 0.75. In distracted runs the
-median index is only 0.5%: the head is rarely turned more than 20 degrees. Counting missing frames raises the AUC to 0.609, not above
+median index is only 0.5%: the yaw score stays low, so the head is rarely turned far (the index is not the exact share of time over
+20 degrees). Counting missing frames raises the AUC to 0.609, not above
 0.8. On the runs scored by every pipeline the gain over (b) shrinks to 0.548 against 0.540, so most of it comes from runs where the head
 is almost never seen. The share of missing frames alone does better than any yaw pipeline (0.665). Smoothing and the quadrature rule
 change nothing that matters: Simpson changes $D/T$ by 0.24% in the median run and the AUC by at most 0.0004, as predicted. These are
@@ -953,7 +994,7 @@ skipped) and judged by its AUC.
 the six takes analyzed here). Adding pitch separates the phone cues with
 AUC over 0.8 while yaw alone stays under 0.7. The horizontal iris ratio follows the targets with correlation over 0.9, the vertical one
 0.5 to 0.8. With the eyes only, the head pitch changes by under 10 degrees while the vertical ratio moves by over 3 standard deviations;
-with the head, the pitch changes by over 20. Head plus gaze gains at least 0.1 of AUC over head alone.
+with the head, the pitch changes by over 20. (The prediction named MediaPipe's pitch; the results below use our LM pitch.) Head plus gaze gains at least 0.1 of AUC over head alone.
 
 **Disclosure.** Gaze predictions 1 and 2 were partly seen before this evaluation, while checking the quality and compliance of the takes;
 prediction 3 and A8 prediction 7 were not. No method or threshold was changed after those looks. After the final review the eye fit was
@@ -974,7 +1015,7 @@ the correction.
 
 Eyes against the targets: horizontal correlation 0.926 to 0.992 in every take, vertical 0.11 to 0.72. Held-out error of head plus eyes,
 horizontal: 1.0 to 3.5 degrees in five takes (head alone about 10), but 14.9 in take B 2 where the fit fails; vertical: 4.8 to 10.7
-degrees, close to head alone.
+degrees, with a gain over head alone that varies by take, from 0.5 degrees (B 1) and 0.6 (B 2) to 7.3 (A 3).
 
 **Verdict.** Yaw and pitch reach 0.879, over the predicted 0.8. Yaw alone already reaches 0.808, against the predicted under 0.7:
 here people turned their heads towards the phone, unlike in the Sigillum sessions, and our cues were instructed, not spontaneous. Both
@@ -1010,15 +1051,18 @@ square $\kappa$, QR does not (A3), and centering time is needed even for QR when
 belongs to the data: a covariance turns noise into an error bar, and it is right only when the noise model is (A7 on synthetic data, A8
 on real data, where it failed).
 
-**What transferred to real data.** Some synthetic conclusions held on our recordings: LM from the previous frame is fast (6.2 iterations per frame), the calibration matters for distance and not for angles, and gaps matter more than quadrature (B5 and B7). Two did not: the
-outliers that motivated the robust losses (A5) did not appear in MediaPipe's output, and the independent-noise model behind the
-covariance (A7) did not describe the frame-to-frame variation (A8). A comparison under a model is only as useful as the model.
+**What transferred to real data.** Some synthetic conclusions held on our recordings: LM from the previous frame is fast (6.2
+iterations per frame on average), the calibration matters for distance and not for angles, and gaps matter more than quadrature (B5 and
+B7). Two motivations did not show on the six takes (A8): robust fits never moved the pose much, and the covariance did not describe the
+frame-to-frame variation. A comparison under a model is only as useful as the model.
 
-**Where the error of the index comes from.** Following the pipeline end to end, the numerical errors shrink at every step. The
-inner step loses no digits at realistic poses (A3), the solvers converge to the minimizer (A4), and the quadrature rules agree within a
-fraction of a percentage point (B5, B7). Angle noise moves the index by about a tenth of a point (B6). Missing frames move it by several
+**Where the error of the index comes from.** The pipeline was not measured end to end (section 7); the steps were tested separately,
+each under its own conditions. In those tests the numerical errors are small: the inner step loses no digits at realistic poses (A3),
+the solvers reach the reference minimizer from all but far starts (A4), and the quadrature rules agree within a fraction of a percentage
+point (B5, B7). Angle noise moves the index by about a tenth of a point in one synthetic window (B6). Missing frames move it by several
 points, and how depends on why they are missing (B5); on real sessions, what is measured (pitch, missing frames) decides far more than
-any numerical choice (B7, B8). The numerical methods are not where this application fails; they are what makes that visible.
+any numerical choice (B7, B8). In these experiments the numerical methods are not where the application fails; they are what makes
+that visible.
 
 # 7. Limits
 
@@ -1042,20 +1086,20 @@ any numerical choice (B7, B8). The numerical methods are not where this applicat
 # 8. Conclusions
 
 **Project A.** For the pose of a head from 30 landmarks, the methods to use are LM with Marquardt scaling, started from the previous
-frame or from a normalized DLT, with Cholesky for the inner step at realistic poses. LM costs what Gauss-Newton costs near the solution and
-reaches as far as the line-search methods from 150 degrees away. When outliers are expected, Tukey from a good start or Huber otherwise; the
-sandwich covariance of a Huber fit ranks poses by their error, but no fixed threshold transfers, and on real MediaPipe landmarks neither
-the outliers nor the noise model of the synthetic tests appeared.
+frame or from a normalized DLT, with Cholesky for the inner step at realistic poses. In these experiments LM costs what Gauss-Newton costs near the
+solution and reaches as far as the line-search methods from 150 degrees away. When outliers are expected, Tukey from a good start or Huber
+otherwise; the sandwich covariance of a Huber fit ranks poses by their error on synthetic data, but no fixed threshold transfers, and on
+the six real takes its noise model did not hold (A8).
 
 **Project B.** For the index, Thomas' algorithm for the spline system, linear filling of short gaps at the noise level of the data, a
-filter computed by the exact formula of its ODE, and the trapezoid on the samples. Every rule integrates far more accurately than the data
-allow, while the treatment of missing frames changes the index by several points. Antithetic pairs or a scrambled Sobol sequence estimate
+filter computed by the exact formula of its ODE, and the trapezoid on the samples. In the synthetic tests every rule integrates far more
+accurately than the data allow, while the treatment of missing frames changes the index by several points. Antithetic pairs or a scrambled Sobol sequence estimate
 its mean; our shifted Halton does not. On real sessions, pitch and missing frames carry more information than any numerical refinement
 of a yaw-only index.
 
 **Three findings** stand out. Expected winners lost in instructive ways: LM and nonlinear CG reached far beyond the predicted basin,
 linear interpolation beat splines on noisy gaps, and an explicit integrator after a hole makes one amplified error rather than blowing up.
-Synthetic conclusions transfer only as far as their models: on real landmarks, robust losses and the covariance lost their motivation.
+Synthetic conclusions transfer only as far as their models: on six real takes, the motivations for robust losses and the covariance did not show.
 And the review process mattered: independent reviews found real errors in code, tests and claims, among them a trial where adaptive
 quadrature missed a whole peak and a swap of axes in the eye model, and correcting them changed conclusions, not only numbers.
 
@@ -1066,7 +1110,7 @@ corrections.
 
 | Step | Error | Found by | Effect | Correction | Date |
 |---|---|---|---|---|---|
-| A2 | Sign of the DLT matrix from $\det M$ flipped faces behind the camera | author, while testing | 14% of noisy cases | sign from positive depth | 2026-11-25 |
+| A2 | Sign of the DLT matrix from the determinant of its left $3\times3$ block flipped faces behind the camera | author, while testing | 14% of noisy cases | sign from positive depth | 2026-11-25 |
 | A4 | Line search stalled near the minimum with noise | author | first-order methods seemed to stall | decrease test tolerates $1000\,\varepsilon F$ | 2026-11-25 |
 | A4 | FR without restart | reviews 1 and 2 | FR failed from 150° (47%) | restart every 6 steps | 2026-11-25 |
 | A5 | IRLS reported convergence after a failed inner solve | reviews 1 and 2 | false successes | failed inner solves rejected | 2026-11-25 |
@@ -1074,7 +1118,7 @@ corrections.
 | A7 | Threshold and AUC mixed outlier groups | review 1 | the 0.965 mostly measured the presence of outliers | groups reported separately; conclusions redone | 2026-11-25 |
 | A7 | Inverse power stopped without certifying accuracy | review 2 | worst error $4\times10^{-3}$ | residual rule, two starts | 2026-11-25 |
 | A7 | "Huber covariance" was not that estimator's covariance | review 3 | calibration ratio 3.06 clustered | sandwich formula | 2026-11-25 |
-| tests | 9 of 45 mutations caught | review 1 | weak tests | identity tests; 98 of 98 known mutations | 2026-11-25 |
+| tests | 9 of 45 mutations caught | review 1 | weak tests | identity tests; 73 of 74 known mutations, later 97 of 98 (the last is equivalent) | 2026-11-25 to 26 |
 | B4b | One noise realization reused in every trial | review of B1–B4 | noise left 0.47 instead of 0.58 | fresh noise, check from the weights | 2026-11-26 |
 | B1 | Generator correlation and gap definition differed from the data | review of B1–B4 | gaps too long | latent correlation 0.576; measured definition | 2026-11-26 |
 | B2 | Gauss-Seidel rate stated as a law; Young's ω stated too generally | review of B1–B4 | wording | measured rate; ω a candidate | 2026-11-26 |
@@ -1086,6 +1130,7 @@ corrections.
 | B8 | Yaw and pitch subtracted from the wrong eye axes | final review | AUC head and eyes 0.950 → 0.996 | axes swapped back; ideal-sensor test | 2026-11-27 |
 | A8 | Calibration LM ran to its limit at rounding level | final review | 100 iterations, overflow | stopping rules | 2026-11-27 |
 | app | Private session angles served without names but without a switch | final review | exposure risk on a shared screen | off unless enabled | 2026-11-27 |
+| B2, B4a | Measured correlation 0.45 passed where the generator expects the latent parameter | review of the report | jittered steps slightly less correlated; Gauss-Seidel bound 0.433 → 0.430, iterations unchanged | latent parameter 0.576 | 2026-11-27 |
 
 # Appendix B. Coverage of the course
 
@@ -1112,12 +1157,13 @@ corrections.
 uv venv --python 3.11 .venv
 uv pip install --python .venv/bin/python -r requirements.lock.txt
 .venv/bin/python -m pytest                        # 324 tests
-.venv/bin/python -m nmproj run A4                 # any of A1 to A8, B1 to B8 (and A4_tune); results in results/<step>/
+.venv/bin/python -m nmproj run A4                 # any of A1-A8, B1, B2, B3, B4a, B4b, B5-B8, A4_tune
 .venv/bin/python tools/mutations.py               # the 98 known mutations
 .venv/bin/python -m uvicorn app.server:app        # the interactive pages, synthetic data only
 ```
 
-Every experiment fixes its seed and saves `report.json` (prediction, claims, tables, figures, recommendation) next to its data.
+A run overwrites `results/<step>/`; to compare with the saved results, run on a copy. Every experiment fixes its seed; all but A1 save
+`report.json` (prediction, claims, tables, figures, recommendation) next to their data, and A1 saves a table and figures only.
 B1 and B7 need the Sigillum sessions, whose folder is given in a local file that is not distributed. A8 and B8 need the recordings,
 which never leave the recording computer; their capture uses a separate environment (`tools/requirements-capture.lock.txt`). The pages
 show the private sessions only when the server is started with `NMPROJ_PRIVATE=1`. The full history of decisions, predictions and results
