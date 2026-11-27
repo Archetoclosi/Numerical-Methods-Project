@@ -490,56 +490,453 @@ A5 and A7 rest on a noise model that these landmarks do not follow.
 
 # 5. Project B: the time series of the angles
 
+**The problem.** Project A gives one pose per frame. Project B works on the resulting series of angles, $\theta(t_k)$, with three
+properties that the textbook methods do not assume: the steps $h_k = t_{k+1} - t_k$ vary, frames go missing in runs, and the stored
+angles have already been filtered. The end product is a distraction index: the time spent looking away over a window,
+$$
+D = \int_{t_0}^{t_1} g\big(\theta(t)\big)\,dt, \qquad g(\theta) = \tfrac12\Big(1 + \tanh\frac{\sqrt{\theta^2 + 1} - 20}{2 \cdot 3}\Big),
+$$
+a smooth step at 20 degrees of $|\theta|$ (rounded by 1 degree so that $g$ has no corner; see B5), reported as $D/T$ with $T$ the time
+covered. Every step of B is a choice in computing it: how to fill the gaps (B2, B3), how to filter (B4a, B4b), how to integrate (B5), how
+uncertain the result is (B6), and what it tells on real sessions (B7, B8).
+
 ## 5.1 B1. What the recorded series look like
-<!-- Message: gaps are short in number but long in time, and depend on behavior (42.5% missing in distracted vs 15.7%);
-dt is correlated; the recovered yaw has 0.39 degrees of noise.
-Figure and tables from results/B1. Privacy: aggregates only. -->
+
+**Purpose.** No method is compared here. B1 measures the Sigillum sessions so that the synthetic signals of B2 to B6 reproduce their
+steps, gaps and noise, and it records the pitfalls of the data.
+
+**Data.** 97 sessions of 3 people, 152 013 frames in 110 segments. Each record holds a timestamp, a scenario label (safe,
+distracted, photographing, several viewers, none), whether a head was found, and yaw and pitch from MediaPipe's matrix, already filtered
+by an exponential moving average $y_k = \alpha x_k + (1-\alpha) y_{k-1}$ with $\alpha = 0.5$. The raw angle is recovered as
+$x_k = 2y_k - y_{k-1}$, which amplifies rounding and is valid only between consecutive frames. Sessions are split at restarts, negative
+steps and gaps over 1 s, and never interpolated across.
+
+**Prediction** (committed before the code, 2026-11-25). Over half of the gaps last under 0.25 s, but over half of the missing time is
+in gaps over 1 s. The recovered yaw has noise under 0.5 degrees in safe frames, 2 to 4 times that of the stored yaw (2.68 for ideal
+white noise). Consecutive frame intervals are almost uncorrelated.
+
+![Distributions of frame intervals and gap durations, all sessions.](../results/B1/distributions.png)
+
+*Table 5.1. What the sessions show.*
+
+| Quantity | Value |
+|---|---|
+| Frame interval, median (5% to 95%) | 64 ms (48 to 79 ms) |
+| Correlation of consecutive intervals, median over sessions | 0.45 |
+| Gaps up to 0.25 s: share of gaps / of missing time | 63% / 10% |
+| Gaps over 1 s: share of gaps / of missing time | 11% / 76% |
+| Yaw noise in safe frames, stored / recovered | 0.145° / 0.391° (ratio 2.58) |
+| Frames without a head: safe / distracted / photographing | 15.7% / 42.5% / 34.5% |
+
+**Verdict.** Gaps are short in number and long in time, as predicted: 63% of them last up to 0.25 s, but 76% of the missing time is in
+gaps over 1 s. The recovered yaw has 0.39 degrees of noise in safe frames, 2.58 times the stored one, close to the 2.68 of white noise.
+Consecutive frame intervals are correlated (0.45), against the prediction, so the synthetic generator draws them jointly (a Gaussian
+copula with that correlation). The finding that matters most for B is that missing frames depend on behavior: 42.5% of the frames are
+without a head in distracted scenarios against 15.7% in safe ones. An index that ignores gaps will undercount distraction unless its rule
+for gaps accounts for this (B5, B7). Scenario labels describe what the person was asked to do, not what they did at each frame.
 
 ## 5.2 B2. The spline system: Thomas, Jacobi, Gauss-Seidel, SOR
-<!-- Message: Thomas wins; the iterations behave as non-normal matrices do (GS rate about 1/3, its norm bound, not 1/4,
-its radius), so SOR saves 16%, not half; Young's omega is a candidate for not-a-knot ends.
-Figure: convergence and cost. Tables: radii and bounds; iterations; time. -->
+
+**Problem.** A cubic spline through $n$ samples, used to fill gaps (B3) and for high-order quadrature (B5), needs its second
+derivatives $M_k$ from a tridiagonal system
+$$
+\tfrac{h_{k-1}}{6} M_{k-1} + \tfrac{h_{k-1}+h_k}{3} M_k + \tfrac{h_k}{6} M_{k+1} = \tfrac{x_{k+1}-x_k}{h_k} - \tfrac{x_k-x_{k-1}}{h_{k-1}},
+$$
+closed by natural ends ($M = 0$) or not-a-knot ends (continuous third derivative at the second and second-to-last knots).
+
+**Methods.** Thomas' algorithm (Gaussian elimination without pivoting, two $O(n)$ sweeps); Jacobi; Gauss-Seidel; SOR with Young's
+$\omega = 2/(1 + \sqrt{1-\rho_J^2})$. LAPACK's banded solver is the reference.
+
+**Prediction** (committed before the code). Gershgorin bounds the Jacobi radius by 1/2 for any spacing, since each diagonal entry is
+twice the sum of the off-diagonal ones. With uniform nodes Gauss-Seidel has radius $\rho_J^2 = 1/4$ and SOR with $\omega \approx 1.07$
+about 0.07. To a residual of $10^{-12}$ that means about 40, 20 and 11 to 13 iterations: SOR halves Gauss-Seidel, and Thomas wins.
+A long gap next to a not-a-knot end loses dominance and slows Jacobi.
+
+**Experiment.** 28 and 298 unknowns; uniform, jittered (steps drawn from B1), with a gap in the middle or at an end; both end
+conditions.
+
+![Left: residual against iteration for one system with 300 jittered nodes. Right: time against size.](../results/B2/convergence.png)
+
+*Table 5.2. Iterations to a relative residual of $10^{-12}$ and time per solve (298 unknowns, jittered, natural ends).*
+
+| | Thomas | Jacobi | Gauss-Seidel | SOR | LAPACK |
+|---|---|---|---|---|---|
+| radius (theory) | – | 0.500 | 0.250 | about 0.07 | – |
+| iterations | direct | 39 | 25 | 21 | direct |
+| residual ratio per step, measured | – | – | 0.327 | – | – |
+| time, 300 unknowns | 122 µs | 245 µs | 2795 µs | 2551 µs | 15 µs |
+| not-a-knot, gap at the end: iterations | direct | 39 | 25 | 27 | direct |
+
+**Verdict.** Gershgorin's bound of 1/2 is attained (radius 0.500) and Jacobi takes 39 iterations, as predicted. Gauss-Seidel and SOR
+take 25 and 21 instead of about 20 and 12. Gauss-Seidel shrinks the residual by 0.33 per step, which matches its infinity-norm bound 1/3
+and not its spectral radius 1/4. The iteration matrices are not normal, so over a finite number of steps the error follows the norm, not
+the radius; the radius governs only the asymptotic rate. NumPy's eigenvalues of these matrices even drift from the exact $\rho_J^2$. SOR
+therefore saves 16% of Gauss-Seidel's iterations, not half, and the best $\omega$ of a scan gives 22 against 21. A long gap next to a
+not-a-knot end raises the Gershgorin bound to 0.91, yet the Jacobi radius stays 0.500 and Jacobi still takes 39 iterations. SOR suffers
+instead (27 against 21), because Young's formula assumes properties that this matrix does not have: it is only a candidate there. All
+iterative solutions agree with Thomas within $10^{-12}$, and Thomas with LAPACK within $2\times10^{-16}$.
+
+**Choice.** Thomas: a direct solution to rounding in two $O(n)$ passes, safe without pivoting because the matrix is strictly diagonally
+dominant with both end conditions. The iterative methods are a lesson on non-normal convergence, not a practical option here. Our
+vectorized Jacobi is faster than our Thomas in Python above about 1000 unknowns, and LAPACK beats both by an order of magnitude.
 
 ## 5.3 B3. Filling gaps: Lagrange, Newton, Chebyshev, splines
-<!-- Message: Runge as predicted; with 0.4 degrees of noise linear interpolation has the lowest median error, against the
-prediction, but cubics have lower tails; beyond 1 s every method errs by degrees.
-Figure: error vs gap duration. Tables: errors; noise and tails; Runge; Lagrange vs Newton; error estimate. -->
+
+**Problem.** Short gaps can be filled from the samples around them. Which interpolant errs least, and up to what gap length is filling
+meaningful at all?
+
+**Methods.** Hold the last value; linear interpolation; polynomials through $k$ samples on each side (cubic $k=2$, degree 5 $k=3$,
+degree 7 $k=4$), in Lagrange and Newton form; natural and not-a-knot splines over 2 s of context. Chebyshev nodes illustrate the Runge
+phenomenon; they need samples at chosen times, so they are possible only after resampling.
+
+**Prediction** (committed before the code). Lagrange and Newton agree to rounding, and Newton adds a node in $O(n)$.
+Equally spaced high degree shows Runge growth, Chebyshev nodes do not. With noise the cubic beats degree 5 and 7 on short gaps. Splines
+and the local cubic are within 20% of each other up to 0.5 s; beyond 1 s every method errs by several degrees and linear is no worse
+than splines. The next divided difference estimates the error within a factor 10 without noise and is useless with it.
+
+**Experiment.** 300 synthetic head signals per case, one gap each from 0.1 to 4 s; noise 0, 0.05 and 0.4 degrees (white), and 0.4
+degrees correlated (AR(1), 0.8) as a sensitivity test.
+
+![Median error inside the gap against gap duration, white noise of 0.4 degrees.](../results/B3/gaps.png)
+
+*Table 5.3. Median error in the gap (degrees); 95th percentile in brackets where shown.*
+
+| Gap, noise | Hold | Linear | Cubic | Degree 7 | Natural spline |
+|---|---|---|---|---|---|
+| 0.4 s, none | 0.52 | 0.17 | 0.07 | 0.01 | 0.05 |
+| 0.4 s, 0.4° | 0.72 | 0.43 (2.80) | 0.67 (2.31) | 2.02 | 0.80 |
+| 0.4 s, 0.05° | 0.52 | 0.19 | 0.14 | 0.28 | 0.15 |
+| 1 s, 0.4° | 1.99 | 1.60 (7.07) | 1.82 (5.89) | 12.4 | 2.25 |
+| 2 s, none | 6.86 | 3.87 | 3.49 | 4.23 | 3.46 |
+| 2 s, 0.4° | 6.74 | 3.81 | 4.38 | 71.8 | 4.90 |
+
+Runge: with 21 equally spaced nodes the largest error is 60 on the Runge function and 94 degrees on 4 s of head signal; Chebyshev nodes
+give 0.015 and 0.22.
+
+**Verdict.** The algebra behaves as predicted. Lagrange and Newton agree to $10^{-14}$ with 8 nodes but only to $2\times10^{-4}$ with
+64: on equally spaced nodes both are unstable at high degree. Adding a node costs Newton 23 µs against 48 for recomputing (64 nodes).
+Runge's phenomenon appears on the head signal as on the textbook function, and Chebyshev nodes remove it. With noise, higher degree hurts,
+as predicted (0.4 s gaps: cubic 0.67, degree 5 1.17, degree 7 2.02).
+
+Not predicted: with white noise of 0.4 degrees, linear interpolation has the lowest median error at every duration tried (0.43 against
+0.80 for the spline at 0.4 s). An interpolant through noisy samples reproduces their noise, and a higher degree amplifies it; the linear
+one averages the least. The ranking depends on the noise: at 0.05 degrees the cubic wins at 0.4 s (0.14 against 0.19). And medians hide
+the tails, where the cubic is better (95th percentile 2.31 against 2.80 at 0.4 s). Without noise the higher-order methods win on short
+gaps, but the spline is not within 20% of the cubic, against the prediction. Beyond 1 s every method errs by degrees, because the
+turns of the head inside the gap leave no trace in the samples. The divided-difference estimate is within a factor 10 of the actual
+error in 96% of short noise-free gaps (median ratio 0.97). Its behavior with noise was not tested.
+
+**Choice.** With noise near 0.4 degrees, linear interpolation for the typical case and a cubic if the worst cases matter; with smaller
+noise, a cubic or a spline. Gaps over about 1 s should not be filled; B7 fills only gaps up to 0.5 s.
 
 ## 5.4 B4a. The EMA as an ODE: Euler, Heun, RK4, AB2, exact
-<!-- Message: orders and stability limits as theory says; a hole is one large step; the fixed alpha = 0.5 hides a
-time constant that follows the step (48 to 79 ms).
-Figure: stability and a hole. Tables: orders; stability limits; jittered steps; hidden tau. -->
+
+**Problem.** The stored angles went through $y_k = \alpha x_k + (1-\alpha) y_{k-1}$. Read as a numerical method, this filter solves
+the ODE $\tau y' = x - y$ (a first-order low-pass). The reading exposes what a fixed $\alpha$ does on irregular steps and across a hole.
+
+**Methods.** On $\tau y' = x(t) - y$, with input known at the samples: explicit Euler; implicit Euler, which is exactly the EMA with
+$\alpha = h/(\tau + h)$; Heun; RK4; Adams-Bashforth 2 with variable steps (started by Heun); and the exact solution for an input held
+constant or linear between samples, computed in a form without cancellation.
+
+**Prediction** (committed before the code). Orders 1, 1, 2, 4, 2 with the true input; RK4 falls to 2 when the input is linear between
+samples. Stable for $h/\tau$ below 2 (explicit Euler, Heun), 2.79 (RK4) and 1 (AB2); implicit Euler and the exact formulas always. A 1 s
+hole with $\tau = 92$ ms makes the explicit methods blow up unless the filter restarts. The fixed $\alpha$ is implicit Euler with
+$\tau = h$, so its time constant varies by about 25% with the jitter. With jitter the exact solution with linear input is closest to the
+continuous filter, and implicit Euler the furthest among the stable ones.
+
+**Experiment.** Orders on $x = \sin 2\pi t$, $\tau = 0.1$ s; stability from the amplification factor of $y' = -y/\tau$; 100 synthetic
+signals with the jittered steps of B1, with and without a 1 s hole, against the continuous filter.
+
+![Left: amplification factor against h/tau for each method. Right: one signal through a 1 s hole.](../results/B4a/stability.png)
+
+*Table 5.4. Orders, stability and error against the continuous filter (jittered steps, $\tau = 92$ ms).*
+
+| Method | Order (true / linear input) | Stable for $h/\tau$ up to | RMS error, no hole | First output after a 1 s hole |
+|---|---|---|---|---|
+| explicit Euler | 1.00 / 1.00 | 2 | 0.195° | 7.8° |
+| implicit Euler | 1.00 / 1.00 | ∞ | 0.151° | 0.4° |
+| Heun | 2.01 / 2.01 | 2 | 0.104° | 40° |
+| RK4 | 4.01 / 2.00 | 2.79 | 0.032° | 368° |
+| AB2 | 2.00 / 2.00 | 1 | 0.087° | 10.6° |
+| exact, linear input | 2.00 / 2.00 | ∞ | 0.028° | 0.4° |
+| fixed $\alpha = 0.5$ | – | ∞ | 0.402° | 2.6° |
+
+**Verdict.** Orders and stability limits are as theory gives, and RK4 drops to order 2 when the input between samples is only linear:
+the method cannot be more accurate than its data. A 1 s hole is one step with $h/\tau \approx 11$, not a sequence of steps. The first
+output after it is wrong by the amplification factor at that $h/\tau$: 8 degrees for explicit Euler, 40 for Heun and 368 for RK4. The
+prediction that the explicit methods blow up was wrong: one step outside the stability region is one amplified error, which then decays.
+The RMS error from 1 s after the hole is back to 0.19 degrees. The fixed $\alpha = 0.5$ hides a time constant that follows the step:
+48 to 79 ms (5% to 95%) read as implicit Euler, as predicted. With jitter, the exact solution with linear input is closest to the
+continuous filter (0.028 degrees), then RK4 (0.032). Implicit Euler is not the worst (0.151): the held input and the fixed $\alpha$ are
+(0.404 and 0.402), against the prediction.
+
+**Choice.** The exact formula with linear input and a chosen $\tau$: stable at any step and second order. After long holes a restart
+removes the spike but forgets the past; it was not tested with noise.
 
 ## 5.5 B4b. Local polynomial fits against the EMA
-<!-- Message: centering time is necessary even for QR; the centered fit is much closer to the truth than the EMA
-(0.26 vs 0.98 degrees) without lag, but known 0.2 s later.
-Figure: noise vs delay. Tables: losing digits; noise, delay and error. History: the reused-noise error (Appendix A). -->
+
+**Problem.** The EMA trades noise for delay. A local polynomial fit (Savitzky-Golay on irregular steps) can remove noise without delay
+if it may wait half a window. How do the two compare, and how should the fit be computed?
+
+**Methods.** Least squares polynomials of degree 2 or 3 over a sliding window of 0.2 to 1 s, centered (offline, output known half a
+window later) or causal (up to the newest sample). Each fit is solved by the normal equations (Cholesky) or by QR, on raw or centered
+time. The exact filter of B4a with three values of $\tau$ and the fixed-$\alpha$ EMA are the alternatives.
+
+**Prediction** (committed before the code). With raw times the normal equations lose digits after a few minutes; centering fixes it,
+and QR does not need it. Centered windows have no delay but wait half a window; causal ones lag. At equal noise reduction a causal
+degree-2 fit lags less than the EMA. Degree 3 removes less noise than degree 2 at equal window, with less bias on fast turns.
+
+**Experiment.** 40 synthetic signals with 0.4 degrees of noise; noise left measured on unit white noise, fresh in every trial, and
+compared with its expected value from the filter weights; delay by a least squares shift against the truth.
+
+![Noise left against delay: each point is one method and setting.](../results/B4b/tradeoff.png)
+
+*Table 5.5. Selected settings.*
+
+| Method | RMS error against the truth | Noise left | Delay |
+|---|---|---|---|
+| EMA, fixed $\alpha = 0.5$ | 0.98° | 0.58 (theory 0.577) | 58 ms |
+| exact filter, $\tau$ = 184 ms | 2.43° | 0.40 | 161 ms |
+| centered, degree 2, 0.4 s | 0.26° | 0.62 | 0 (known 0.2 s later) |
+| causal, degree 2, 1 s | 1.26° | 0.67 | 28 ms |
+
+Digits lost with raw time (degree 3, 0.5 s window starting at $t_0$): the condition number of the Vandermonde matrix is
+$2.4\times10^9$ at $t_0 = 10$ s and $1.4\times10^{24}$ at one hour. The normal equations err by $2\times10^{-5}$ at 10 s and break down
+from 60 s on; QR errs by $3\times10^{-4}$ at one hour; with centered time both agree with NumPy to $5\times10^{-16}$.
+
+**Verdict.** Centering is necessary even for QR, against the prediction: QR has $\varepsilon\,\kappa$ behavior, and $\kappa$ itself
+reaches $10^{24}$. The noise left matches the value expected from the weights within 3.6% for every method. The EMA removes more noise
+than the centered fit (0.58 against 0.62), yet the fit is much closer to the truth: 0.26 degrees against 0.98. The EMA's error is
+mostly lag (58 ms) on a moving head, not noise. Causal fits lag little (28 ms for degree 2 over 1 s) because they fit up to the newest
+sample, but none of those tried removes as much noise as the EMA (best 0.67), so the comparison at equal noise could not be made.
+Degree 3 leaves more noise than degree 2 at equal window in all six settings. An earlier version reported 0.47 of noise left for
+both the EMA and the fit; it came from one noise realization reused in every trial and was corrected after review (Appendix A).
+
+**Choice.** A candidate, not validated on real data: offline, centered degree-2 fits of about 0.4 s on centered time; online, a short
+exponential filter.
 
 ## 5.6 B5. The index as an integral: trapezoid, Simpson, Romberg, adaptive
-<!-- Message: orders as predicted on smooth pieces; with adaptive Simpson started at the knots all rules agree far within
-the effect of the gaps; the gaps decide D/T, and how depends on why frames go missing.
-Figure: order and cost. Tables: observed order; corner; Romberg vs adaptive; tails; gap policies; gap-law sensitivity.
-Teaching points: the local test of an adaptive rule is not a global guarantee (the trial off by 19 points, Appendix A);
-lost order at a corner; pre-asymptotic coarse grids. -->
+
+**Problem.** $D$ is an integral of a function known only at irregular samples, with gaps. How accurate must the rule be, and what decides
+the error of $D/T$ in practice?
+
+**Methods.** On the samples: the composite trapezoid and Simpson's rule for irregular steps (the quadratic through each pair of
+intervals, with the last interval corrected from the last three points when their number is odd). On the natural cubic spline through
+the samples: Romberg (trapezoids on $1, 2, 4, \dots$ intervals with Richardson extrapolation) and adaptive Simpson (recursive halving with
+the error estimate $|S_2 - S_1|/15$). Three policies for gaps: ignore them (integrate over the covered time), fill them linearly, or count
+them as looking away ($g = 1$). The reference is the integral of $g$ of the synthetic truth to $10^{-12}$.
+
+**Prediction** (committed before the code, 2026-11-26). Trapezoid order 2 and Simpson 4 on uniform steps, Simpson 3 on irregular ones.
+Romberg on the spline stalls near order 4, because the spline is only $C^2$ at its knots, and adaptive Simpson reaches $10^{-8}$ with
+fewer evaluations. On noisy samples all rules agree within 1% of $D$, while noise changes $D$ by more. Gaps that depend on behavior, if
+ignored, make $D$ over 20% too small; linear filling removes at most half of that bias.
+
+**Experiment.** Orders on a smooth integrand over two intervals; Romberg against adaptive Simpson on the spline through one noisy
+signal; 200 synthetic 30 s signals with noise of 0, 0.4 and 1 degree; gaps from a two-state chain whose chance of starting rises with
+$|\theta|$ (more frames lost with the head turned, as B1 found), plus two other laws as a sensitivity check.
+
+![Left: error of trapezoid and Simpson against the number of intervals. Right: Romberg and adaptive Simpson on the spline, error against evaluations.](../results/B5/quadrature.png)
+
+*Table 5.6a. Rules.*
+
+| Quantity | Trapezoid | Simpson | Romberg (spline) | Adaptive Simpson (spline) |
+|---|---|---|---|---|
+| order, uniform steps (2.3 to 7.9 s) | 2.00 | 4.00 | 5.5, 4.8, 4.3, 3.1 per level | – |
+| order, random irregular steps | 2.33 | 3.28 | – | – |
+| evaluations to $10^{-8}$ / $10^{-10}$ | – | – | 4097 / 16385 | 3507 / 11099 |
+| largest error of $D/T$ over 200 trials, 1° noise | 0.57 points | 0.67 | 0.59 | 0.59 |
+
+*Table 5.6b. Gap policies: median signed error of $D/T$ (percentage points), trapezoid, noise 0.4°.*
+
+| Law of the gaps (frames missing) | Ignore | Linear fill | Count as away |
+|---|---|---|---|
+| more likely with the head turned (15%) | −7.11 | −1.00 | +7.20 |
+| independent of the yaw (14%) | +0.14 | −0.23 | +12.35 |
+| more likely with the head near zero (16%) | +1.92 | −0.17 | +15.19 |
+
+**Verdict on the rules.** On a smooth piece the orders are as predicted, and the $h^2$ term of Euler-Maclaurin,
+$\frac{(b-a)^2}{12 n^2}|f'(b) - f'(a)|$, predicts the trapezoid error to within 0.1%. Three results needed more care than the
+prediction gave them.
+
+- *Endpoints.* On 0 to 10 s, where $g$ is flat at both ends, the trapezoid error falls 173 times from 80 to 160 intervals (apparent
+  order 7.4) and reaches order 2 only on fine grids. The $h^2$ endpoint term there is $3.8\times10^{-6}$ against an actual error of
+  $3.4\times10^{-4}$: the coarse grids have not yet resolved the narrow turns of the head, and no single term of the expansion explains
+  them.
+- *A corner.* With the plain $|\theta|$, Simpson loses its order: its error falls with a fitted slope of 2.6 against 4.4 for the
+  rounded form, irregularly (it barely moves from 1280 to 2560 intervals, then drops 200 times), because the zero of $\theta$ falls at a
+  different place in each grid. It still converges ($9\times10^{-12}$ at 40 960 intervals). Rounding $|\theta|$ by 1 degree is a choice
+  of model that restores a smooth integrand.
+- *Romberg* gains a falling order per level (5.5 to 3.1), not the growing order of a smooth integrand: the spline is only $C^2$ at its
+  knots. Adaptive Simpson needs fewer evaluations, as predicted, but only slightly.
+
+An error found by the final review belongs here, because it is a lesson about adaptive quadrature. Adaptive Simpson was first started
+on the whole run. In one saved trial its first five points all fell on flat parts of the spline, the local test passed at once, and a
+whole peak was never sampled: $D/T$ came out 0.24% instead of 19.1%. The local estimate $|S_2 - S_1|/15$ is not a global guarantee; it
+only sees what it samples. Started at every knot of the spline, with a share of the tolerance proportional to each piece, it now agrees
+with the other rules. Romberg had the same weakness through its early stop, and now tests its tolerance only once its step is below the
+knot spacing.
+
+On samples, with that fix, the four rules agree closely: the median spread among them in one trial is 0.023 percentage points, and
+0.22 at worst over 200 trials at 1 degree of noise. Noise of 0.4 degrees moves $D/T$ by 0.034 points (median absolute change), also
+small, so the prediction that noise matters more than 1% of $D$ was wrong.
+
+**Verdict on the gaps.** With gaps that come with the head turned, ignoring them makes $D/T$ 7.1 points too small in the median
+trial (38% of its average), as predicted. Linear filling brings the median error to −1.0 points, much better than the predicted half.
+Counting them as away overshoots by 7.2. The sensitivity check shows that this ranking belongs to the assumed law. With a similar share of
+missing frames but gaps independent of the yaw, ignoring them is almost unbiased (+0.14 points), and counting them as away overshoots
+by 12. Only linear filling stays within 1 point under all three laws.
+
+**Choice.** On samples, the trapezoid: every rule is accurate far beyond the effect of the gaps, and it is the simplest. An adaptive
+rule needs a start that sees every piece. The effort belongs to the gaps: fill the short ones, and decide on the long ones from why
+frames go missing. These tests assume a reason rather than measure it.
 
 ## 5.7 B6. How uncertain is the index: Monte Carlo, antithetic variates, quasi-Monte Carlo
-<!-- Message: N^-1/2 confirmed; antithetic pairs cut the error of the mean 282 times; our shifted Halton lost, scrambled
-Sobol won by 2937 times: the dimension alone does not rule out QMC.
-Figure: error vs N. Tables: convergence; the window (independent vs shared noise); yaw noise from A.
-Must not call the 90th-percentile probability a false alarm rate. -->
+
+**Problem.** Angle noise makes $D/T$ random. Its mean and the probability that it crosses a level are integrals over the noise of every
+frame in the window, here 148 dimensions, which only sampling can reach.
+
+**Methods.** Plain Monte Carlo; antithetic variates (pairs $Z$ and $-Z$, same total number of evaluations); our randomized Halton
+sequence (radical inverse in the first 148 primes, one Cranley-Patterson random shift per replicate, mapped to normals by the inverse
+normal CDF). Scrambled Halton and Sobol sequences from SciPy were added after the final review as references. The noise is white, 0.4
+degrees per frame (B1), on one 10 s window whose index sits near a threshold. Errors are root mean square over 100 replicates against
+references from $2^{20}$ samples.
+
+**Prediction** (committed before the code). Plain Monte Carlo error falls like $N^{-1/2}$ for the mean and for the probability.
+Antithetic variates cut the variance of the mean by over 2 times but help little for the probability. Randomized Halton in about 160
+dimensions has a slope between −0.5 and −0.8. The yaw noise produced by Project A at 1 px with 30 landmarks is between 0.4 and 1 degree,
+so 0.4 degrees is optimistic.
+
+![RMS error against the number of samples, for the mean of D/T (left) and the probability over its 90th percentile (right).](../results/B6/convergence.png)
+
+*Table 5.7. Convergence (N from 16 to 16 384).*
+
+| Method | Slope, mean | Slope, probability | Gain in mean squared error, mean | Gain, probability |
+|---|---|---|---|---|
+| plain Monte Carlo | −0.51 | −0.49 | 1 | 1 |
+| antithetic variates | −0.50 | −0.49 | 282 | 1.1 |
+| our randomized Halton (one shift) | −0.77 | −0.48 | 0.08 | 0.1 |
+| scrambled Halton, SciPy | −0.83 | −0.54 | 5.8 | 1.2 |
+| scrambled Sobol, SciPy | −0.90 | −0.54 | 2937 | 2.1 |
+
+**Verdict.** Plain Monte Carlo falls with slope −0.51 and −0.49, as predicted. Antithetic pairs cut the mean squared error of the mean
+282 times, far beyond the predicted 2. A hypothesis consistent with this: at 0.4 degrees $D$ is almost linear in the noise, and opposite
+samples cancel the linear term. For the probability, an indicator, the gain is 1.1, as predicted. The gain is not automatic: for an even
+integrand the pairs would double the variance.
+
+Our randomized Halton reaches a slope of −0.77, within the predicted range, but from far behind: its error is 12.5 times that of plain
+Monte Carlo over the range tried. The first version of this report concluded that quasi-random points do not pay in this many dimensions.
+The final review showed that the conclusion was wrong. Scrambled sequences in the same 148 dimensions gain 5.8 times (Halton) and 2937
+times (Sobol), with slopes −0.83 and −0.90. At the largest $N$ their errors approach that of the reference itself, so these gains are if
+anything too low. The dimension alone does not rule out quasi-Monte Carlo. A plausible reason it works here is that the mean of $D$ is a
+weighted sum of functions of one coordinate each, an easy case for quasi-random points. What failed was our construction with one random
+shift. The yaw noise from Project A is 0.35 to 0.45 degrees, so in this synthetic setting 0.4 degrees is not optimistic, against the
+prediction. Real bias and correlated errors are not covered (A8 suggests both exist).
+
+At this noise the index barely moves: 11.28% without noise, 11.29% on average with it, with a standard deviation of 0.11 points. With
+the same marginal noise shared by the whole window instead of independent per frame, the spread is 0.32 points. The conclusion depends
+on the noise model, and over a 10 s window both are small next to the gaps of B5. The "probability over the level" is the chance of
+exceeding the 90th percentile of $D/T$ under noise, 10% by construction. It is a benchmark for the samplers, not the false alarm rate of
+a real alarm.
+
+**Choice.** For this window: antithetic pairs or a scrambled Sobol sequence for means of the index, plain sampling for probabilities.
+One window and one noise model do not make a general ranking.
 
 ## 5.8 B7. The index on the Sigillum sessions
-<!-- Message: yaw alone barely separates distracted from safe (AUC 0.55); missing frames and pitch matter more than any
-numerical choice; thresholds from two subjects give balanced accuracy 0.58 to 0.70 on the third.
-Figure: ROC and D/T histograms. Tables: pipelines (with paired AUC on common runs); quadrature rule.
-Must not claim: a reliable alarm; pitch as a finding (exploratory). -->
+
+**Problem.** Do the choices of B2 to B6 matter on real data? With no true angle, the test is whether $D/T$ separates runs labeled
+distracted from runs labeled safe.
+
+**Methods.** A run is a contiguous stretch of one label lasting at least 5 s; 266 safe and 120 distracted runs from 3 subjects. Five
+pipelines: (a) stored yaw, trapezoid, gaps ignored; (b) recovered yaw, gaps up to 0.5 s filled linearly, trapezoid; (c) as (b), smoothed
+by the centered degree-2 fit and integrated by Simpson; (d) as (b), with missing frames counted as looking away, including at the edges
+of a run; (e) exploratory, not predicted: as (d) on the larger of $|\text{yaw}|$ and $|\text{pitch} - \text{session median}|$. Each is
+judged by its AUC over all runs, and by its balanced accuracy on each subject with a threshold chosen on the other two.
+
+**Prediction** (committed before the code). With yaw alone the AUC is between 0.6 and 0.75; counting missing frames as looking away
+raises it above 0.8; the quadrature rule changes $D/T$ by under 1% and the AUC by under 0.01.
+
+![Left: ROC of the five pipelines. Right: D/T of pipeline (d) for safe and distracted runs.](../results/B7/sessions.png)
+
+*Table 5.8. Separating distracted from safe runs.*
+
+| Pipeline | AUC | AUC on the 342 runs scored by all | Balanced accuracy, threshold from the other subjects |
+|---|---|---|---|
+| (a) stored yaw | 0.530 | 0.532 | 0.58 |
+| (b) recovered yaw, short gaps filled | 0.553 | 0.540 | 0.61 |
+| (c) as (b), smoothed, Simpson | 0.553 | 0.538 | 0.61 |
+| (d) as (b), missing counted as away | 0.609 | 0.548 | 0.67 |
+| (e) as (d), with pitch (exploratory) | 0.665 | 0.624 | 0.70 |
+| share of missing frames alone | 0.665 | 0.625 | – |
+
+**Verdict.** With yaw alone the runs are barely separated (AUC 0.53 to 0.55), below the predicted 0.6 to 0.75. In distracted runs the
+median index is only 0.5%: the head is rarely turned more than 20 degrees. Counting missing frames raises the AUC to 0.609, not above
+0.8. On the runs scored by every pipeline the gain over (b) shrinks to 0.548 against 0.540, so most of it comes from runs where the head
+is almost never seen. The share of missing frames alone does better than any yaw pipeline (0.665). Smoothing and the quadrature rule
+change nothing that matters: Simpson changes $D/T$ by 0.24% in the median run and the AUC by at most 0.0004, as predicted. These are
+agreements between rules, not errors against a truth. Adding the pitch raises the AUC to 0.665, and to 0.624 on the common runs. A hypothesis from labels and angles, not checked on video, is that people
+here look down at the phone more than aside. Thresholds chosen on two subjects give a mean balanced accuracy of 0.58 to 0.70 on the
+third. With three subjects this is a weak test, and the index is far from a reliable alarm.
+
+**Choice.** On these sessions the numerical variants tried (stored or recovered yaw, one smoothing, three quadrature rules) decide nothing.
+What is measured decides: pitch and an explicit rule for missing frames, to be tested on more subjects. Centering the pitch on the median
+of the whole session is an offline choice.
 
 ## 5.9 B8. Head and eyes on our recordings
-<!-- Message: on instructed cues yaw and pitch reach 0.88; both eye directions 0.996 over instructions (0.955 over frames);
-horizontal eyes alone hurt, vertical help; the vertical iris ratio barely moves when only the eyes look down.
-Tables: AUC by score and start cut; per take; eyes vs targets with held-out error; eyes-only vs head.
-Figure: results/B8/scores.png (AUC per score, over instructions and frames, per-take points).
-Disclosure: gaze predictions 1-2 partly seen before evaluation. Must not claim: a gaze measurement, significance. -->
+
+**Problem.** B7 suggested that yaw misses how people look at a phone. Our recordings have what Sigillum lacks: full landmarks, including
+the irises. Do pitch and the eyes separate phone cues from natural use?
+
+**Methods.** On each of the six takes, LM poses as in A8. Eye direction from the iris position between the eye corners (horizontal) and
+between the lids (vertical), averaged over both eyes. Each ratio is mapped to an eye angle by a straight line fitted on the first nine
+screen targets, whose directions follow from the screen size and the head distance. The eye angle is the target direction minus the head
+angle (yaw for the horizontal axis, pitch for the vertical one). The last nine targets, about four minutes later, measure the held-out
+error. Five scores, each the logistic $g$ of an angle: yaw; $\sqrt{\text{yaw}^2 + \text{pitch}^2}$; head plus horizontal eyes; head plus
+vertical eyes; head plus both. A score is averaged over each instructed stretch (24 phone cues, 30 natural stretches, the first 1.5 s
+skipped) and judged by its AUC.
+
+**Prediction** (A8 prediction 7 and gaze predictions 1 to 3, committed before the recordings). Adding pitch separates the phone cues with
+AUC over 0.8 while yaw alone stays under 0.7. The horizontal iris ratio follows the targets with correlation over 0.9, the vertical one
+0.5 to 0.8. With the eyes only, the head pitch changes by under 10 degrees while the vertical ratio moves by over 3 standard deviations;
+with the head, the pitch changes by over 20. Head plus gaze gains at least 0.1 of AUC over head alone.
+
+**Disclosure.** Gaze predictions 1 and 2 were partly seen before this evaluation, while checking the quality and compliance of the takes;
+prediction 3 and A8 prediction 7 were not. No method or threshold was changed after those looks. After the final review the eye fit was
+corrected, since yaw and pitch had been subtracted from the wrong axes, and the analysis was extended. The numbers here are those after
+the correction.
+
+![AUC of each score: over all instructions (filled), over frames (open), and per take (grey).](../results/B8/scores.png)
+
+*Table 5.9. Phone cues against natural use, the same 54 stretches for every score.*
+
+| Score | AUC over instructions | AUC over frames | AUC, first 1.0 / 2.5 s skipped |
+|---|---|---|---|
+| yaw only | 0.808 | 0.808 | 0.760 / 0.794 |
+| yaw and pitch | 0.879 | 0.879 | 0.850 / 0.878 |
+| head and horizontal eyes | 0.786 | 0.803 | 0.771 / 0.775 |
+| head and vertical eyes | 0.958 | 0.958 | 0.951 / 0.967 |
+| head and both eyes | 0.996 | 0.955 | 0.997 / 0.997 |
+
+Eyes against the targets: horizontal correlation 0.926 to 0.992 in every take, vertical 0.11 to 0.72. Held-out error of head plus eyes,
+horizontal: 1.0 to 3.5 degrees in five takes (head alone about 10), but 14.9 in take B 2 where the fit fails; vertical: 4.8 to 10.7
+degrees, close to head alone.
+
+**Verdict.** Yaw and pitch reach 0.879, over the predicted 0.8. Yaw alone already reaches 0.808, against the predicted under 0.7:
+here people turned their heads towards the phone, unlike in the Sigillum sessions, and our cues were instructed, not spontaneous. Both
+eye directions give 0.996 over instructions, a gain of 0.117 that meets the predicted 0.1. Over frames the gain is 0.076, below it. Per
+take most scores already reach 1.00, and with two people and stretches that are not independent, a gain of this size cannot be told from
+chance.
+
+The two eye axes act differently, which was not predicted. The horizontal direction alone lowers the AUC to 0.786; the vertical one
+alone raises it to 0.958. A hypothesis, not tested: in natural use the eyes move across the screen, which a horizontal angle counts as
+looking away. The horizontal iris ratio follows the targets well, as predicted. The vertical one is weaker (under 0.5 in five takes of six),
+perhaps because the lids move with the eyes. Asked to look at the phone with the eyes only, person A kept the head pitch still (−0.3 to
++2.7 degrees) and person B did not (+9.6 to +13.9). Even for A the vertical ratio moved by under one standard deviation, not over three:
+on these takes it does not pick up eyes looking down. Looking with the head changed the pitch by 10 to 21 degrees, over 20 in only one
+take.
+
+**Choice.** Candidates for a phone cue on our takes: yaw and pitch, with both eye directions as a candidate addition; the horizontal
+one alone does not help. The vertical iris ratio needs a better eye model, an eyeball fitted by least squares being a plausible next step,
+not a tested one. Two people and instructed cues make this a demonstration, not a validation.
 
 # 6. Across the two projects
 
