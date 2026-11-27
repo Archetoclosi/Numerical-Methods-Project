@@ -78,13 +78,94 @@ Note: expectation, not prediction (A2 was run before the rule). -->
 realistic poses scaled kappa about 5 and Cholesky is the cheapest. Different units were harmless; true degeneracy is not.
 Figure: results/A3/errors.png. Table: times (ours vs LAPACK). Hedge: timings are Python. -->
 
-## 4.4 A4. Solvers: Gauss-Newton, Levenberg-Marquardt, gradient, nonlinear CG, ADAM (main comparison)
-<!-- Message: GN and LM at a good start need 12 evaluations, first-order methods over 10 times more; the basin
-prediction was wrong (LM and CG-PR succeed from 150 degrees, GN falls to 19%).
-Figures: "One run, as an example", "How far can each solver start?". Tables: cost at 15 degrees; order and ratio
-(GN 2.03 at zero residual, linear with noise); damping rule and the order of LM (1.15 -> 2.04); stopping criteria;
-scaling; restart of CG (FR needs it); line search strictness.
-Hedge: evaluations are counts, not times; CG here is nonlinear CG, not the linear SPD method. -->
+## 4.4 A4. Solvers: Gauss-Newton, Levenberg-Marquardt, gradient, nonlinear CG, ADAM
+
+**Problem.** Every frame needs the pose $\theta = (\omega, t) \in \mathbb{R}^6$ that minimizes
+$F(\theta) = \tfrac12 \lVert r(\theta) \rVert^2$, where $r$ stacks the reprojection errors of the 30 landmarks (60 residuals).
+The solver is the part of the pipeline that runs most often, so its cost and its reach (how far from the solution it may start) matter
+more than any other choice in Project A.
+
+**Methods.** Six solvers share one interface, one objective and one stopping rule.
+
+| Method | Step | Cost per iteration | Assumes |
+|---|---|---|---|
+| Gauss-Newton (GN) | $J^\top J\,h = -J^\top r$, full step | one $r$, one $J$, a $6\times6$ solve | small residual, good start |
+| Levenberg-Marquardt (LM) | $(J^\top J + \lambda D^2)\,h = -J^\top r$, accepted if $F$ falls | as GN, plus rejected trials | none beyond smoothness |
+| Gradient descent (GD) | $p = -\nabla F$, strong Wolfe line search | several $r$, some $J$ | scaled variables |
+| Nonlinear CG, Fletcher-Reeves (FR) and Polak-Ribière+ (PR) | $p_k = -\nabla F_k + \beta_k p_{k-1}$, same line search, restart every 6 steps | as GD | as GD |
+| ADAM | moment estimates of $\nabla F$, fixed rate | one $r$, one $J$ | a tuned rate |
+
+LM uses Marquardt's scaling ($D$ = column norms of $J$) and Nielsen's update of $\lambda$. The first-order methods work on scaled
+variables $D\theta$, with $D$ taken at the start: rotation (radians) and translation (centimetres) differ in units, and raw variables are
+kept only as an ablation. The line search satisfies the strong Wolfe conditions with $c_1 = 10^{-4}$, $c_2 = 0.1$. ADAM's rate was tuned on
+problems separate from the test ones. The common stopping rule is a scaled gradient $\lVert D^{-1} J^\top r \rVert < 10^{-8}$ px, with at
+most 1000 iterations. A run succeeds when it ends within $10^{-3}$ degrees of the minimizer.
+
+**Prediction** (diary, 2026-11-25, written before the A4 code; that diary entry predates the rule of committing predictions, so its
+precedence rests on the diary alone).
+GN and LM converge with order about 2 at zero residual, and GN becomes linear with a small ratio when there is noise. GD needs a few
+hundred iterations on scaled variables and fails within 1000 on raw ones. CG takes a few tens of iterations. ADAM with a constant rate does
+not reach the tolerance. LM's basin is at least as large as GN's beyond 45 degrees, and nobody is reliable beyond 90. Stopping on the
+relative change of $F$ is the worst rule for GD. GN and LM use at least ten times fewer evaluations than the first-order methods.
+
+**Experiment.** 100 trials per case, from the true pose rotated by 5 to 150 degrees about a random axis, with the translation off by
+up to 10% of the distance (up to 50% in a further test of 300 cases). The same poses, axes and noise are used for every solver: zero
+residual, landmark noise of 1 and 4 px, and 20% outliers.
+
+**Results.** Figure 4.4a shows one run; Figure 4.4b the reach of each method.
+
+![One run from 30 degrees, zero residual: error against iteration.](../results/A4/convergence.png)
+
+![Share of runs that reach the minimizer, against the starting error.](../results/A4/basin.png)
+
+*Table 4.4a. Cost from a starting error of 15 degrees, noise 1 px (medians over successful runs; time of our Python code).*
+
+| Solver | Success | Iterations | Evaluations of $r$ | Evaluations of $J$ | Time |
+|---|---|---|---|---|---|
+| Gauss-Newton | 100% | 5 | 6 | 6 | 0.49 ms |
+| Levenberg-Marquardt | 100% | 5 | 6 | 6 | 0.51 ms |
+| Gradient descent | 100% | 199 | 460 | 457 | 28.1 ms |
+| CG Fletcher-Reeves | 100% | 31 | 86 | 68 | 4.0 ms |
+| CG Polak-Ribière+ | 100% | 31 | 86 | 66 | 4.7 ms |
+| ADAM | 100% | 432 | 434 | 434 | 25.0 ms |
+
+OpenCV's iterative solver, in C++, takes 0.11 ms and lands within $7\times10^{-7}$ degrees of LM.
+
+*Table 4.4b. Rate of convergence: observed order for GN and LM, error ratio per step for all.*
+
+| Problem | GN | LM | GD | CG-FR | CG-PR | ADAM |
+|---|---|---|---|---|---|---|
+| zero residual | order 2.03 | order 1.14 | 0.93 | 0.31 | 0.35 | 0.86 |
+| noise 1 px | ratio 0.009 | ratio 0.009 | 0.87 | 0.64 | 0.66 | 0.88 |
+| noise 4 px | ratio 0.019 | ratio 0.019 | 0.88 | 0.65 | 0.68 | 0.91 |
+| 20% outliers | ratio 0.088 | ratio 0.088 | 0.88 | 0.65 | 0.66 | 0.86 |
+
+*Table 4.4c. Ablations (start 15 degrees unless stated).*
+
+| Change | Effect |
+|---|---|
+| LM damping divided by 100 on success, instead of by at most 3 | order 1.15 → 2.04 |
+| Raw instead of scaled variables | GD: success 100% → 1%; CG: 13 times more iterations |
+| CG without restart, start 150 degrees | FR: success 99% → 47%; PR: 99% → 99% |
+| Stopping on the relative change of $F$ instead of the gradient | GD stops $4\times10^{-3}$ degrees away instead of $6\times10^{-7}$ |
+| Translation of the start off by 50%, start 150 degrees | GN 20%, LM 93.7%, CG-PR 98.7% |
+
+**Verdict.** From a good start GN and LM cost the same: 12 evaluations against 152 for the best first-order method, a factor of 13, so
+the predicted factor of ten holds. Evaluations of $r$ and $J$ do not cost the same, so this is a count and not a time. GN is quadratic at zero
+residual (2.03) and linear with noise, with a ratio that grows with the residual (0.009, 0.019, 0.088), as the theory of Gauss-Newton on
+nonzero-residual problems predicts. LM shows order 1.14, not 2. Its damping falls by at most a factor of 3 per accepted step, so the term
+$\lambda D^2$ shrinks only geometrically and the step stays slightly damped. Dividing $\lambda$ by 100 on success restores order 2.04, which
+confirms this explanation. The two remaining failures are both in the good direction for robustness. The basin is much wider than
+predicted: from 150 degrees LM still succeeds in 99% of runs and CG-PR in 100%, while GN falls to 19%, and 99% of GN's failures are
+divergence. ADAM, after tuning, stops by the rule in 99% of runs; why a constant rate suffices here was not studied.
+
+**Choice.** LM is the solver for the rest of the project: it costs what GN costs from a good start and reaches as far as the line-search
+methods from a bad one. CG-PR is as robust, at about ten times the evaluations. Scaling the variables is not optional for first-order
+methods, and FR needs its restart.
+
+**Gaps and limits.** 30 visible landmarks and the right face model throughout; the order is estimated from few iterations per run (median
+over 100 runs). The CG here is nonlinear CG on $F$, not the linear method for symmetric positive definite systems. The first-order methods'
+FR result and the 50% translation test were redone after review 2 (Appendix A), with predictions committed before the new code.
 
 ## 4.5 A5. Outliers: least squares, Huber and Tukey by IRLS
 <!-- Message: Huber holds to 40% scattered outliers, not clustered ones; Tukey is better but depends on the start;

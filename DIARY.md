@@ -841,3 +841,8 @@ in their reports.
 Figures added for the report: A8 (yaw of one take against MediaPipe, with instruction bands; the difference is slow and stepwise),
 B8 (AUC per score with per-take points), the pipeline diagram (tools/pipeline_figure.py); the A2 and A3 figures are now listed
 in their reports. A8 and B8 re-run for this; their verdicts hold and their numbers did not change.
+
+## 2026-11-27 - Report: first section written (A4)
+
+Section 4.4 written in the comparison structure from results/A4/report.json and the diary; it states that the A4 prediction predates
+the rule of committing predictions. pandoc and LaTeX are not installed on this computer: the PDF build is still to be set up.
