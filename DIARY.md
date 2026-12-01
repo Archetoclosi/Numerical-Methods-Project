@@ -915,3 +915,12 @@ are easiest to tell, chosen where the prediction failed (A4 basin and LM order, 
 missed peak, B7 and B8 on real data), then three lessons, limits and the final choices. 17 slides in Italian, with speaker notes that say
 what to say. Built as a claude.ai Slides artifact (private); its sources are kept in `report/slides/project/`. Figures come from
 results/ and contain no faces.
+
+## 2026-12-01 - Second version of the slides (frontend-slides)
+
+At the user's request the deck was redone with the frontend-slides skill: three styles were shown as three-slide samples (cover,
+the A4 comparison, the table of A) and the user chose the light editorial one (cream paper, Cormorant Garamond and Source Serif 4,
+crimson accent). `report/slides/orale.html` is a single self-contained file on a fixed 1920x1080 stage, with the same 17 slides and
+the same speaker notes as the first version (taken from `report/slides/project/slides/` by `report/slides/build_orale.py`, which
+rebuilds it). Keys: arrows or space to move, N shows the notes, F full screen, E edits text in place. Figures are copied to
+`report/slides/orale-assets/`. All slides were checked in rendered screenshots for overflow and overlap.
