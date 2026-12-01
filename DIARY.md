@@ -933,3 +933,9 @@ theme colours and fonts (Georgia, available on macOS and Windows; the HTML fonts
 slide frame, titles in placeholders, native tables, figures as images with alt text, speaker notes on every slide (from
 `report/slides/orale-notes.json`, extracted from the HTML). It passes the pptx validator; every slide was rendered through Keynote and
 checked for overflow and overlap.
+
+## 2026-12-01 - Script of the oral presentation
+
+`report/slides/esposizione-orale.md` (Italian, for the user): the spoken text to go with the 18 slides, one section per slide in
+order, with an estimated duration per slide (about 17-18 minutes in all), parts that can be cut when time is short, and short answers
+to the most likely question on some slides. Numbers follow the corrected report.
