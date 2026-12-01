@@ -924,3 +924,12 @@ crimson accent). `report/slides/orale.html` is a single self-contained file on a
 the same speaker notes as the first version (taken from `report/slides/project/slides/` by `report/slides/build_orale.py`, which
 rebuilds it). Keys: arrows or space to move, N shows the notes, F full screen, E edits text in place. Figures are copied to
 `report/slides/orale-assets/`. All slides were checked in rendered screenshots for overflow and overlap.
+
+## 2026-12-01 - Thank-you slide and an editable PowerPoint
+
+A closing slide ("Grazie per l’attenzione / Domande?") was added to the HTML deck (18 slides). The user needs a file they can edit, so
+`report/slides/orale.pptx` rebuilds the same 18 slides as a structured PowerPoint deck (pptxgenjs, `report/slides/build_orale_pptx.js`):
+theme colours and fonts (Georgia, available on macOS and Windows; the HTML fonts are not installed on most machines), one layout per
+slide frame, titles in placeholders, native tables, figures as images with alt text, speaker notes on every slide (from
+`report/slides/orale-notes.json`, extracted from the HTML). It passes the pptx validator; every slide was rendered through Keynote and
+checked for overflow and overlap.

@@ -13,7 +13,12 @@ BASE = Path.home() / ".claude/plugins/cache/frontend-slides/frontend-slides/2.1.
 OLD = HERE / "project/slides"
 
 
+EXTRA_NOTES = {"grazie": "Ringraziare e restare a disposizione per le domande. Se c’è un momento di silenzio, proporre tu un punto da approfondire: per esempio perché LM ha ordine 1,14 (A4) o l’episodio di Simpson adattivo (B5)."}
+
+
 def notes(slide_id):
+    if slide_id in EXTRA_NOTES:
+        return html.escape(EXTRA_NOTES[slide_id])
     m = re.search(r"<aside>(.*?)</aside>", (OLD / f"{slide_id}.html").read_text(), re.S)
     return html.escape(m.group(1).strip()) if m else ""
 
@@ -188,6 +193,12 @@ S.append(("conclusioni", "closing", content("Le scelte, alla fine", """
 <div><p class="colh">Progetto B</p><p class="t">Thomas per le spline. Interpolazione lineare per le lacune brevi. Il filtro con la formula esatta della sua ODE. Il trapezio per l’indice. Antitetiche o Sobol per la sua media.</p></div>
 </div>
 <p class="take r d4">Ogni scelta vale nelle condizioni provate; sui dati reali decide che cosa si misura.</p>""", 17)))
+
+# === 18. Thanks ===
+S.append(("grazie", "cover", """
+<div class="wrap" style="top:330px"><h1 class="r d2">Grazie per l’attenzione</h1><div class="rule"></div>
+<p class="sub r d3">Domande?</p></div>
+<p class="meta r d4">[Nome Cognome]<br>Numerical Methods for Scientific Computing · LM-18 · 2026/27</p>"""))
 
 CSS = """
 /* === THEME (Paper & Ink): change colours and fonts here === */
