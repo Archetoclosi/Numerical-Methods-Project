@@ -12,7 +12,3 @@ sigillum_path.txt
 .venv-capture/
 CLAUDE.md
 TODO.md
-# Oral exam material: kept local, only the PDFs are published
-report/slides/*
-!report/slides/Head pose report.pdf
-!report/slides/PresentazionePPT.pdf
