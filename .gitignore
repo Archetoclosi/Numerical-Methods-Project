@@ -12,3 +12,7 @@ sigillum_path.txt
 .venv-capture/
 CLAUDE.md
 TODO.md
+# Oral exam material: kept local, only the deck is published
+report/GUIDA_ORALE.md
+report/slides/*
+!report/slides/orale.pptx

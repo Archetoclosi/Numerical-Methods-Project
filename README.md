@@ -62,7 +62,7 @@ nmproj/experiments/  one module per step (a1.py ... b8.py) and the verdict check
 results/<step>/      saved data, figures and report.json of each experiment
 tests/               unit and experiment tests, plus mutation scripts in tools/
 app/                 interactive pages (FastAPI + Three.js)
-report/              written report and oral slides
+report/              final technical report (REPORT.md) and the slides (slides/orale.pptx)
 DIARY.md             dated log of decisions, predictions and results
 PLAN.md              steps, metrics and expected outcomes
 reviews/             independent reviews and the evidence behind them
