@@ -51,7 +51,8 @@ sentence fails loudly.
 - **Real data:** on six real takes, robust fits never differed from least squares by more than 5 degrees, and the covariance did not
   describe the variation of the pose. Synthetic conclusions transfer only as far as their models.
 
-Full discussion in [`report/REPORT.md`](report/REPORT.md).
+Full discussion in the [report](report/REPORT.md) ([PDF](report/slides/Head%20pose%20report.pdf)); slides in
+[`PresentazionePPT.pdf`](report/slides/PresentazionePPT.pdf) (Italian).
 
 ## Repository
 
@@ -62,7 +63,7 @@ nmproj/experiments/  one module per step (a1.py ... b8.py) and the verdict check
 results/<step>/      saved data, figures and report.json of each experiment
 tests/               unit and experiment tests, plus mutation scripts in tools/
 app/                 interactive pages (FastAPI + Three.js)
-report/              final technical report (REPORT.md) and the slides (slides/orale.pptx)
+report/              final technical report (REPORT.md, PDF in slides/) and the presentation (slides/PresentazionePPT.pdf)
 DIARY.md             dated log of decisions, predictions and results
 PLAN.md              steps, metrics and expected outcomes
 reviews/             independent reviews and the evidence behind them
