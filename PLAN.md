@@ -1,7 +1,6 @@
 # Plan
 
-Status: A1 to A8 and B1 to B8 done, final review corrected, first complete draft of the report in report/REPORT.md (2026-11-27). Rules and data notes are in `CLAUDE.md`, history in `DIARY.md`,
-the user's manual tasks in `TODO.md`. Expected outcomes are predictions to test, not results.
+Status: A1 to A8 and B1 to B8 done, final review corrected, first complete draft of the report in report/REPORT.md (2026-11-27). History is in `DIARY.md`. Expected outcomes are predictions to test, not results.
 
 ## Project A
 
@@ -45,7 +44,7 @@ Not planned: PINNs.
 
 Local web app: FastAPI over `nmproj`, plain HTML/JS, Plotly, Three.js, KaTeX. Dark, English, no math in JS.
 One page per step with Explore (live case) and Results (saved CLI experiments). A method keeps its color and dash everywhere.
-A step is done when it has methods, tests, experiment, UI page and diary entry. Style: `mockups/a4.html` (approved, may still change).
+A step is done when it has methods, tests, experiment, UI page and diary entry.
 
 ## Open design points
 

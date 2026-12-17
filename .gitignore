@@ -10,3 +10,5 @@ __pycache__/
 recordings/
 sigillum_path.txt
 .venv-capture/
+CLAUDE.md
+TODO.md
