@@ -13,7 +13,6 @@ sigillum_path.txt
 CLAUDE.md
 TODO.md
 # Oral exam material: kept local, only the PDFs are published
-report/GUIDA_ORALE.md
 report/slides/*
 !report/slides/Head pose report.pdf
 !report/slides/PresentazionePPT.pdf
